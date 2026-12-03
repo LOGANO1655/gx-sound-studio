@@ -1458,12 +1458,42 @@ const room=roomData.id;   const box=$x("chatMessages");box.innerHTML='<div class
    if(!data?.length)box.innerHTML='<div class="status">No messages yet. Start the conversation!</div>';
    box.scrollTop=box.scrollHeight;
  }
- $x("chatForm").addEventListener("submit",async e=>{
-   e.preventDefault();const body=$x("chatText").value.trim();if(!body||!currentUser)return;
-   const {error}=await sb.from("chat_messages").insert({room_id:$x("chatRoom").value,user_id:currentUser.id,body});
-   if(error){showToast("Message not sent: "+error.message);return;}
-   $x("chatText").value="";await loadChatMessages();
- });
+ 
+$x("chatForm").addEventListener("submit",async e=>{
+   e.preventDefault();
+
+   const body=$x("chatText").value.trim();
+   if(!body||!currentUser)return;
+
+   const roomName=$x("chatRoom").value;
+
+   const {data:roomData,error:roomError}=await sb
+     .from("chat_rooms")
+     .select("id")
+     .ilike("name",roomName)
+     .single();
+
+   if(roomError||!roomData){
+     showToast("Chat room unavailable.");
+     return;
+   }
+
+   const {error}=await sb.from("chat_messages").insert({
+     room_id:roomData.id,
+     user_id:currentUser.id,
+     username:currentUser.user_metadata?.username||"GX Member",
+     body:body
+   });
+
+   if(error){
+     showToast("Message not sent: "+error.message);
+     return;
+   }
+
+   $x("chatText").value="";
+   await loadChatMessages();
+});
+
  async function reportMessage(message_id){
    const reason=prompt("Briefly tell the moderators why you're reporting this message:");
    if(!reason?.trim())return;
