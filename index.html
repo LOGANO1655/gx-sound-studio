@@ -1524,12 +1524,30 @@ $x("chatForm").addEventListener("submit",async e=>{
    });
    if(!reports.data?.length)rbox.textContent="No open reports.";
  }
- $x("postAnnouncement").onclick=async()=>{
-   const message=$x("announcementText").value.trim();if(!message||!isAdmin)return;
-   const {error}=await sb.from("announcements").insert({message,created_by:currentUser.id});
-   if(error){showToast("Announcement failed: "+error.message);return;}
-   $x("announcementText").value="";await loadAnnouncements();showToast("Announcement published.");
- };
+ 
+$x("postAnnouncement").onclick=async()=>{
+   const message=$x("announcementText").value.trim();
+   if(!message||!isAdmin)return;
+
+   const title=prompt("Enter an announcement title:");
+   if(!title?.trim())return;
+
+   const {error}=await sb.from("announcements").insert({
+     title:title.trim(),
+     message:message,
+     created_by:currentUser.id
+   });
+
+   if(error){
+     showToast("Announcement failed: "+error.message);
+     return;
+   }
+
+   $x("announcementText").value="";
+   await loadAnnouncements();
+   showToast("Announcement published.");
+};
+
  // Search: use a private Supabase Edge Function which keeps the Brave API key off the page.
  $("searchForm").onsubmit=async e=>{
    e.preventDefault();
