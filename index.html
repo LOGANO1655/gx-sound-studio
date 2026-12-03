@@ -3,585 +3,716 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>LOGAN GX</title>
-
 <style>
 :root {
-  --accent: #fa315b;
-  --panel: #17151e;
+  --accent:#ff315b;
+  --accent2:#a855f7;
+  --panel:#171722;
+  --glass:#11111beF;
 }
-
-* { box-sizing: border-box; }
-
+* {box-sizing:border-box}
 body {
-  margin: 0;
-  height: 100vh;
-  overflow: hidden;
-  background: #09090d;
-  color: white;
-  font-family: Arial, sans-serif;
-  transition: background .4s;
+  margin:0;
+  height:100vh;
+  overflow:hidden;
+  color:#fff;
+  font-family:Arial,sans-serif;
+  background:#090910;
+  transition:background .4s;
 }
+button,input,select {font:inherit}
+button {cursor:pointer}
 
+/* BACKGROUNDS */
 body.bg-red {
-  background:
-    radial-gradient(circle at 20% 30%, #5c102c, transparent 45%),
-    linear-gradient(135deg,#10070e,#260914,#08080d);
+ background:radial-gradient(circle at 80% 20%,#63152f,transparent 40%),
+ linear-gradient(135deg,#08080e,#260914,#08080e);
 }
 body.bg-purple {
-  background:
-    radial-gradient(circle at 70% 25%,#54228b,transparent 45%),
-    linear-gradient(135deg,#10091c,#26103c,#08080d);
+ background:radial-gradient(circle at 70% 20%,#7129a7,transparent 42%),
+ linear-gradient(135deg,#090612,#29113d,#090612);
 }
 body.bg-blue {
-  background:
-    radial-gradient(circle at 30% 30%,#125c91,transparent 45%),
-    linear-gradient(135deg,#07101c,#102a49,#05080e);
+ background:radial-gradient(circle at 30% 30%,#126eae,transparent 45%),
+ linear-gradient(135deg,#050a17,#102b50,#050812);
 }
 body.bg-grid {
-  background-color: #101016;
-  background-image:
-    linear-gradient(#ffffff0c 1px,transparent 1px),
-    linear-gradient(90deg,#ffffff0c 1px,transparent 1px);
-  background-size: 35px 35px;
+ background-color:#0b0b12;
+ background-image:linear-gradient(#ffffff0d 1px,transparent 1px),
+ linear-gradient(90deg,#ffffff0d 1px,transparent 1px);
+ background-size:32px 32px;
 }
 body.bg-neon {
-  background:
-    radial-gradient(circle at 20% 20%,#a000ff55,transparent 35%),
-    radial-gradient(circle at 80% 80%,#ff005555,transparent 35%),
-    #08080d;
+ background:radial-gradient(circle at 20% 20%,#a000ff66,transparent 35%),
+ radial-gradient(circle at 80% 80%,#ff005566,transparent 35%),#08080d;
+}
+body.bg-sunset {
+ background:linear-gradient(180deg,#170c36 0%,#71305d 42%,#f17b55 70%,#180e29 100%);
+}
+body.bg-terminal {
+ background:radial-gradient(ellipse at center,#123b27,#030b08 75%);
+}
+body.bg-space {
+ background:radial-gradient(circle at 20% 30%,#6636a6 0 1px,transparent 2px),
+ radial-gradient(circle at 70% 65%,#ffffff 0 1px,transparent 2px),
+ radial-gradient(circle at 40% 80%,#8d62dc 0 1px,transparent 2px),
+ linear-gradient(135deg,#05030e,#15102c,#03030a);
+ background-size:100px 100px,130px 130px,170px 170px,cover;
+}
+body.bg-city {
+ background:linear-gradient(180deg,#090b22,#28144a 55%,#09080e);
 }
 body.wallpaper {
-  background-size: cover;
-  background-position: center;
+ background-size:cover;
+ background-position:center;
 }
 
-/* TOP BAR */
-
-.topbar {
-  height: 58px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 0 15px;
-  background: #111016eF;
-  border-bottom: 1px solid #ffffff15;
+/* HEADER */
+.header {
+ height:76px;
+ display:flex;
+ align-items:center;
+ gap:17px;
+ padding:0 22px;
+ background:#090910eF;
+ border-bottom:1px solid #ffffff19;
+ box-shadow:0 4px 25px #0005;
+ position:relative;
+ z-index:5;
 }
-
-.logo {
-  font-weight: 900;
-  letter-spacing: 2px;
-  color: var(--accent);
-  white-space: nowrap;
+.brand {
+ display:flex;
+ align-items:center;
+ gap:10px;
+ min-width:160px;
 }
-
-.menu-button, .new-tab, .tab-close {
-  background: #25212c;
-  border: 1px solid #45303c;
-  color: white;
-  border-radius: 9px;
-  cursor: pointer;
+.brand-icon {
+ width:39px;height:39px;
+ display:grid;place-items:center;
+ border-radius:12px;
+ color:white;
+ font-weight:1000;
+ font-size:22px;
+ background:linear-gradient(135deg,var(--accent),var(--accent2));
+ box-shadow:0 0 20px #ff315b55;
 }
-
-.menu-button {
-  width: 38px;
-  height: 38px;
-  font-size: 20px;
+.brand-name {
+ font-size:21px;
+ font-weight:1000;
+ letter-spacing:2px;
 }
+.brand-sub {
+ font-size:9px;
+ color:#aaa;
+ letter-spacing:3px;
+ margin-top:3px;
+}
+.header-line {
+ height:32px;width:1px;background:#ffffff25;
+}
+.header-status {
+ font-size:11px;
+ color:#aaa;
+ letter-spacing:1px;
+}
+.header-status span {color:#6dffb2}
+.header-right {
+ margin-left:auto;
+ display:flex;
+ align-items:center;
+ gap:9px;
+}
+.header-button {
+ color:white;
+ background:#201d2b;
+ border:1px solid #ffffff20;
+ border-radius:10px;
+ padding:10px 13px;
+}
+.header-button:hover {border-color:var(--accent)}
+.menu-button {font-size:18px}
 
+/* TABS */
+.tabbar {
+ height:48px;
+ display:flex;
+ align-items:center;
+ gap:7px;
+ padding:0 17px;
+ background:#101019ed;
+ border-bottom:1px solid #ffffff14;
+ position:relative;
+ z-index:4;
+}
 .tabs {
-  display: flex;
-  flex: 1;
-  gap: 6px;
-  overflow-x: auto;
-  min-width: 0;
+ display:flex;
+ gap:7px;
+ flex:1;
+ min-width:0;
+ overflow-x:auto;
 }
-
 .tab {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  min-width: 100px;
-  max-width: 190px;
-  padding: 9px 11px;
-  background: #1c1922;
-  border: 1px solid #ffffff10;
-  border-radius: 9px;
-  cursor: pointer;
-  color: #aaa;
-  white-space: nowrap;
-  overflow: hidden;
+ display:flex;
+ align-items:center;
+ gap:12px;
+ min-width:110px;
+ max-width:190px;
+ padding:9px 12px;
+ color:#aaa;
+ background:#1a1923;
+ border:1px solid transparent;
+ border-radius:8px 8px 0 0;
+ white-space:nowrap;
+ cursor:pointer;
 }
-
 .tab.active {
-  color: white;
-  background: #34212e;
-  border-color: var(--accent);
+ color:white;
+ background:#30202e;
+ border-color:var(--accent);
 }
-
 .tab-name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  flex: 1;
+ overflow:hidden;
+ text-overflow:ellipsis;
+ flex:1;
 }
-
 .tab-close {
-  padding: 2px 5px;
-  border: 0;
+ background:transparent;
+ color:#aaa;
+ border:0;
+ padding:2px 4px;
 }
-
+.tab-close:hover {color:white}
 .new-tab {
-  width: 35px;
-  height: 35px;
-  font-size: 21px;
-  flex-shrink: 0;
+ height:31px;width:34px;
+ border:1px solid #ffffff22;
+ border-radius:8px;
+ background:#211d2b;
+ color:white;
+ font-size:20px;
 }
 
-/* MAIN PAGE */
-
+/* MAIN */
 main {
-  height: calc(100vh - 58px);
-  overflow-y: auto;
-  padding: 30px 6%;
+ height:calc(100vh - 124px);
+ overflow-y:auto;
+ padding:25px 5%;
 }
-
 .search-area {
-  max-width: 850px;
-  margin: 8vh auto 30px;
+ max-width:850px;
+ margin:7vh auto 25px;
 }
-
+.welcome {
+ text-align:center;
+ margin-bottom:25px;
+}
+.welcome h1 {
+ font-size:clamp(27px,5vw,43px);
+ letter-spacing:5px;
+ margin:0 0 8px;
+ font-weight:1000;
+ text-shadow:0 0 25px #ff315b66;
+}
+.welcome p {
+ color:#aaa;
+ font-size:12px;
+ letter-spacing:3px;
+}
 .search-form {
-  display: flex;
-  gap: 9px;
-  background: #17151eed;
-  border: 1px solid #49313e;
-  border-radius: 15px;
-  padding: 9px;
-  box-shadow: 0 10px 45px #0009;
+ display:flex;
+ gap:9px;
+ padding:9px;
+ background:#14131eef;
+ border:1px solid #ffffff2b;
+ border-radius:15px;
+ box-shadow:0 12px 50px #0009;
 }
-
 .search-form input {
-  flex: 1;
-  min-width: 0;
-  background: transparent;
-  border: 0;
-  outline: 0;
-  color: white;
-  padding: 13px;
-  font-size: 17px;
+ flex:1;min-width:0;
+ background:transparent;
+ border:0;outline:0;
+ color:white;
+ padding:13px;
+ font-size:16px;
 }
-
 .search-form button {
-  border: 0;
-  border-radius: 10px;
-  background: var(--accent);
-  color: white;
-  padding: 0 18px;
-  font-weight: bold;
-  cursor: pointer;
+ background:var(--accent);
+ border:0;
+ border-radius:10px;
+ padding:0 20px;
+ color:white;
+ font-weight:bold;
 }
-
 .search-actions {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: 10px;
+ display:flex;
+ justify-content:flex-end;
+ gap:8px;
+ margin-top:10px;
 }
-
-.google-button {
-  background: #211c29;
-  border: 1px solid #554050;
-  color: white;
-  padding: 9px 14px;
-  border-radius: 9px;
-  cursor: pointer;
+.small-button {
+ background:#1b1925;
+ color:white;
+ border:1px solid #ffffff25;
+ border-radius:8px;
+ padding:9px 13px;
 }
-
+.small-button:hover {border-color:var(--accent)}
 .results {
-  max-width: 850px;
-  margin: 20px auto;
+ max-width:850px;
+ margin:20px auto;
 }
-
 .result {
-  padding: 17px;
-  margin: 12px 0;
-  border-radius: 12px;
-  background: #15131deF;
-  border: 1px solid #ffffff16;
+ padding:17px;
+ margin:12px 0;
+ border-radius:12px;
+ background:#11111beF;
+ border:1px solid #ffffff1a;
 }
-
 .result a {
-  color: #80b9ff;
-  font-size: 18px;
-  font-weight: bold;
-  text-decoration: none;
+ color:#90c4ff;
+ font-size:18px;
+ font-weight:bold;
+ text-decoration:none;
 }
+.result a:hover {text-decoration:underline}
+.result p {color:#c3bdca;line-height:1.5}
+.result-url {font-size:11px;color:#77bd9b;margin-top:7px}
+.status {text-align:center;color:#aaa;padding:20px}
 
-.result a:hover { text-decoration: underline; }
-
-.result p {
-  color: #c3bdca;
-  line-height: 1.5;
-  margin-bottom: 0;
-}
-
-.result-url {
-  color: #79b99b;
-  font-size: 12px;
-  margin: 6px 0;
-  overflow-wrap: anywhere;
-}
-
-.status {
-  color: #aaa;
-  text-align: center;
-  padding: 20px;
-}
-
-/* SETTINGS DRAWER */
-
+/* SETTINGS */
 .drawer {
-  display: none;
-  position: fixed;
-  z-index: 20;
-  top: 68px;
-  left: 12px;
-  width: min(370px, calc(100vw - 24px));
-  max-height: calc(100vh - 80px);
-  overflow-y: auto;
-  background: #17151ef5;
-  border: 1px solid #694052;
-  border-radius: 14px;
-  padding: 18px;
-  box-shadow: 0 20px 70px #000d;
+ display:none;
+ position:fixed;
+ z-index:20;
+ top:84px;
+ right:14px;
+ width:min(390px,calc(100vw - 28px));
+ max-height:calc(100vh - 100px);
+ overflow-y:auto;
+ background:#15141ef7;
+ backdrop-filter:blur(20px);
+ border:1px solid #ffffff25;
+ border-radius:16px;
+ padding:19px;
+ box-shadow:0 20px 80px #000d;
 }
-
-.drawer.show { display: block; }
-
+.drawer.show {display:block}
 .drawer-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ margin-bottom:15px;
 }
-
-.drawer h2 { margin: 0; font-size: 19px; }
-
-.drawer h3 {
-  font-size: 14px;
-  margin: 0 0 12px;
+.drawer-head h2 {
+ margin:0;
+ font-size:17px;
+ letter-spacing:2px;
 }
-
 .section {
-  border-top: 1px solid #ffffff18;
-  padding: 15px 0;
+ border-top:1px solid #ffffff19;
+ padding:15px 0;
 }
-
+.section h3 {
+ font-size:13px;
+ letter-spacing:1.5px;
+ color:#eee;
+ margin:0 0 12px;
+}
 .section small {
-  display: block;
-  color: #aaa;
-  margin: 8px 0;
+ display:block;
+ color:#999;
+ font-size:11px;
+ margin:8px 0;
 }
-
-.close, .secondary {
-  background: #302633;
-  color: white;
-  border: 1px solid #554050;
-  border-radius: 8px;
-  padding: 8px 11px;
-  cursor: pointer;
-}
-
 .switch-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  margin: 11px 0;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:12px;
+ margin:12px 0;
+ font-size:13px;
 }
-
 .switch {
-  width: 44px;
-  height: 24px;
-  position: relative;
-  flex-shrink: 0;
+ width:43px;height:23px;
+ position:relative;
+ flex-shrink:0;
 }
-
-.switch input {
-  opacity: 0;
-  width: 0;
-  height: 0;
-}
-
+.switch input {opacity:0;width:0;height:0}
 .slider {
-  position: absolute;
-  inset: 0;
-  background: #555;
-  border-radius: 30px;
-  cursor: pointer;
+ position:absolute;inset:0;
+ background:#494653;
+ border-radius:30px;
+ cursor:pointer;
 }
-
 .slider:before {
-  content: "";
-  position: absolute;
-  height: 18px;
-  width: 18px;
-  left: 3px;
-  top: 3px;
-  background: white;
-  border-radius: 50%;
-  transition: .2s;
+ content:"";
+ position:absolute;
+ width:17px;height:17px;
+ left:3px;top:3px;
+ background:white;border-radius:50%;
+ transition:.2s;
 }
-
-.switch input:checked + .slider {
-  background: var(--accent);
-}
-
-.switch input:checked + .slider:before {
-  transform: translateX(20px);
-}
-
-select, input[type=file] {
-  width: 100%;
-  margin: 6px 0;
-}
-
+.switch input:checked + .slider {background:var(--accent)}
+.switch input:checked + .slider:before {transform:translateX(20px)}
 select {
-  background: #292330;
-  color: white;
-  border: 1px solid #514050;
-  border-radius: 8px;
-  padding: 9px;
+ width:100%;
+ color:white;
+ background:#211f2c;
+ border:1px solid #ffffff25;
+ border-radius:8px;
+ padding:10px;
+}
+input[type=file] {width:100%;color:#aaa;font-size:11px}
+input[type=range] {width:100%;accent-color:var(--accent)}
+.close {
+ color:white;background:#302b39;
+ border:1px solid #ffffff20;
+ border-radius:8px;padding:8px 11px;
+}
+.test-signal {
+ width:100%;
+ margin-top:9px;
+ background:#262033;
+ color:white;
+ border:1px solid #ffffff25;
+ border-radius:8px;
+ padding:9px;
 }
 
-input[type=file] { color: #bbb; }
-
-input[type=range] {
-  width: 100%;
-  accent-color: var(--accent);
+/* CHAOS TV LAYER */
+#tvLayer {
+ display:none;
+ position:fixed;
+ inset:0;
+ z-index:30;
+ pointer-events:none;
+ overflow:hidden;
+ mix-blend-mode:screen;
 }
-
-/* CHAOS EFFECTS */
-
-#chaosOverlay {
-  display: none;
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 30;
-  overflow: hidden;
+body.chaos #tvLayer {display:block}
+.tv-scanlines {
+ position:absolute;inset:0;
+ opacity:.22;
+ background:repeating-linear-gradient(
+  to bottom,
+  transparent 0px,
+  transparent 3px,
+  #000 4px,
+  #000 5px
+ );
 }
-
-body.chaos #chaosOverlay { display: block; }
-
-body.chaos main {
-  animation: screenJitter .23s infinite;
+.tv-static {
+ position:absolute;inset:0;
+ opacity:0;
+ background-image:
+  repeating-radial-gradient(circle at 20% 40%,#fff 0 1px,transparent 1px 3px),
+  repeating-linear-gradient(90deg,#fff1 0 1px,transparent 1px 4px);
+ background-size:5px 5px,8px 100%;
+ mix-blend-mode:screen;
 }
-
-body.chaos .logo {
-  animation: logoGlitch .45s infinite;
+body.chaos .tv-static {animation:staticFlash 3.7s infinite}
+.tv-band {
+ position:absolute;
+ width:120%;
+ left:-10%;
+ height:9px;
+ opacity:0;
+ background:linear-gradient(90deg,transparent,#ffffffaa,#ff315b,#58eaff,transparent);
+ box-shadow:0 0 15px #fff8;
 }
-
+body.chaos .tv-band.one {animation:rollingBand 4.2s infinite}
+body.chaos .tv-band.two {
+ height:3px;
+ animation:rollingBand 2.9s infinite;
+ animation-delay:1.3s;
+}
+body.chaos .tv-band.three {
+ height:17px;
+ opacity:0;
+ animation:rollingBand 5.7s infinite;
+ animation-delay:2.5s;
+}
+body.chaos main {animation:screenTear .8s infinite}
+body.chaos .header {animation:headerFlicker 2.5s infinite}
 body.chaos .search-form {
-  animation: searchJitter .4s infinite;
-  box-shadow: 4px 0 #ff004c, -4px 0 #00d9ff;
+ box-shadow:4px 0 #ff004c,-4px 0 #00d9ff,0 0 30px #ff315544;
+ animation:searchTear .6s infinite;
+}
+body.chaos .brand-name {
+ text-shadow:3px 0 red,-3px 0 cyan;
+ animation:logoFlicker .7s infinite;
+}
+@keyframes rollingBand {
+ 0% {top:-20%;opacity:0;transform:translateX(0)}
+ 10% {opacity:.8}
+ 35% {opacity:.5;transform:translateX(5%)}
+ 60% {opacity:.8;transform:translateX(-4%)}
+ 100% {top:120%;opacity:0;transform:translateX(0)}
+}
+@keyframes staticFlash {
+ 0%,18%,20%,60%,63%,100% {opacity:0}
+ 19%,61% {opacity:.22}
+ 62% {opacity:.07}
+}
+@keyframes screenTear {
+ 0%,90%,100% {transform:translate(0)}
+ 92% {transform:translate(3px,-1px)}
+ 94% {transform:translate(-3px,1px)}
+ 96% {transform:translate(1px,0)}
+}
+@keyframes headerFlicker {
+ 0%,95%,100% {filter:none}
+ 96% {filter:brightness(1.8)}
+ 97% {filter:brightness(.6)}
+}
+@keyframes searchTear {
+ 0%,85%,100% {transform:translateX(0)}
+ 87% {transform:translateX(4px)}
+ 90% {transform:translateX(-5px)}
+}
+@keyframes logoFlicker {
+ 0%,100% {opacity:1}
+ 50% {opacity:.78}
 }
 
-body.chaos .tab.active {
-  animation: tabGlitch .5s infinite;
+/* NO SIGNAL */
+#signalScreen {
+ display:none;
+ position:fixed;
+ inset:0;
+ z-index:45;
+ background:#030305;
+ color:white;
+ align-items:center;
+ justify-content:center;
+ flex-direction:column;
+ pointer-events:none;
+ overflow:hidden;
+}
+#signalScreen.show {display:flex}
+.signal-noise {
+ position:absolute;inset:0;
+ opacity:.32;
+ background:
+ repeating-linear-gradient(0deg,#fff2 0 1px,transparent 1px 3px),
+ repeating-linear-gradient(90deg,#ffffff08 0 2px,transparent 2px 5px);
+ animation:signalNoise .15s steps(2) infinite;
+}
+.signal-bars {
+ width:100%;
+ height:17%;
+ position:absolute;
+ top:0;
+ background:linear-gradient(90deg,
+ #ddd 0 14.28%,#ffdc00 14.28% 28.56%,
+ #20d85b 28.56% 42.84%,#00b9e9 42.84% 57.12%,
+ #3424ce 57.12% 71.4%,#b923a4 71.4% 85.68%,
+ #e22b2b 85.68%);
+ opacity:.65;
+}
+.signal-label {
+ position:relative;
+ z-index:2;
+ font-size:clamp(35px,8vw,75px);
+ font-weight:1000;
+ letter-spacing:8px;
+ text-shadow:4px 0 red,-4px 0 cyan;
+ animation:signalText .16s infinite alternate;
+}
+.signal-sub {
+ position:relative;
+ z-index:2;
+ margin-top:15px;
+ font-size:12px;
+ letter-spacing:5px;
+ color:#aaa;
+}
+@keyframes signalNoise {
+ from {transform:translate(0,0)}
+ to {transform:translate(-4px,3px)}
+}
+@keyframes signalText {
+ from {transform:translateX(-2px)}
+ to {transform:translateX(2px)}
 }
 
-body.chaos {
-  animation: hueChaos 3s infinite alternate;
-}
-
-.glitch-line {
-  position: absolute;
-  left: 0;
-  width: 100%;
-  height: 3px;
-  background: #ff285c;
-  opacity: .6;
-  animation: lineMove .5s linear infinite;
-}
-
-.glitch-line:nth-child(2) {
-  background: cyan;
-  animation-delay: .2s;
-}
-
-.glitch-line:nth-child(3) {
-  background: #d84bff;
-  animation-delay: .4s;
-}
-
-@keyframes screenJitter {
-  0%,100% { transform: translate(0,0); }
-  25% { transform: translate(2px,-1px); }
-  50% { transform: translate(-2px,1px); }
-  75% { transform: translate(1px,2px); }
-}
-
-@keyframes searchJitter {
-  0%,90%,100% { transform: translateX(0); }
-  92% { transform: translateX(5px); }
-  94% { transform: translateX(-5px); }
-  96% { transform: translateX(3px); }
-}
-
-@keyframes logoGlitch {
-  0%,100% { transform: skew(0); }
-  50% { transform: skew(-8deg); text-shadow: 3px 0 cyan,-3px 0 red; }
-}
-
-@keyframes tabGlitch {
-  0%,100% { transform: translateY(0); }
-  50% { transform: translateY(-3px) rotate(.5deg); }
-}
-
-@keyframes hueChaos {
-  from { filter: hue-rotate(0deg); }
-  to { filter: hue-rotate(100deg); }
-}
-
-@keyframes lineMove {
-  from { top: -5px; }
-  to { top: 100vh; }
-}
-
+/* MESSAGES */
 #chaosMessage {
-  position: fixed;
-  z-index: 40;
-  bottom: 25px;
-  right: 25px;
-  max-width: 280px;
-  background: #160d1d;
-  border: 1px solid var(--accent);
-  color: white;
-  padding: 14px;
-  border-radius: 10px;
-  display: none;
-  box-shadow: 0 0 25px #ff315566;
+ display:none;
+ position:fixed;
+ z-index:25;
+ bottom:20px;
+ right:20px;
+ max-width:290px;
+ padding:14px;
+ color:white;
+ background:#15121f;
+ border:1px solid var(--accent);
+ border-radius:10px;
+ box-shadow:0 0 25px #ff315566;
+ font-size:13px;
 }
-
 .toast {
-  position: fixed;
-  bottom: 15px;
-  left: 50%;
-  transform: translateX(-50%);
-  background: #211b28;
-  border: 1px solid #604050;
-  padding: 10px 15px;
-  border-radius: 9px;
-  z-index: 50;
-  display: none;
+ display:none;
+ position:fixed;
+ z-index:60;
+ bottom:15px;left:50%;
+ transform:translateX(-50%);
+ padding:10px 15px;
+ background:#211b28;
+ border:1px solid #604050;
+ border-radius:9px;
+ color:white;
 }
-
-@media(max-width:600px) {
-  .logo { display: none; }
-  main { padding: 20px 4%; }
-  .search-area { margin-top: 7vh; }
-  .tab { min-width: 85px; }
+@media(max-width:650px) {
+ .brand {min-width:auto}
+ .brand-name {font-size:16px}
+ .brand-sub,.header-line,.header-status {display:none}
+ .header {padding:0 10px;gap:9px}
+ main {padding:18px 4%}
+ .welcome h1 {letter-spacing:3px}
+ .search-form button {padding:0 12px}
 }
 </style>
 </head>
 
 <body class="bg-red">
 
-<div class="topbar">
-  <button class="menu-button" id="menuButton">☰</button>
-  <div class="logo">LOGAN GX</div>
-  <div class="tabs" id="tabs"></div>
-  <button class="new-tab" id="newTab" title="New tab">+</button>
+<header class="header">
+ <div class="brand">
+  <div class="brand-icon">L</div>
+  <div>
+   <div class="brand-name">LOGAN GX</div>
+   <div class="brand-sub">LOGAN'S PERSONAL BROWSER</div>
+  </div>
+ </div>
+ <div class="header-line"></div>
+ <div class="header-status">SYSTEM STATUS: <span>ONLINE</span></div>
+ <div class="header-right">
+  <button class="header-button" id="signalTest">TV TEST</button>
+  <button class="header-button menu-button" id="menuButton">☰</button>
+ </div>
+</header>
+
+<div class="tabbar">
+ <div class="tabs" id="tabs"></div>
+ <button class="new-tab" id="newTab">+</button>
 </div>
 
 <main>
-  <div class="search-area">
-    <form class="search-form" id="searchForm">
-      <input id="searchInput" placeholder="Search the web..." autocomplete="off">
-      <button type="submit">SEARCH</button>
-    </form>
-
-    <div class="search-actions">
-      <button class="google-button" id="googleButton">
-        Search with Google ↗
-      </button>
-    </div>
+ <div class="search-area">
+  <div class="welcome">
+   <h1>WELCOME TO LOGAN GX</h1>
+   <p>YOUR BROWSER. YOUR RULES.</p>
   </div>
-
-  <div class="results" id="results">
-    <div class="status">Welcome to LOGAN GX. Search something to get started.</div>
+  <form class="search-form" id="searchForm">
+   <input id="searchInput" placeholder="What are we looking for, Logan?" autocomplete="off">
+   <button type="submit">SEARCH</button>
+  </form>
+  <div class="search-actions">
+   <button class="small-button" id="googleButton">GOOGLE SEARCH ↗</button>
   </div>
+ </div>
+ <div class="results" id="results">
+  <div class="status">LOGAN GX IS READY. SEARCH SOMETHING.</div>
+ </div>
 </main>
 
+<!-- SETTINGS -->
 <div class="drawer" id="drawer">
-  <div class="drawer-head">
-    <h2>LOGAN GX SETTINGS</h2>
-    <button class="close" id="closeDrawer">✕</button>
-  </div>
+ <div class="drawer-head">
+  <h2>LOGAN GX CONTROL CENTER</h2>
+  <button class="close" id="closeDrawer">✕</button>
+ </div>
 
-  <div class="section">
-    <h3>Backgrounds</h3>
-    <select id="backgroundChoice">
-      <option value="bg-red">GX Red</option>
-      <option value="bg-purple">Purple Neon</option>
-      <option value="bg-blue">Cyber Blue</option>
-      <option value="bg-grid">Dark Grid</option>
-      <option value="bg-neon">Neon Glow</option>
-    </select>
-    <small>Or upload your own background</small>
-    <input type="file" id="wallFile" accept="image/*">
-  </div>
+ <div class="section">
+  <h3>DISPLAY & BACKGROUNDS</h3>
+  <select id="backgroundChoice">
+   <option value="bg-red">LOGAN RED</option>
+   <option value="bg-purple">PURPLE NEON</option>
+   <option value="bg-blue">CYBER BLUE</option>
+   <option value="bg-grid">DARK GRID</option>
+   <option value="bg-neon">NEON GLOW</option>
+   <option value="bg-sunset">SYNTHWAVE SUNSET</option>
+   <option value="bg-terminal">GREEN TERMINAL</option>
+   <option value="bg-space">DEEP SPACE</option>
+   <option value="bg-city">CYBER CITY</option>
+  </select>
+  <small>UPLOAD A CUSTOM LOGAN GX WALLPAPER</small>
+  <input type="file" id="wallFile" accept="image/*">
+ </div>
 
-  <div class="section">
-    <h3>Background Music</h3>
-    <div class="switch-row">
-      <span>Chill ambient music</span>
-      <label class="switch">
-        <input type="checkbox" id="musicOn">
-        <span class="slider"></span>
-      </label>
-    </div>
-    <small>Volume</small>
-    <input type="range" id="musicVolume" min="0" max="1" step=".01" value=".25">
-    <small>Upload your own music</small>
-    <input type="file" id="musicFile" accept="audio/*">
-    <button class="secondary" id="musicPause">Pause / Resume</button>
+ <div class="section">
+  <h3>LOGAN GX MUSIC PLAYER</h3>
+  <div class="switch-row">
+   <span>Ambient background music</span>
+   <label class="switch">
+    <input type="checkbox" id="musicOn">
+    <span class="slider"></span>
+   </label>
   </div>
+  <small>MUSIC VOLUME</small>
+  <input type="range" id="musicVolume" min="0" max="1" step=".01" value=".25">
+  <small>OR UPLOAD YOUR OWN MUSIC</small>
+  <input type="file" id="musicFile" accept="audio/*">
+  <button class="test-signal" id="musicPause">PAUSE / RESUME MUSIC</button>
+ </div>
 
-  <div class="section">
-    <h3>LOGAN CHAOS MODE</h3>
-    <div class="switch-row">
-      <span>Activate Chaos</span>
-      <label class="switch">
-        <input type="checkbox" id="chaosOn">
-        <span class="slider"></span>
-      </label>
-    </div>
-    <small>Chaos intensity</small>
-    <select id="chaosLevel">
-      <option value="1">Level 1 - Unsettling</option>
-      <option value="2" selected>Level 2 - Chaotic</option>
-      <option value="3">Level 3 - Absolute Mayhem</option>
-    </select>
-    <small>Chaos affects the screen AND the music.</small>
+ <div class="section">
+  <h3>LOGAN CHAOS ENGINE</h3>
+  <div class="switch-row">
+   <span>ACTIVATE LOGAN CHAOS</span>
+   <label class="switch">
+    <input type="checkbox" id="chaosOn">
+    <span class="slider"></span>
+   </label>
   </div>
+  <small>CHAOS INTENSITY</small>
+  <select id="chaosLevel">
+   <option value="1">LEVEL 1 — GLITCHY</option>
+   <option value="2" selected>LEVEL 2 — UNSTABLE</option>
+   <option value="3">LEVEL 3 — TOTAL MAYHEM</option>
+  </select>
+  <div class="switch-row">
+   <span>Automatic NO SIGNAL events</span>
+   <label class="switch">
+    <input type="checkbox" id="autoSignal" checked>
+    <span class="slider"></span>
+   </label>
+  </div>
+  <small>NO SIGNAL interruptions happen occasionally, not constantly.</small>
+  <button class="test-signal" id="signalTest2">TEST NO SIGNAL EFFECT</button>
+ </div>
 
-  <div class="section">
-    <h3>Accent Color</h3>
-    <select id="accentChoice">
-      <option value="#fa315b">GX Red</option>
-      <option value="#a855f7">Purple</option>
-      <option value="#168cff">Blue</option>
-      <option value="#00d69b">Green</option>
-      <option value="#ff9d00">Orange</option>
-    </select>
-  </div>
+ <div class="section">
+  <h3>LOGAN GX COLORS</h3>
+  <select id="accentChoice">
+   <option value="#ff315b">LOGAN RED</option>
+   <option value="#a855f7">PURPLE</option>
+   <option value="#168cff">CYBER BLUE</option>
+   <option value="#00d69b">MATRIX GREEN</option>
+   <option value="#ff9d00">ORANGE</option>
+   <option value="#00d9ff">ICE BLUE</option>
+  </select>
+ </div>
 </div>
 
-<div id="chaosOverlay">
-  <div class="glitch-line"></div>
-  <div class="glitch-line"></div>
-  <div class="glitch-line"></div>
+<!-- TV GLITCH OVERLAY -->
+<div id="tvLayer">
+ <div class="tv-scanlines"></div>
+ <div class="tv-static"></div>
+ <div class="tv-band one"></div>
+ <div class="tv-band two"></div>
+ <div class="tv-band three"></div>
+</div>
+
+<!-- NO SIGNAL SCREEN -->
+<div id="signalScreen">
+ <div class="signal-noise"></div>
+ <div class="signal-bars"></div>
+ <div class="signal-label">NO SIGNAL</div>
+ <div class="signal-sub">LOGAN GX // SIGNAL LOST</div>
 </div>
 
 <div id="chaosMessage"></div>
@@ -590,568 +721,474 @@ body.chaos {
 <script>
 const $ = id => document.getElementById(id);
 
-/* TABS */
+/* MULTIPLE TABS */
 
 let tabs = [];
 let activeTab = 0;
-let nextTabId = 1;
+let tabNumber = 1;
 
-function createTab() {
-  const tab = {
-    id: nextTabId++,
-    title: "New Tab",
-    query: "",
-    results: []
-  };
-
-  tabs.push(tab);
-  activeTab = tabs.length - 1;
-  renderTabs();
-  showTab();
-  $("searchInput").focus();
+function newTab() {
+ const tab = {
+  id:tabNumber++,
+  title:"LOGAN TAB",
+  query:"",
+  results:[]
+ };
+ tabs.push(tab);
+ activeTab=tabs.length-1;
+ renderTabs();
+ showTab();
+ $("searchInput").focus();
 }
 
 function renderTabs() {
-  $("tabs").innerHTML = "";
+ $("tabs").innerHTML="";
+ tabs.forEach((tab,index)=>{
+  const el=document.createElement("div");
+  el.className="tab"+(index===activeTab?" active":"");
 
-  tabs.forEach((tab, index) => {
-    const element = document.createElement("div");
-    element.className = "tab" + (index === activeTab ? " active" : "");
+  const name=document.createElement("span");
+  name.className="tab-name";
+  name.textContent=tab.title;
 
-    const name = document.createElement("span");
-    name.className = "tab-name";
-    name.textContent = tab.title;
+  const close=document.createElement("button");
+  close.className="tab-close";
+  close.textContent="×";
+  close.onclick=e=>{
+   e.stopPropagation();
+   tabs.splice(index,1);
+   if(!tabs.length) newTab();
+   else {
+    activeTab=Math.min(activeTab,tabs.length-1);
+    renderTabs();
+    showTab();
+   }
+  };
 
-    const close = document.createElement("button");
-    close.className = "tab-close";
-    close.textContent = "×";
-    close.title = "Close tab";
-
-    close.addEventListener("click", event => {
-      event.stopPropagation();
-      closeTab(index);
-    });
-
-    element.append(name, close);
-    element.addEventListener("click", () => {
-      activeTab = index;
-      renderTabs();
-      showTab();
-    });
-
-    $("tabs").appendChild(element);
-  });
-}
-
-function closeTab(index) {
-  tabs.splice(index, 1);
-
-  if (tabs.length === 0) {
-    createTab();
-    return;
-  }
-
-  if (activeTab >= tabs.length) activeTab = tabs.length - 1;
-  renderTabs();
-  showTab();
+  el.append(name,close);
+  el.onclick=()=>{
+   activeTab=index;
+   renderTabs();
+   showTab();
+  };
+  $("tabs").append(el);
+ });
 }
 
 function showTab() {
-  const tab = tabs[activeTab];
-  $("searchInput").value = tab.query;
-  displayResults(tab.results);
+ const tab=tabs[activeTab];
+ $("searchInput").value=tab.query;
+ displayResults(tab.results);
 }
 
-$("newTab").addEventListener("click", createTab);
-createTab();
+$("newTab").onclick=newTab;
+newTab();
 
-/* SEARCH RESULTS: WIKIPEDIA */
+/* SEARCH RESULTS */
 
-$("searchForm").addEventListener("submit", async event => {
-  event.preventDefault();
+$("searchForm").onsubmit=async e=>{
+ e.preventDefault();
+ const query=$("searchInput").value.trim();
+ if(!query)return;
 
-  const query = $("searchInput").value.trim();
-  if (!query) return;
+ const tab=tabs[activeTab];
+ const tabId=tab.id;
+ tab.query=query;
+ tab.title=query.length>17?query.slice(0,17)+"…":query;
+ tab.results=[];
+ renderTabs();
 
-  const tab = tabs[activeTab];
-  tab.query = query;
-  tab.title = query.length > 17 ? query.slice(0, 17) + "…" : query;
-  tab.results = [];
+ $("results").innerHTML='<div class="status">LOGAN GX IS SEARCHING...</div>';
 
-  renderTabs();
-  $("results").innerHTML =
-    '<div class="status">Searching the encyclopedia...</div>';
+ try {
+  const url="https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch="+
+   encodeURIComponent(query)+"&format=json&origin=*&srlimit=10";
+  const response=await fetch(url);
+  if(!response.ok) throw new Error("Search unavailable");
+  const data=await response.json();
 
-  try {
-    const url =
-      "https://en.wikipedia.org/w/api.php?action=query" +
-      "&list=search&srsearch=" + encodeURIComponent(query) +
-      "&format=json&origin=*&srlimit=10";
+  const originalTab=tabs.find(t=>t.id===tabId);
+  if(!originalTab)return;
 
-    const response = await fetch(url);
-    if (!response.ok) throw new Error("Search unavailable");
+  originalTab.results=data.query.search.map(item=>({
+   title:item.title,
+   snippet:item.snippet.replace(/<[^>]*>/g,""),
+   url:"https://en.wikipedia.org/wiki/"+encodeURIComponent(item.title.replace(/ /g,"_"))
+  }));
 
-    const data = await response.json();
-
-    if (tabs[activeTab].id !== tab.id) return;
-
-    tab.results = data.query.search.map(item => ({
-      title: item.title,
-      snippet: item.snippet.replace(/<[^>]*>/g, ""),
-      url: "https://en.wikipedia.org/wiki/" +
-        encodeURIComponent(item.title.replace(/ /g, "_"))
-    }));
-
-    displayResults(tab.results);
-
-    if (tab.results.length === 0) {
-      $("results").innerHTML =
-        '<div class="status">No results found. Try another search.</div>';
-    }
-  } catch (error) {
-    $("results").innerHTML =
-      '<div class="status">Could not load results. Check your connection or try Google instead.</div>';
+  if(tabs[activeTab].id===tabId) {
+   displayResults(originalTab.results);
   }
-});
+ } catch(error) {
+  if(tabs[activeTab].id===tabId) {
+   $("results").innerHTML='<div class="status">SEARCH FAILED. TRY AGAIN OR USE GOOGLE.</div>';
+  }
+ }
+};
 
 function displayResults(items) {
-  const container = $("results");
-  container.innerHTML = "";
-
-  if (!items || items.length === 0) {
-    container.innerHTML =
-      '<div class="status">Search something to see results here.</div>';
-    return;
-  }
-
-  items.forEach(item => {
-    const card = document.createElement("div");
-    card.className = "result";
-
-    const link = document.createElement("a");
-    link.href = item.url;
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
-    link.textContent = item.title;
-
-    const address = document.createElement("div");
-    address.className = "result-url";
-    address.textContent = "Wikipedia";
-
-    const description = document.createElement("p");
-    description.textContent = item.snippet;
-
-    card.append(link, address, description);
-    container.appendChild(card);
-  });
+ const box=$("results");
+ box.innerHTML="";
+ if(!items||!items.length) {
+  box.innerHTML='<div class="status">LOGAN GX IS READY FOR YOUR NEXT SEARCH.</div>';
+  return;
+ }
+ items.forEach(item=>{
+  const card=document.createElement("div");
+  card.className="result";
+  const link=document.createElement("a");
+  link.href=item.url;
+  link.target="_blank";
+  link.rel="noopener noreferrer";
+  link.textContent=item.title;
+  const source=document.createElement("div");
+  source.className="result-url";
+  source.textContent="WIKIPEDIA";
+  const desc=document.createElement("p");
+  desc.textContent=item.snippet;
+  card.append(link,source,desc);
+  box.append(card);
+ });
 }
 
-/* GOOGLE SEARCH */
+$("googleButton").onclick=()=>{
+ const q=$("searchInput").value.trim();
+ if(q)window.open("https://www.google.com/search?q="+encodeURIComponent(q),"_blank","noopener");
+};
 
-$("googleButton").addEventListener("click", () => {
-  const query = $("searchInput").value.trim();
-  if (!query) return;
+/* SETTINGS */
 
-  window.open(
-    "https://www.google.com/search?q=" + encodeURIComponent(query),
-    "_blank",
-    "noopener"
-  );
-});
-
-/* SETTINGS DRAWER */
-
-$("menuButton").addEventListener("click", () => {
-  $("drawer").classList.toggle("show");
-});
-
-$("closeDrawer").addEventListener("click", () => {
-  $("drawer").classList.remove("show");
-});
+$("menuButton").onclick=()=>$("drawer").classList.toggle("show");
+$("closeDrawer").onclick=()=>$("drawer").classList.remove("show");
 
 /* BACKGROUNDS */
 
-$("backgroundChoice").addEventListener("change", event => {
-  document.body.classList.remove(
-    "bg-red", "bg-purple", "bg-blue", "bg-grid", "bg-neon", "wallpaper"
-  );
-  document.body.style.backgroundImage = "";
-  document.body.classList.add(event.target.value);
-});
+$("backgroundChoice").onchange=e=>{
+ document.body.classList.remove(
+ "bg-red","bg-purple","bg-blue","bg-grid","bg-neon",
+ "bg-sunset","bg-terminal","bg-space","bg-city","wallpaper"
+ );
+ document.body.style.backgroundImage="";
+ document.body.classList.add(e.target.value);
+};
 
-let wallpaperURL = null;
-
-$("wallFile").addEventListener("change", event => {
-  const file = event.target.files[0];
-  if (!file) return;
-
-  if (wallpaperURL) URL.revokeObjectURL(wallpaperURL);
-  wallpaperURL = URL.createObjectURL(file);
-
-  document.body.classList.remove(
-    "bg-red", "bg-purple", "bg-blue", "bg-grid", "bg-neon"
-  );
-  document.body.classList.add("wallpaper");
-  document.body.style.backgroundImage = `url("${wallpaperURL}")`;
-});
+let wallpaperURL=null;
+$("wallFile").onchange=e=>{
+ const file=e.target.files[0];
+ if(!file)return;
+ if(wallpaperURL)URL.revokeObjectURL(wallpaperURL);
+ wallpaperURL=URL.createObjectURL(file);
+ document.body.className="wallpaper";
+ document.body.style.backgroundImage=`url("${wallpaperURL}")`;
+ if($("chaosOn").checked)document.body.classList.add("chaos");
+};
 
 /* ACCENT */
 
-$("accentChoice").addEventListener("change", event => {
-  document.documentElement.style.setProperty("--accent", event.target.value);
-});
+$("accentChoice").onchange=e=>{
+ document.documentElement.style.setProperty("--accent",e.target.value);
+};
 
-/* ORIGINAL CHILL MUSIC ENGINE */
+/* MUSIC ENGINE: ORIGINAL AMBIENT CHORDS */
 
-let audioContext = null;
-let masterGain = null;
-let musicNodes = [];
-let musicRunning = false;
-let musicTimer = null;
-let uploadedMusic = null;
-let uploadedMusicURL = null;
+let ctx=null;
+let musicMaster=null;
+let musicOscillators=[];
+let musicTimer=null;
+let musicPlaying=false;
+let uploadedAudio=null;
+let uploadedURL=null;
+let musicFilter=null;
+let musicDistortion=null;
+let musicDry=null;
+let musicLFO=null;
+let musicLFOGain=null;
+let chordNumber=0;
 
-const chords = [
-  [130.81, 164.81, 196.00],
-  [110.00, 130.81, 164.81],
-  [146.83, 174.61, 220.00],
-  [98.00, 123.47, 146.83]
+const chordSet=[
+ [130.81,164.81,196],
+ [110,130.81,164.81],
+ [146.83,174.61,220],
+ [98,123.47,146.83],
+ [123.47,155.56,185]
 ];
 
-let chordIndex = 0;
+function setupAudio() {
+ if(ctx)return true;
+ const AC=window.AudioContext||window.webkitAudioContext;
+ if(!AC)return false;
 
-function startAmbientMusic() {
-  if (musicRunning) return;
+ ctx=new AC();
 
-  const AudioContextClass =
-    window.AudioContext || window.webkitAudioContext;
+ musicMaster=ctx.createGain();
+ musicMaster.gain.value=Number($("musicVolume").value)*.14;
 
-  if (!AudioContextClass) {
-    showToast("Audio is not supported in this browser.");
-    return;
-  }
+ musicFilter=ctx.createBiquadFilter();
+ musicFilter.type="lowpass";
+ musicFilter.frequency.value=1000;
 
-  if (!audioContext) {
-    audioContext = new AudioContextClass();
-  }
+ musicDry=ctx.createGain();
+ musicDry.gain.value=1;
 
-  audioContext.resume();
+ musicDistortion=ctx.createWaveShaper();
+ musicDistortion.oversample="4x";
 
-  if (uploadedMusic) {
-    uploadedMusic.currentTime = 0;
-    uploadedMusic.volume = Number($("musicVolume").value);
-    uploadedMusic.loop = true;
-    uploadedMusic.play().catch(() => {});
-    musicRunning = true;
-    return;
-  }
+ musicMaster.connect(musicDistortion);
+ musicDistortion.connect(musicFilter);
+ musicFilter.connect(musicDry);
+ musicDry.connect(ctx.destination);
 
-  masterGain = audioContext.createGain();
-  masterGain.gain.value = Number($("musicVolume").value) * .18;
-
-  const filter = audioContext.createBiquadFilter();
-  filter.type = "lowpass";
-  filter.frequency.value = 900;
-
-  const delay = audioContext.createDelay();
-  delay.delayTime.value = .35;
-
-  const feedback = audioContext.createGain();
-  feedback.gain.value = .16;
-
-  masterGain.connect(filter);
-  filter.connect(audioContext.destination);
-  filter.connect(delay);
-  delay.connect(feedback);
-  feedback.connect(delay);
-  delay.connect(audioContext.destination);
-
-  musicNodes = [];
-
-  const chord = chords[chordIndex % chords.length];
-  chordIndex++;
-
-  chord.forEach((frequency, index) => {
-    const oscillator = audioContext.createOscillator();
-    const gain = audioContext.createGain();
-
-    oscillator.type = "sine";
-    oscillator.frequency.value = frequency;
-    gain.gain.value = index === 0 ? .20 : .12;
-
-    oscillator.connect(gain);
-    gain.connect(masterGain);
-
-    oscillator.start();
-    musicNodes.push(oscillator, gain);
-  });
-
-  musicRunning = true;
-
-  musicTimer = setTimeout(() => {
-    if (musicRunning && !$("chaosOn").checked) {
-      stopAmbientMusic();
-      startAmbientMusic();
-    }
-  }, 9000);
+ setDistortion(0);
+ return true;
 }
 
-function stopAmbientMusic() {
-  musicRunning = false;
-  clearTimeout(musicTimer);
-
-  if (uploadedMusic) {
-    uploadedMusic.pause();
-  }
-
-  musicNodes.forEach(node => {
-    try {
-      if (node.stop) node.stop();
-      node.disconnect();
-    } catch (error) {}
-  });
-
-  musicNodes = [];
-
-  if (masterGain) {
-    try { masterGain.disconnect(); } catch (error) {}
-  }
+function setDistortion(level) {
+ if(!musicDistortion)return;
+ const curve=new Float32Array(44100);
+ const amount=level;
+ for(let i=0;i<curve.length;i++){
+  const x=i*2/curve.length-1;
+  curve[i]=(1+amount)*x/(1+amount*Math.abs(x));
+ }
+ musicDistortion.curve=curve;
 }
 
-$("musicOn").addEventListener("change", () => {
-  if ($("musicOn").checked) {
-    startAmbientMusic();
-  } else {
-    stopAmbientMusic();
-  }
-});
+function playChord() {
+ if(!musicPlaying||uploadedAudio)return;
+ if(!setupAudio())return;
+ ctx.resume();
 
-$("musicPause").addEventListener("click", () => {
-  if (!musicRunning) {
-    $("musicOn").checked = true;
-    startAmbientMusic();
-  } else {
-    stopAmbientMusic();
-  }
-});
+ musicOscillators.forEach(o=>{
+  try{o.stop()}catch(e){}
+ });
+ musicOscillators=[];
 
-$("musicVolume").addEventListener("input", () => {
-  const volume = Number($("musicVolume").value);
+ const chord=chordSet[chordNumber++%chordSet.length];
 
-  if (masterGain) {
-    masterGain.gain.setTargetAtTime(
-      volume * .18, audioContext.currentTime, .15
-    );
-  }
+ chord.forEach((freq,i)=>{
+  const osc=ctx.createOscillator();
+  const gain=ctx.createGain();
+  osc.type="sine";
+  osc.frequency.value=freq;
+  gain.gain.value=i===0?.20:.12;
+  osc.connect(gain);
+  gain.connect(musicMaster);
+  osc.start();
+  musicOscillators.push(osc);
+ });
 
-  if (uploadedMusic) uploadedMusic.volume = volume;
-});
+ musicTimer=setTimeout(playChord,8000);
+}
 
-$("musicFile").addEventListener("change", event => {
-  const file = event.target.files[0];
-  if (!file) return;
+function startMusic() {
+ if(musicPlaying)return;
+ musicPlaying=true;
 
-  stopAmbientMusic();
+ if(uploadedAudio) {
+  uploadedAudio.play().catch(()=>showToast("Press play again to start music."));
+  return;
+ }
 
-  if (uploadedMusicURL) URL.revokeObjectURL(uploadedMusicURL);
+ if(!setupAudio()) {
+  showToast("Audio is not supported.");
+  musicPlaying=false;
+  return;
+ }
+ ctx.resume();
+ musicMaster.gain.setTargetAtTime(
+  Number($("musicVolume").value)*.14,ctx.currentTime,.2
+ );
+ playChord();
+}
 
-  uploadedMusicURL = URL.createObjectURL(file);
-  uploadedMusic = new Audio(uploadedMusicURL);
-  uploadedMusic.loop = true;
-  uploadedMusic.volume = Number($("musicVolume").value);
+function stopMusic() {
+ musicPlaying=false;
+ clearTimeout(musicTimer);
+ if(uploadedAudio)uploadedAudio.pause();
+ musicOscillators.forEach(o=>{
+  try{o.stop()}catch(e){}
+ });
+ musicOscillators=[];
+ if(chaosLFO) {
+  try{chaosLFO.stop()}catch(e){}
+  chaosLFO=null;
+ }
+}
 
-  if ($("musicOn").checked) startAmbientMusic();
-  showToast("Your music is ready!");
-});
+$("musicOn").onchange=()=>{
+ if($("musicOn").checked)startMusic();
+ else stopMusic();
+};
 
-/* LOGAN CHAOS MODE */
+$("musicPause").onclick=()=>{
+ if(musicPlaying) {
+  stopMusic();
+  $("musicOn").checked=false;
+ } else {
+  $("musicOn").checked=true;
+  startMusic();
+ }
+};
 
-let chaosInterval = null;
-let messageInterval = null;
-let chaosLFO = null;
-let chaosGain = null;
-let distortion = null;
+$("musicVolume").oninput=()=>{
+ const volume=Number($("musicVolume").value);
+ if(musicMaster&&ctx) {
+  musicMaster.gain.setTargetAtTime(volume*.14,ctx.currentTime,.1);
+ }
+ if(uploadedAudio)uploadedAudio.volume=volume;
+};
 
-const messages = [
-  "LOGAN GX HAS LOST CONTROL",
-  "WHY IS THE SEARCH BAR MOVING?",
-  "SYSTEM CONFUSION: 100%",
-  "LOGAN MODE ACTIVATED",
-  "EVERYTHING IS COMPLETELY FINE",
-  "ERROR 404: NORMALITY NOT FOUND",
-  "THE COMPUTER IS QUESTIONING ITS LIFE CHOICES",
-  "WELCOME TO THE CHAOS"
+$("musicFile").onchange=e=>{
+ const file=e.target.files[0];
+ if(!file)return;
+ stopMusic();
+ if(uploadedURL)URL.revokeObjectURL(uploadedURL);
+ uploadedURL=URL.createObjectURL(file);
+ uploadedAudio=new Audio(uploadedURL);
+ uploadedAudio.loop=true;
+ uploadedAudio.volume=Number($("musicVolume").value);
+ if($("musicOn").checked)startMusic();
+ showToast("LOGAN MUSIC LOADED");
+};
+
+/* MUSIC CHAOS */
+
+function startMusicChaos() {
+ if(uploadedAudio) {
+  uploadedAudio.playbackRate=1.2;
+  return;
+ }
+ if(!setupAudio())return;
+ setDistortion(Number($("chaosLevel").value)*.65);
+ musicFilter.frequency.setTargetAtTime(350,ctx.currentTime,.1);
+
+ if(!chaosLFO) {
+  chaosLFO=ctx.createOscillator();
+  musicLFOGain=ctx.createGain();
+  chaosLFO.type="sine";
+  chaosLFO.frequency.value=5;
+  musicLFOGain.gain.value=45;
+  chaosLFO.connect(musicLFOGain);
+  musicLFOGain.connect(musicFilter.frequency);
+  chaosLFO.start();
+ }
+}
+
+function stopMusicChaos() {
+ if(chaosLFO) {
+  try{chaosLFO.stop()}catch(e){}
+  chaosLFO.disconnect();
+  chaosLFO=null;
+ }
+ if(musicLFOGain) {
+  musicLFOGain.disconnect();
+  musicLFOGain=null;
+ }
+ if(musicFilter&&ctx) {
+  musicFilter.frequency.setTargetAtTime(1000,ctx.currentTime,.3);
+ }
+ setDistortion(0);
+ if(uploadedAudio)uploadedAudio.playbackRate=1;
+}
+
+/* TV CHAOS */
+
+let chaosTimer=null;
+let messageTimer=null;
+let signalTimer=null;
+
+const chaosMessages=[
+ "LOGAN GX IS GETTING WEIRD.",
+ "LOGAN CONTROL SYSTEM: UNSTABLE.",
+ "WHO TOUCHED THE SETTINGS?",
+ "LOGAN GX HAS ENTERED THE VOID.",
+ "ERROR: NORMALITY NOT FOUND.",
+ "THE SCREEN IS DOING ITS OWN THING.",
+ "LOGAN MODE: MAXIMUM."
 ];
 
-function createDistortionCurve(amount) {
-  const samples = 44100;
-  const curve = new Float32Array(samples);
-
-  for (let i = 0; i < samples; i++) {
-    const x = (i * 2) / samples - 1;
-    curve[i] = (3 + amount) * x * 20 *
-      (Math.PI / 180) / (Math.PI + amount * Math.abs(x));
-  }
-
-  return curve;
+function randomMessage() {
+ const box=$("chaosMessage");
+ box.textContent=chaosMessages[Math.floor(Math.random()*chaosMessages.length)];
+ box.style.display="block";
+ setTimeout(()=>box.style.display="none",2300);
 }
 
-function applyMusicChaos() {
-  if (!audioContext || !musicRunning || !masterGain) return;
-
-  if (uploadedMusic) {
-    uploadedMusic.playbackRate = 0.85 + Math.random() * .3;
-    return;
-  }
-
-  if (!distortion) {
-    distortion = audioContext.createWaveShaper();
-    distortion.oversample = "4x";
-    masterGain.disconnect();
-    masterGain.connect(distortion);
-    distortion.connect(audioContext.destination);
-  }
-
-  const level = Number($("chaosLevel").value);
-  distortion.curve = createDistortionCurve(level * 20);
-
-  if (!chaosLFO) {
-    chaosLFO = audioContext.createOscillator();
-    chaosGain = audioContext.createGain();
-
-    chaosLFO.frequency.value = level * 4;
-    chaosGain.gain.value = level * 120;
-
-    chaosLFO.connect(chaosGain);
-    chaosGain.connect(distortion);
-    chaosLFO.start();
-  }
-
-  chaosLFO.frequency.value = level * 4;
-  chaosGain.gain.value = level * 120;
+function showSignal() {
+ const screen=$("signalScreen");
+ if(screen.classList.contains("show"))return;
+ screen.classList.add("show");
+ const duration=Number($("chaosLevel").value)===3?1100:1450;
+ setTimeout(()=>screen.classList.remove("show"),duration);
 }
 
-function removeMusicChaos() {
-  if (chaosLFO) {
-    try { chaosLFO.stop(); } catch (error) {}
-    chaosLFO.disconnect();
-    chaosLFO = null;
+function scheduleSignal() {
+ clearTimeout(signalTimer);
+ if(!$("chaosOn").checked||!$("autoSignal").checked)return;
+
+ const level=Number($("chaosLevel").value);
+ const delay=level===1?42000+Math.random()*18000:
+             level===2?29000+Math.random()*18000:
+             22000+Math.random()*14000;
+
+ signalTimer=setTimeout(()=>{
+  if($("chaosOn").checked&&$("autoSignal").checked) {
+   showSignal();
+   scheduleSignal();
   }
-
-  if (chaosGain) {
-    chaosGain.disconnect();
-    chaosGain = null;
-  }
-
-  if (distortion) {
-    try { distortion.disconnect(); } catch (error) {}
-    distortion = null;
-  }
-
-  if (masterGain) {
-    masterGain.disconnect();
-
-    const filter = audioContext.createBiquadFilter();
-    filter.type = "lowpass";
-    filter.frequency.value = 900;
-
-    masterGain.connect(filter);
-    filter.connect(audioContext.destination);
-  }
-
-  if (uploadedMusic) uploadedMusic.playbackRate = 1;
-}
-
-function showChaosMessage() {
-  const message = $("chaosMessage");
-  message.textContent =
-    messages[Math.floor(Math.random() * messages.length)];
-
-  message.style.display = "block";
-
-  setTimeout(() => {
-    message.style.display = "none";
-  }, 2300);
+ },delay);
 }
 
 function startChaos() {
-  document.body.classList.add("chaos");
+ document.body.classList.add("chaos");
 
-  const level = Number($("chaosLevel").value);
+ const level=Number($("chaosLevel").value);
+ chaosTimer=setInterval(()=>{
+  if(Math.random()>.5)randomMessage();
+ },level===1?11000:level===2?7000:4200);
 
-  chaosInterval = setInterval(() => {
-    if (Math.random() > .3) {
-      const overlay = $("chaosOverlay");
-      overlay.style.opacity = Math.random() > .5 ? "1" : ".2";
-      overlay.style.transform =
-        `translateX(${Math.random() * 12 - 6}px)`;
-    }
-
-    if (Math.random() > .65) {
-      showChaosMessage();
-    }
-
-    if (Math.random() > .7) {
-      document.body.style.backgroundColor =
-        `hsl(${Math.random() * 360}, 60%, 10%)`;
-    }
-  }, level === 1 ? 1300 : level === 2 ? 650 : 300);
-
-  messageInterval = setInterval(() => {
-    showChaosMessage();
-  }, level === 1 ? 8000 : level === 2 ? 4500 : 2500);
-
-  if ($("musicOn").checked) {
-    applyMusicChaos();
-  }
+ if($("musicOn").checked)startMusicChaos();
+ scheduleSignal();
+ showToast("LOGAN CHAOS ACTIVATED");
 }
 
 function stopChaos() {
-  document.body.classList.remove("chaos");
-  document.body.style.backgroundColor = "";
-  $("chaosOverlay").style.opacity = "1";
-  $("chaosOverlay").style.transform = "";
-
-  clearInterval(chaosInterval);
-  clearInterval(messageInterval);
-
-  chaosInterval = null;
-  messageInterval = null;
-
-  removeMusicChaos();
-  $("chaosMessage").style.display = "none";
+ document.body.classList.remove("chaos");
+ clearInterval(chaosTimer);
+ clearInterval(messageTimer);
+ clearTimeout(signalTimer);
+ $("signalScreen").classList.remove("show");
+ $("chaosMessage").style.display="none";
+ stopMusicChaos();
+ showToast("LOGAN GX BACK TO NORMAL");
 }
 
-$("chaosOn").addEventListener("change", () => {
-  if ($("chaosOn").checked) {
-    startChaos();
-    showToast("LOGAN CHAOS MODE ACTIVATED");
-  } else {
-    stopChaos();
-    showToast("Back to normal.");
-  }
-});
+$("chaosOn").onchange=()=>{
+ if($("chaosOn").checked)startChaos();
+ else stopChaos();
+};
 
-$("chaosLevel").addEventListener("change", () => {
-  if ($("chaosOn").checked) {
-    stopChaos();
-    startChaos();
-  }
-});
+$("chaosLevel").onchange=()=>{
+ if($("chaosOn").checked) {
+  stopChaos();
+  startChaos();
+ }
+};
 
-/* NOTIFICATIONS */
+$("autoSignal").onchange=()=>{
+ if($("chaosOn").checked)scheduleSignal();
+};
+
+$("signalTest").onclick=showSignal;
+$("signalTest2").onclick=showSignal;
 
 function showToast(message) {
-  const toast = $("toast");
-  toast.textContent = message;
-  toast.style.display = "block";
-
-  clearTimeout(window.toastTimer);
-  window.toastTimer = setTimeout(() => {
-    toast.style.display = "none";
-  }, 2200);
+ const toast=$("toast");
+ toast.textContent=message;
+ toast.style.display="block";
+ clearTimeout(window.toastTimeout);
+ window.toastTimeout=setTimeout(()=>toast.style.display="none",2200);
 }
 </script>
-
 </body>
 </html>
