@@ -1436,8 +1436,10 @@ function showToast(message) {
  }
  async function loadChatMessages(){
    if(!currentUser)return;
-   const room=$x("chatRoom").value;
-   const box=$x("chatMessages");box.innerHTML='<div class="status">Loading messages…</div>';
+   const roomName=$x("chatRoom").value;
+const {data:roomData,error:roomError}=await sb.from("chat_rooms").select("id").ilike("name",roomName).single();
+if(roomError||!roomData){box.textContent="Chat room unavailable";return;}
+const room=roomData.id;   const box=$x("chatMessages");box.innerHTML='<div class="status">Loading messages…</div>';
    const {data,error}=await sb.from("chat_messages").select("id,room_id,user_id,body,created_at,profiles(username,display_name)").eq("room_id",room).order("created_at",{ascending:true}).limit(100);
    if(error){box.textContent="Chat unavailable: "+error.message;return;}
    box.innerHTML="";
