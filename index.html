@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -398,8 +397,7 @@ body.chaos #tvLayer {display:block}
   to bottom,
   transparent 0px,
   transparent 3px,
-  #000 4px,
-  #000 5px
+  #000 4px
  );
 }
 .tv-static {
@@ -574,6 +572,44 @@ body.chaos .brand-name {
  .welcome h1 {letter-spacing:3px}
  .search-form button {padding:0 12px}
 }
+
+/* SUPABASE ACCOUNT, CHAT & ADMIN */
+#authGate{position:fixed;inset:0;z-index:100;background:rgba(4,4,10,.96);display:flex;align-items:center;justify-content:center;padding:18px;overflow:auto}
+#authGate.hidden{display:none}
+.auth-card{width:min(460px,100%);background:#171622;border:1px solid #ffffff2a;border-radius:20px;padding:26px;box-shadow:0 25px 90px #000b}
+.auth-logo{text-align:center;font-size:27px;font-weight:1000;letter-spacing:4px;margin-bottom:7px}
+.auth-sub{text-align:center;color:#aaa;font-size:12px;letter-spacing:2px;margin-bottom:22px}
+.auth-tabs{display:flex;gap:8px;margin-bottom:18px}
+.auth-tabs button{flex:1;background:#242230;color:#bbb;border:1px solid #ffffff20;border-radius:9px;padding:11px}
+.auth-tabs button.active{background:var(--accent);color:#fff;border-color:transparent}
+.auth-field{display:block;margin:12px 0;color:#ddd;font-size:12px}
+.auth-field input{display:block;width:100%;margin-top:6px;padding:12px;border-radius:9px;border:1px solid #ffffff2b;background:#0d0d15;color:#fff;outline:none}
+.auth-field input:focus{border-color:var(--accent)}
+.auth-primary{width:100%;padding:13px;border:0;border-radius:10px;background:var(--accent);color:white;font-weight:bold;margin-top:10px}
+.auth-note{font-size:11px;line-height:1.5;color:#999;margin-top:14px}
+.auth-error{min-height:18px;color:#ff8c9f;font-size:12px;margin-top:10px}
+#accountButton,#chatButton,#adminButton{display:none}
+.extra-drawer{display:none;position:fixed;z-index:22;top:84px;right:14px;width:min(520px,calc(100vw - 28px));max-height:calc(100vh - 100px);overflow:auto;background:#15141ef7;backdrop-filter:blur(20px);border:1px solid #ffffff25;border-radius:16px;padding:18px;box-shadow:0 20px 80px #000d}
+.extra-drawer.show{display:block}
+.extra-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.extra-head h2{font-size:16px;letter-spacing:2px;margin:0}
+.extra-input,.extra-select{width:100%;padding:11px;border:1px solid #ffffff28;border-radius:8px;background:#0d0d15;color:#fff;margin:6px 0}
+.extra-button{background:var(--accent);color:#fff;border:0;border-radius:8px;padding:10px 13px;font-weight:bold}
+.extra-muted{font-size:11px;color:#aaa;line-height:1.5}
+.chat-messages{height:min(44vh,390px);overflow:auto;background:#0c0c13;border:1px solid #ffffff18;border-radius:10px;padding:10px;margin:10px 0}
+.chat-msg{padding:9px 10px;border-bottom:1px solid #ffffff12;overflow-wrap:anywhere}
+.chat-msg:last-child{border-bottom:0}
+.chat-meta{font-size:10px;color:#9d9aaa;margin-bottom:4px}
+.chat-body{font-size:13px;line-height:1.45;white-space:pre-wrap}
+.chat-tools{display:flex;gap:8px;align-items:center}
+.chat-tools input{flex:1;min-width:0}
+.admin-card{padding:11px;background:#0e0d16;border:1px solid #ffffff1c;border-radius:9px;margin:9px 0}
+.admin-card p{margin:5px 0;color:#bbb;font-size:12px;overflow-wrap:anywhere}
+.announcement{max-width:850px;margin:0 auto 14px;padding:12px 15px;background:#241d30;border:1px solid var(--accent);border-radius:10px;color:#fff}
+.result-top{display:inline-block;margin-bottom:8px;font-size:9px;letter-spacing:1.5px;color:#7dffb6}
+.result-url{overflow-wrap:anywhere}
+@media(max-width:650px){.extra-drawer{top:72px;max-height:calc(100vh - 82px)}.auth-card{padding:20px}}
+
 </style>
 </head>
 
@@ -590,11 +626,14 @@ body.chaos .brand-name {
  <div class="header-line"></div>
  <div class="header-status">SYSTEM STATUS: <span>ONLINE</span></div>
  <div class="header-right">
+  <div class="header-right">
+  <button class="header-button" id="accountButton">ACCOUNT</button>
+  <button class="header-button" id="chatButton">CHAT</button>
+  <button class="header-button" id="adminButton">ADMIN</button>
   <button class="header-button" id="signalTest">TV TEST</button>
   <button class="header-button menu-button" id="menuButton">☰</button>
- </div>
+</div>
 </header>
-
 <div class="tabbar">
  <div class="tabs" id="tabs"></div>
  <button class="new-tab" id="newTab">+</button>
@@ -603,7 +642,7 @@ body.chaos .brand-name {
 <main>
  <div class="search-area">
   <div class="welcome">
-   <h1>WELCOME TO LOGAN GX</h1>
+   <h1 id="welcomeTitle">WELCOME TO LOGAN GX</h1>
    <p>YOUR BROWSER. YOUR RULES.</p>
   </div>
   <form class="search-form" id="searchForm">
@@ -614,7 +653,8 @@ body.chaos .brand-name {
    <button class="small-button" id="googleButton">GOOGLE SEARCH ↗</button>
   </div>
  </div>
- <div class="results" id="results">
+ <div id="announcementBanner" class="announcement" hidden></div>
+  <div class="results" id="results">
   <div class="status">LOGAN GX IS READY. SEARCH SOMETHING.</div>
  </div>
 </main>
@@ -698,6 +738,57 @@ body.chaos .brand-name {
  </div>
 </div>
 
+
+<!-- SUPABASE AUTH GATE -->
+<div id="authGate">
+ <div class="auth-card">
+  <div class="auth-logo">LOGAN GX</div>
+  <div class="auth-sub">YOUR SPACE. YOUR SETTINGS. YOUR GX.</div>
+  <div class="auth-tabs">
+   <button type="button" id="showLogin" class="active">SIGN IN</button>
+   <button type="button" id="showRegister">CREATE ACCOUNT</button>
+  </div>
+  <form id="loginForm">
+   <label class="auth-field">Email address<input id="loginEmail" type="email" autocomplete="username" required placeholder="you@example.com"></label>
+   <label class="auth-field">Password<input id="loginPassword" type="password" autocomplete="current-password" required placeholder="Your password"></label>
+   <button class="auth-primary" type="submit">SIGN IN TO GX</button>
+  </form>
+  <form id="registerForm" hidden>
+   <label class="auth-field">Your name<input id="registerName" maxlength="40" required placeholder="What should we call you?"></label>
+   <label class="auth-field">Email address<input id="registerEmail" type="email" autocomplete="email" required placeholder="you@example.com"></label>
+   <label class="auth-field">Username<input id="registerUsername" maxlength="24" pattern="[A-Za-z0-9_]{3,24}" required placeholder="3–24 letters, numbers, or underscores"></label>
+   <label class="auth-field">Password<input id="registerPassword" type="password" minlength="8" autocomplete="new-password" required placeholder="At least 8 characters"></label>
+   <button class="auth-primary" type="submit">CREATE MY GX ACCOUNT</button>
+  </form>
+  <div id="authError" class="auth-error" role="status"></div>
+  <div class="auth-note">Your email is used for sign-in and is not displayed in chat. Your username is your public GX identity. Never reuse an important password.</div>
+ </div>
+</div>
+
+<!-- CHAT DRAWER -->
+<div class="extra-drawer" id="chatDrawer">
+ <div class="extra-head"><h2>GX COMMUNITY CHAT</h2><button class="close" id="closeChat">✕</button></div>
+ <div class="extra-muted">Be respectful. Messages are visible to signed-in members and may be moderated.</div>
+ <select class="extra-select" id="chatRoom">
+  <option value="general">GENERAL</option><option value="gaming">GAMING</option><option value="help">HELP</option>
+ </select>
+ <div class="chat-messages" id="chatMessages"><div class="status">Loading chat…</div></div>
+ <form class="chat-tools" id="chatForm"><input class="extra-input" id="chatText" maxlength="800" placeholder="Write a message…" required><button class="extra-button" type="submit">SEND</button></form>
+</div>
+
+<!-- ADMIN DRAWER -->
+<div class="extra-drawer" id="adminDrawer">
+ <div class="extra-head"><h2>GX CONTROL ROOM</h2><button class="close" id="closeAdmin">✕</button></div>
+ <div class="extra-muted">Administrator tools. Actions are checked by Supabase permissions.</div>
+ <div class="section"><h3>POST GLOBAL ANNOUNCEMENT</h3>
+  <input class="extra-input" id="announcementText" maxlength="500" placeholder="Write an announcement for all GX members">
+  <button class="extra-button" id="postAnnouncement">PUBLISH</button>
+ </div>
+ <div class="section"><h3>APP STATISTICS</h3><div id="adminStats" class="extra-muted">Loading…</div></div>
+ <div class="section"><h3>MEMBERS</h3><div id="adminMembers" class="extra-muted">Loading…</div></div>
+ <div class="section"><h3>CHAT REPORTS</h3><div id="adminReports" class="extra-muted">Loading…</div></div>
+</div>
+
 <!-- TV GLITCH OVERLAY -->
 <div id="tvLayer">
  <div class="tv-scanlines"></div>
@@ -708,7 +799,7 @@ body.chaos .brand-name {
 </div>
 
 <!-- NO SIGNAL SCREEN -->
-<div id="signalScreen">
+  <div id="signalScreen">
  <div class="signal-noise"></div>
  <div class="signal-bars"></div>
  <div class="signal-label">NO SIGNAL</div>
@@ -718,6 +809,7 @@ body.chaos .brand-name {
 <div id="chaosMessage"></div>
 <div class="toast" id="toast"></div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const $ = id => document.getElementById(id);
 
@@ -903,6 +995,7 @@ let musicDistortion=null;
 let musicDry=null;
 let musicLFO=null;
 let musicLFOGain=null;
+let chaosLFO=null;
 let chordNumber=0;
 
 const chordSet=[
@@ -1106,8 +1199,7 @@ const chaosMessages=[
  "THE SCREEN IS DOING ITS OWN THING.",
  "LOGAN MODE: MAXIMUM."
 ];
-
-function randomMessage() {
+  function randomMessage() {
  const box=$("chaosMessage");
  box.textContent=chaosMessages[Math.floor(Math.random()*chaosMessages.length)];
  box.style.display="block";
@@ -1190,5 +1282,258 @@ function showToast(message) {
  window.toastTimeout=setTimeout(()=>toast.style.display="none",2200);
 }
 </script>
+
+<script>
+/* =========================================
+   LOGAN GX CLOUD ACCOUNTS + CHAT + SEARCH
+   ========================================= */
+(() => {
+ const SUPABASE_URL = "https://mzzjsmbghdrbvlggydxg.supabase.co";
+ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_TNSrUFqTZrVDE78Dx8VgGg_CMBeIrK0";
+ const $x = id => document.getElementById(id);
+ let sb = null, currentUser = null, currentProfile = null, isAdmin = false;
+ let chatChannel = null, saveTimer = null;
+
+ function authMessage(message, bad=true) {
+   const el=$x("authError"); if(el){el.textContent=message;el.style.color=bad?"#ff8c9f":"#8dffc0";}
+ }
+ function showAuthMode(mode) {
+   $x("loginForm").hidden=mode!=="login";
+   $x("registerForm").hidden=mode!=="register";
+   $x("showLogin").classList.toggle("active",mode==="login");
+   $x("showRegister").classList.toggle("active",mode==="register");
+   authMessage("");
+ }
+ $x("showLogin").onclick=()=>showAuthMode("login");
+ $x("showRegister").onclick=()=>showAuthMode("register");
+
+ function setSignedInUI(profile) {
+   currentProfile=profile;
+   const name=profile?.display_name || profile?.username || "GX Member";
+   $x("welcomeTitle").textContent="WELCOME TO "+name.toUpperCase()+" GX";
+   $x("accountButton").textContent=(profile?.username || "ACCOUNT")+" · SIGN OUT";
+   $x("accountButton").style.display="inline-block";
+   $x("chatButton").style.display="inline-block";
+   $x("adminButton").style.display=isAdmin?"inline-block":"none";
+   $x("authGate").classList.add("hidden");
+ }
+ function setSignedOutUI() {
+   currentUser=null; currentProfile=null; isAdmin=false;
+   $x("authGate").classList.remove("hidden");
+   $x("accountButton").style.display="none";
+   $x("chatButton").style.display="none";
+   $x("adminButton").style.display="none";
+   $x("welcomeTitle").textContent="WELCOME TO LOGAN GX";
+   if(chatChannel){sb.removeChannel(chatChannel);chatChannel=null;}
+ }
+ async function loadProfile() {
+   const {data,error}=await sb.from("profiles").select("id,display_name,username").eq("id",currentUser.id).single();
+   if(error) throw error;
+   currentProfile=data;
+   const role=await sb.rpc("is_current_user_admin");
+   isAdmin=!role.error && role.data===true;
+   setSignedInUI(data);
+   await loadCloudSettings();
+   await loadAnnouncements();
+ }
+ async function startApp() {
+   if(!window.supabase?.createClient){
+     authMessage("Supabase's browser library could not load. Check whether your network allows the CDN.");
+     return;
+   }
+   sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+   const {data:{session},error}=await sb.auth.getSession();
+   if(error) authMessage(error.message);
+   if(session){currentUser=session.user;try{await loadProfile();}catch(e){authMessage("Account setup issue: "+e.message);}}
+   sb.auth.onAuthStateChange((_event,sessionNow)=>{
+     if(sessionNow && (!currentUser || currentUser.id!==sessionNow.user.id)){
+       currentUser=sessionNow.user;
+       setTimeout(async()=>{try{await loadProfile();}catch(e){setSignedOutUI();authMessage("Profile setup issue: "+e.message);}},0);
+     } else if(!sessionNow){setSignedOutUI();}
+   });
+ }
+ $x("registerForm").addEventListener("submit",async e=>{
+   e.preventDefault(); if(!sb)return;
+   const display_name=$x("registerName").value.trim();
+   const email=$x("registerEmail").value.trim();
+   const username=$x("registerUsername").value.trim().toLowerCase();
+   const password=$x("registerPassword").value;
+   if(!/^[a-z0-9_]{3,24}$/.test(username)){authMessage("Username must be 3–24 letters, numbers, or underscores.");return;}
+   authMessage("Creating your account…",false);
+   const {data,error}=await sb.auth.signUp({email,password,options:{data:{display_name,username}}});
+   if(error){authMessage(error.message);return;}
+   if(data.session){
+     currentUser=data.user;
+     try{await loadProfile();authMessage("Welcome to "+display_name+" GX!",false);}catch(err){authMessage("Account created. Profile setup may need the SQL setup: "+err.message);}
+   } else {
+     authMessage("Almost done! Check your email to confirm your account, then sign in.",false);
+     showAuthMode("login");
+   }
+ });
+ $x("loginForm").addEventListener("submit",async e=>{
+   e.preventDefault(); if(!sb)return;
+   authMessage("Signing in…",false);
+   const {data,error}=await sb.auth.signInWithPassword({email:$x("loginEmail").value.trim(),password:$x("loginPassword").value});
+   if(error){authMessage(error.message);return;}
+   currentUser=data.user;
+   try{await loadProfile();}catch(err){authMessage("Could not load your profile: "+err.message);}
+ });
+ $x("accountButton").onclick=async()=>{
+   if(confirm("Sign out of LOGAN GX?")) await sb.auth.signOut();
+ };
+ async function loadCloudSettings(){
+   const {data,error}=await sb.from("user_settings").select("settings").eq("user_id",currentUser.id).maybeSingle();
+   if(error){showToast("Cloud settings unavailable: "+error.message);return;}
+   const s=data?.settings||{};
+   if(s.background && document.body.classList.contains(s.background)===false){
+     document.body.classList.remove("bg-red","bg-purple","bg-blue","bg-grid","bg-neon","bg-sunset","bg-terminal","bg-space","bg-city","wallpaper");
+     document.body.classList.add(s.background);
+     $x("backgroundChoice").value=s.background;
+   }
+   if(s.accent){document.documentElement.style.setProperty("--accent",s.accent);$x("accentChoice").value=s.accent;}
+   if(Number.isFinite(s.volume))$x("musicVolume").value=s.volume;
+   if(s.chaosLevel)$x("chaosLevel").value=String(s.chaosLevel);
+   if(typeof s.chaos==="boolean"){$x("chaosOn").checked=s.chaos;s.chaos?startChaos():stopChaos();}
+   if(typeof s.autoSignal==="boolean")$x("autoSignal").checked=s.autoSignal;
+   if(s.wallpaperData && s.wallpaperData.length<700000){document.body.classList.add("wallpaper");document.body.style.backgroundImage=`url("${s.wallpaperData}")`;}
+ }
+ function getCloudSettings(){
+   return {background:$x("backgroundChoice").value,accent:$x("accentChoice").value,volume:Number($x("musicVolume").value),chaos:$x("chaosOn").checked,chaosLevel:$x("chaosLevel").value,autoSignal:$x("autoSignal").checked};
+ }
+ async function saveCloudSettings(){
+   if(!currentUser)return;
+   const settings=getCloudSettings();
+   const {error}=await sb.from("user_settings").upsert({user_id:currentUser.id,settings,updated_at:new Date().toISOString()},{onConflict:"user_id"});
+   if(error)showToast("Could not save settings: "+error.message);
+ }
+ function scheduleCloudSave(){clearTimeout(saveTimer);saveTimer=setTimeout(saveCloudSettings,800);}
+ ["backgroundChoice","accentChoice","musicVolume","chaosOn","chaosLevel","autoSignal"].forEach(id=>$x(id).addEventListener("change",scheduleCloudSave));
+ $x("wallFile").addEventListener("change",e=>{
+   const file=e.target.files?.[0];if(!file||!currentUser)return;
+   if(file.size>450000){showToast("For cloud syncing, choose a wallpaper under 450 KB.");return;}
+   const reader=new FileReader();
+   reader.onload=async()=>{
+     const settings=getCloudSettings();settings.wallpaperData=reader.result;
+     const {error}=await sb.from("user_settings").upsert({user_id:currentUser.id,settings,updated_at:new Date().toISOString()},{onConflict:"user_id"});
+     if(error)showToast("Wallpaper sync failed: "+error.message);
+   };reader.readAsDataURL(file);
+ });
+ async function loadAnnouncements(){
+   const {data}=await sb.from("announcements").select("id,message,created_at").order("created_at",{ascending:false}).limit(1);
+   const banner=$x("announcementBanner");
+   if(data?.length){banner.textContent="GX ANNOUNCEMENT: "+data[0].message;banner.hidden=false;}
+   else banner.hidden=true;
+ }
+ $x("chatButton").onclick=()=>{$x("chatDrawer").classList.toggle("show");$x("adminDrawer").classList.remove("show");if($x("chatDrawer").classList.contains("show"))openChat();};
+ $x("closeChat").onclick=()=>$x("chatDrawer").classList.remove("show");
+ $x("chatRoom").onchange=loadChatMessages;
+ async function openChat(){
+   await loadChatMessages();
+   if(chatChannel)sb.removeChannel(chatChannel);
+   chatChannel=sb.channel("gx-chat-"+$x("chatRoom").value)
+     .on("postgres_changes",{event:"INSERT",schema:"public",table:"chat_messages",filter:"room_id=eq."+ $x("chatRoom").value},()=>loadChatMessages())
+     .subscribe();
+ }
+ async function loadChatMessages(){
+   if(!currentUser)return;
+   const room=$x("chatRoom").value;
+   const box=$x("chatMessages");box.innerHTML='<div class="status">Loading messages…</div>';
+   const {data,error}=await sb.from("chat_messages").select("id,room_id,user_id,body,created_at,profiles(username,display_name)").eq("room_id",room).order("created_at",{ascending:true}).limit(100);
+   if(error){box.textContent="Chat unavailable: "+error.message;return;}
+   box.innerHTML="";
+   (data||[]).forEach(m=>{
+     const item=document.createElement("div");item.className="chat-msg";
+     const meta=document.createElement("div");meta.className="chat-meta";
+     meta.textContent=(m.profiles?.display_name||m.profiles?.username||"GX Member")+" · "+new Date(m.created_at).toLocaleString();
+     const body=document.createElement("div");body.className="chat-body";body.textContent=m.body;
+     item.append(meta,body);
+     if(m.user_id!==currentUser.id){
+       const report=document.createElement("button");report.className="close";report.textContent="REPORT";report.style.marginTop="7px";
+       report.onclick=()=>reportMessage(m.id);item.append(report);
+     }
+     box.append(item);
+   });
+   if(!data?.length)box.innerHTML='<div class="status">No messages yet. Start the conversation!</div>';
+   box.scrollTop=box.scrollHeight;
+ }
+ $x("chatForm").addEventListener("submit",async e=>{
+   e.preventDefault();const body=$x("chatText").value.trim();if(!body||!currentUser)return;
+   const {error}=await sb.from("chat_messages").insert({room_id:$x("chatRoom").value,user_id:currentUser.id,body});
+   if(error){showToast("Message not sent: "+error.message);return;}
+   $x("chatText").value="";await loadChatMessages();
+ });
+ async function reportMessage(message_id){
+   const reason=prompt("Briefly tell the moderators why you're reporting this message:");
+   if(!reason?.trim())return;
+   const {error}=await sb.from("chat_reports").insert({message_id,reporter_id:currentUser.id,reason:reason.trim().slice(0,300)});
+   showToast(error?"Report could not be sent: "+error.message:"Report sent to moderators.");
+ }
+ $x("adminButton").onclick=()=>{if(!isAdmin)return;$x("adminDrawer").classList.toggle("show");$x("chatDrawer").classList.remove("show");if($x("adminDrawer").classList.contains("show"))loadAdminPanel();};
+ $x("closeAdmin").onclick=()=>$x("adminDrawer").classList.remove("show");
+ async function loadAdminPanel(){
+   if(!isAdmin)return;
+   const [members,messages,reports]=await Promise.all([
+     sb.from("profiles").select("id,display_name,username,created_at").order("created_at",{ascending:false}).limit(100),
+     sb.from("chat_messages").select("id",{count:"exact",head:true}),
+     sb.from("chat_reports").select("id,message_id,reason,created_at,status").eq("status","open").order("created_at",{ascending:false}).limit(30)
+   ]);
+   $x("adminStats").textContent="Registered profiles: "+(members.count??members.data?.length??"—")+" · Chat messages: "+(messages.count??"—");
+   const mbox=$x("adminMembers");mbox.innerHTML="";
+   (members.data||[]).forEach(p=>{const d=document.createElement("div");d.className="admin-card";const t=document.createElement("p");t.textContent=(p.display_name||"Member")+" · @"+p.username;d.append(t);mbox.append(d);});
+   const rbox=$x("adminReports");rbox.innerHTML="";
+   (reports.data||[]).forEach(r=>{
+     const d=document.createElement("div");d.className="admin-card";
+     const p=document.createElement("p");p.textContent="Reason: "+r.reason+" · Message ID: "+r.message_id;d.append(p);
+     const del=document.createElement("button");del.className="extra-button";del.textContent="REMOVE REPORTED MESSAGE";
+     del.onclick=async()=>{const {error}=await sb.from("chat_messages").delete().eq("id",r.message_id);if(error)showToast(error.message);else{await sb.from("chat_reports").update({status:"reviewed"}).eq("id",r.id);showToast("Message removed.");loadAdminPanel();}};
+     const done=document.createElement("button");done.className="close";done.textContent="MARK REVIEWED";done.style.marginLeft="6px";
+     done.onclick=async()=>{await sb.from("chat_reports").update({status:"reviewed"}).eq("id",r.id);loadAdminPanel();};
+     d.append(del,done);rbox.append(d);
+   });
+   if(!reports.data?.length)rbox.textContent="No open reports.";
+ }
+ $x("postAnnouncement").onclick=async()=>{
+   const message=$x("announcementText").value.trim();if(!message||!isAdmin)return;
+   const {error}=await sb.from("announcements").insert({message,created_by:currentUser.id});
+   if(error){showToast("Announcement failed: "+error.message);return;}
+   $x("announcementText").value="";await loadAnnouncements();showToast("Announcement published.");
+ };
+ // Search: use a private Supabase Edge Function which keeps the Brave API key off the page.
+ $("searchForm").onsubmit=async e=>{
+   e.preventDefault();
+   const query=$("searchInput").value.trim();if(!query)return;
+   const tab=tabs[activeTab],tabId=tab.id;
+   tab.query=query;tab.title=query.length>17?query.slice(0,17)+"…":query;tab.results=[];renderTabs();
+   $("results").innerHTML='<div class="status">SEARCHING THE WEB FOR THE BEST MATCH…</div>';
+   try{
+     const {data,error}=await sb.functions.invoke("web-search",{body:{q:query}});
+     if(error)throw error;
+     const results=(data?.results||[]).map(r=>({title:r.title||"Untitled result",snippet:r.description||r.snippet||"Open this website for details.",url:r.url,source:(()=>{try{return new URL(r.url).hostname.replace(/^www\./,"");}catch{return "Website";}})()})).filter(r=>r.url&&/^https?:\/\//i.test(r.url));
+     const current=tabs.find(t=>t.id===tabId);if(!current)return;
+     current.results=results;
+     if(tabs[activeTab]?.id===tabId)displayWebResults(results,query);
+   }catch(err){
+     $("results").innerHTML='<div class="status">WEB SEARCH IS NOT CONFIGURED YET. Add the Brave Search API key to the Supabase web-search function. <br><br><button class="small-button" id="openGoogleFallback">SEARCH GOOGLE IN A NEW TAB ↗</button></div>';
+     const b=$("openGoogleFallback");if(b)b.onclick=()=>window.open("https://www.google.com/search?q="+encodeURIComponent(query),"_blank","noopener");
+   }
+ };
+ function displayWebResults(items,query){
+   const box=$("results");box.innerHTML="";
+   if(!items.length){box.innerHTML='<div class="status">No results found. Try a more specific search.</div>';return;}
+   const heading=document.createElement("div");heading.className="status";heading.textContent="BEST MATCHES FOR: "+query;box.append(heading);
+   items.forEach((item,i)=>{
+     const card=document.createElement("div");card.className="result";
+     const rank=document.createElement("div");rank.className="result-top";rank.textContent=i===0?"TOP MATCH":"RELATED WEBSITE";
+     const link=document.createElement("a");link.href=item.url;link.target="_blank";link.rel="noopener noreferrer";link.textContent=item.title;
+     const source=document.createElement("div");source.className="result-url";source.textContent=item.source||item.url;
+     const desc=document.createElement("p");desc.textContent=item.snippet||"Open this website to read more.";
+     card.append(rank,link,source,desc);box.append(card);
+   });
+ }
+ displayResults = items => displayWebResults(items, tabs[activeTab]?.query || "");
+ startApp();
+})();
+</script>
+
 </body>
 </html>
