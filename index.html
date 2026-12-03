@@ -1,0 +1,319 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GX Sound Studio</title>
+<style>
+:root {
+  --accent: #fa3158;
+  --bg: #101014;
+  --panel: #1b1b22;
+  --text: #f5f5f7;
+  --muted: #aaaab5;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Arial, sans-serif;
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+}
+header {
+  padding: 22px 7%;
+  background: #15151be8;
+  border-bottom: 1px solid #333;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+.logo { font-size: 25px; font-weight: 800; }
+.logo span { color: var(--accent); }
+main { max-width: 1050px; margin: auto; padding: 30px 18px; }
+h1 { font-size: clamp(30px, 6vw, 48px); margin-bottom: 8px; }
+.subtitle { color: var(--muted); margin-bottom: 28px; }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 18px;
+}
+.panel {
+  background: #1b1b22ed;
+  border: 1px solid #34343d;
+  border-radius: 15px;
+  padding: 20px;
+}
+h2 { font-size: 19px; margin-top: 0; }
+p { color: var(--muted); line-height: 1.5; }
+button, .upload {
+  background: var(--accent);
+  color: white;
+  border: 0;
+  padding: 11px 15px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: bold;
+  display: inline-block;
+  margin: 5px 4px 5px 0;
+}
+button:hover, .upload:hover { filter: brightness(1.15); }
+button.secondary {
+  background: #34343e;
+}
+input[type=file] { display: none; }
+input[type=range] { width: 100%; accent-color: var(--accent); }
+input[type=color] {
+  width: 55px;
+  height: 38px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+input[type=text] {
+  width: 100%;
+  padding: 10px;
+  border-radius: 7px;
+  background: #111116;
+  border: 1px solid #444;
+  color: white;
+}
+.status { font-size: 12px; color: #b8b8c2; margin-top: 9px; }
+.sound-row {
+  padding: 12px 0;
+  border-bottom: 1px solid #34343d;
+}
+.sound-row:last-child { border: 0; }
+footer { text-align: center; color: #888; padding: 30px; font-size: 12px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">GX <span>SOUND STUDIO</span></div>
+  <button onclick="toggleMusic()" id="musicButton">Play music</button>
+</header>
+
+<main>
+  <h1>Your browser. Your sounds.</h1>
+  <div class="subtitle">Build your own sound experience.</div>
+
+  <div class="grid">
+    <section class="panel">
+      <h2>⌨ Keyboard sounds</h2>
+      <p>Choose a sound that plays when you type in the preview below.</p>
+      <label class="upload">
+        Upload keyboard sound
+        <input type="file" accept="audio/*" onchange="loadSound(event,'key')">
+      </label>
+      <button class="secondary" onclick="testSound('key')">Test sound</button>
+      <div class="status" id="keyStatus">Using built-in sound</div>
+      <textarea id="typing" placeholder="Type here to preview your keyboard sound..."
+        style="width:100%;height:90px;margin-top:12px;background:#111116;color:white;border:1px solid #444;border-radius:8px;padding:12px;"></textarea>
+    </section>
+
+    <section class="panel">
+      <h2>🖱 Mouse click sounds</h2>
+      <p>Upload your own click sound or use the built-in preview.</p>
+      <label class="upload">
+        Upload click sound
+        <input type="file" accept="audio/*" onchange="loadSound(event,'click')">
+      </label>
+      <button class="secondary" onclick="testSound('click')">Test sound</button>
+      <div class="status" id="clickStatus">Using built-in sound</div>
+    </section>
+
+    <section class="panel">
+      <h2>🔔 Notification sound</h2>
+      <p>Pick a sound for your own notifications and previews.</p>
+      <label class="upload">
+        Upload notification
+        <input type="file" accept="audio/*" onchange="loadSound(event,'notification')">
+      </label>
+      <button class="secondary" onclick="testSound('notification')">Test sound</button>
+      <div class="status" id="notificationStatus">Using built-in sound</div>
+    </section>
+
+    <section class="panel">
+      <h2>🔘 Toggle sound</h2>
+      <p>Customize the sound used when you press this demo toggle.</p>
+      <label class="upload">
+        Upload toggle sound
+        <input type="file" accept="audio/*" onchange="loadSound(event,'toggle')">
+      </label>
+      <button class="secondary" onclick="testSound('toggle')">Test sound</button>
+      <button onclick="toggleDemo()">Try toggle</button>
+      <div class="status" id="toggleStatus">Using built-in sound</div>
+      <div id="toggleLabel" class="status">Toggle is OFF</div>
+    </section>
+
+    <section class="panel">
+      <h2>🎵 Background music</h2>
+      <p>Upload music to play while GX Sound Studio is open.</p>
+      <label class="upload">
+        Upload music
+        <input type="file" accept="audio/*" onchange="loadMusic(event)">
+      </label>
+      <div class="status" id="musicStatus">No music uploaded</div>
+      <label>Volume</label>
+      <input type="range" min="0" max="100" value="35"
+        oninput="music.volume=this.value/100">
+    </section>
+
+    <section class="panel">
+      <h2>🖼 Background</h2>
+      <p>Choose an image to use as your studio wallpaper.</p>
+      <label class="upload">
+        Upload background
+        <input type="file" accept="image/*" onchange="loadBackground(event)">
+      </label>
+      <button class="secondary" onclick="clearBackground()">Remove background</button>
+      <label>Background darkness</label>
+      <input type="range" min="0" max="100" value="0"
+        oninput="document.body.style.backgroundColor='rgba(0,0,0,'+(this.value/100)+')'">
+    </section>
+
+    <section class="panel">
+      <h2>🎨 Accent color</h2>
+      <p>Change the color of buttons and highlights.</p>
+      <input type="color" value="#fa3158"
+        oninput="document.documentElement.style.setProperty('--accent',this.value)">
+    </section>
+
+    <section class="panel">
+      <h2>🔊 Sound settings</h2>
+      <label>Sound volume</label>
+      <input id="soundVolume" type="range" min="0" max="100" value="70">
+      <button class="secondary" onclick="resetSounds()">Reset built-in sounds</button>
+      <p class="status">Uploaded sounds are kept in this page while it remains open.</p>
+    </section>
+  </div>
+</main>
+
+<footer>GX Sound Studio · Personal sound customization</footer>
+
+<script>
+const sounds = {};
+let backgroundURL = null;
+let musicURL = null;
+const music = new Audio();
+music.loop = true;
+
+function playTone(type) {
+  const AudioContext = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContext) return;
+  const ctx = new AudioContext();
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  const volume = Number(document.getElementById('soundVolume').value) / 100;
+  const settings = {
+    key: [700, 0.045],
+    click: [260, 0.055],
+    notification: [880, 0.22],
+    toggle: [500, 0.12]
+  };
+  const [frequency, duration] = settings[type] || settings.click;
+  osc.frequency.value = frequency;
+  osc.type = 'sine';
+  gain.gain.setValueAtTime(volume * 0.18, ctx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start();
+  osc.stop(ctx.currentTime + duration);
+  osc.onended = () => ctx.close();
+}
+
+function testSound(type) {
+  if (sounds[type]) {
+    const audio = new Audio(sounds[type]);
+    audio.volume = Number(document.getElementById('soundVolume').value) / 100;
+    audio.play().catch(() => {});
+  } else {
+    playTone(type);
+  }
+}
+
+function loadSound(event, type) {
+  const file = event.target.files[0];
+  if (!file) return;
+  if (sounds[type]) URL.revokeObjectURL(sounds[type]);
+  sounds[type] = URL.createObjectURL(file);
+  document.getElementById(type + 'Status').textContent = 'Loaded: ' + file.name;
+}
+
+function loadMusic(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  if (musicURL) URL.revokeObjectURL(musicURL);
+  musicURL = URL.createObjectURL(file);
+  music.src = musicURL;
+  document.getElementById('musicStatus').textContent = 'Loaded: ' + file.name;
+  music.play().then(() => {
+    document.getElementById('musicButton').textContent = 'Pause music';
+  }).catch(() => {
+    document.getElementById('musicButton').textContent = 'Play music';
+  });
+}
+
+function toggleMusic() {
+  if (!music.src) {
+    document.getElementById('musicStatus').textContent = 'Upload a music file first';
+    return;
+  }
+  if (music.paused) {
+    music.play().catch(() => {});
+    document.getElementById('musicButton').textContent = 'Pause music';
+  } else {
+    music.pause();
+    document.getElementById('musicButton').textContent = 'Play music';
+  }
+}
+
+function loadBackground(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  if (backgroundURL) URL.revokeObjectURL(backgroundURL);
+  backgroundURL = URL.createObjectURL(file);
+  document.body.style.backgroundImage = `url("${backgroundURL}")`;
+}
+
+function clearBackground() {
+  document.body.style.backgroundImage = 'none';
+  if (backgroundURL) URL.revokeObjectURL(backgroundURL);
+  backgroundURL = null;
+}
+
+function toggleDemo() {
+  testSound('toggle');
+  const label = document.getElementById('toggleLabel');
+  label.textContent = label.textContent.includes('OFF') ? 'Toggle is ON' : 'Toggle is OFF';
+}
+
+document.getElementById('typing').addEventListener('keydown', event => {
+  if (event.key.length === 1 || event.key === 'Backspace' || event.key === 'Enter') {
+    testSound('key');
+  }
+});
+
+document.addEventListener('click', event => {
+  if (event.target.closest('button, .upload')) {
+    testSound('click');
+  }
+});
+
+function resetSounds() {
+  Object.values(sounds).forEach(URL.revokeObjectURL);
+  for (const key in sounds) delete sounds[key];
+  ['key','click','notification','toggle'].forEach(type => {
+    document.getElementById(type + 'Status').textContent = 'Using built-in sound';
+  });
+}
+</script>
+</body>
+</html>
