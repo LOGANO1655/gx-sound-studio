@@ -1830,6 +1830,22 @@ function showToast(message) {
  }
 
  /* CHAT ROOM MANAGEMENT */
+  function saveLastChatRoom(){
+  if(!currentUser || !currentRoom) return;
+
+  localStorage.setItem(
+    "gx_last_chat_" + currentUser.id,
+    currentRoom
+  );
+}
+
+function getLastChatRoom(){
+  if(!currentUser) return null;
+
+  return localStorage.getItem(
+    "gx_last_chat_" + currentUser.id
+  );
+}
 
  $x("chatButton").onclick=()=>{
    $x("chatDrawer").classList.toggle("show");
