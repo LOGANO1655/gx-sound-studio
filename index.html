@@ -719,7 +719,58 @@ body.chaos .brand-name {
     font-size: 21px !important;
   }
 }
+/* GX CHAT REDESIGN */
 
+#chatDrawer {
+  background: rgba(12, 12, 20, 0.68) !important;
+  backdrop-filter: blur(22px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(140%) !important;
+}
+
+#chatMessages {
+  background: rgba(8, 8, 15, 0.28) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-radius: 18px !important;
+  padding: 18px !important;
+}
+
+#chatMessages .chat-msg {
+  display: block;
+  width: fit-content;
+  max-width: 82%;
+  padding: 12px 16px !important;
+  margin: 12px 0 !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-radius: 17px 17px 17px 5px !important;
+  background: rgba(65, 65, 85, 0.65) !important;
+  box-shadow: 0 5px 18px rgba(0, 0, 0, 0.2);
+}
+
+#chatMessages .chat-msg.own {
+  margin-left: auto !important;
+  border-radius: 17px 17px 5px 17px !important;
+  background: color-mix(in srgb, var(--accent) 32%, rgba(25, 25, 40, 0.9)) !important;
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent) !important;
+}
+
+#chatMessages .chat-meta {
+  font-size: 11px !important;
+  color: #c5c5d5 !important;
+  margin-bottom: 7px !important;
+}
+
+#chatMessages .chat-body {
+  font-size: 14px !important;
+  line-height: 1.55 !important;
+  color: white !important;
+  overflow-wrap: anywhere;
+}
+
+#chatMessages .chat-msg .close {
+  font-size: 9px;
+  padding: 4px 8px;
+  border-radius: 6px;
+}
 </style>
 </head>
 
