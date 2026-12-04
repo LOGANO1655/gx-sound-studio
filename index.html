@@ -964,15 +964,37 @@ body.chaos .brand-name {
    <div class="extra-muted">Each regular member can create one room.</div>
   </div>
 
-  <div class="section" id="roomManageSection">
-   <h3>MANAGE YOUR ROOM</h3>
-   <input class="extra-input" id="renameRoomName" maxlength="40" placeholder="New room name">
-   <button class="extra-button" id="renameRoom">RENAME ROOM</button>
+ 
+<div class="section" id="roomManageSection">
+  <h3>MANAGE YOUR ROOM</h3>
 
-   <input class="extra-input" id="inviteUsername" maxlength="24" placeholder="GX username to invite">
-   <button class="extra-button" id="inviteMember">INVITE MEMBER</button>
-  </div>
- </details>
+  <input class="extra-input" id="renameRoomName" maxlength="40" placeholder="New room name">
+  <button type="button" class="extra-button" id="renameRoom">RENAME ROOM</button>
+
+  <input class="extra-input" id="inviteUsername" maxlength="24" placeholder="GX username to invite">
+  <button type="button" class="extra-button" id="inviteMember">INVITE MEMBER</button>
+</div>
+
+<!-- MAIN ADMIN ONLY -->
+<div class="section" id="adminRoomTools" style="display:none;">
+  <h3>MAIN ADMIN TOOLS</h3>
+
+  <button type="button" class="extra-button" id="deleteRoomButton">
+    DELETE THIS ROOM
+  </button>
+
+  <div class="extra-muted">Remove a member from this room:</div>
+
+  <select class="extra-select" id="roomMemberSelect">
+    <option value="">Choose a member...</option>
+  </select>
+
+  <button type="button" class="extra-button" id="removeRoomMemberButton">
+    REMOVE MEMBER
+  </button>
+  
+</div>
+</details>
 </div>
 <!-- ADMIN DRAWER -->
 <div class="extra-drawer" id="adminDrawer">
@@ -1861,17 +1883,21 @@ function showToast(message) {
    await loadChatMessages();
  }
 
- function updateRoomControls(){
+ 
+function updateRoomControls(){
    const room=availableRooms.find(r=>r.id===currentRoom);
    const ownsRoom=!!room&&room.owner_id===currentUser?.id;
 
-$x("roomCreateSection").style.display="block";
+   $x("roomCreateSection").style.display="block";
 
    $x("roomManageSection").style.display=
      ownsRoom||isAdmin?"block":"none";
 
+   $x("adminRoomTools").style.display=
+     isAdmin?"block":"none";
+
    if(room)$x("renameRoomName").value=room.name;
- }
+}
 
  $x("chatRoom").onchange=async()=>{
    currentRoom=$x("chatRoom").value||null;
@@ -1972,6 +1998,104 @@ console.log("ROOM CREATION RESULT:", { data, error });
    showToast("Member added to your room!");
  };
 
+/* MAIN ADMIN ROOM MANAGEMENT */
+
+async function loadRoomMembers(){
+  const select = $x("roomMemberSelect");
+  select.innerHTML = '<option value="">Loading members...</option>';
+
+  if(!isAdmin || !currentRoom){
+    select.innerHTML = '<option value="">No members available</option>';
+    return;
+  }
+
+  const {data: memberships, error} = await sb
+    .from("chat_room_members")
+    .select("user_id")
+    .eq("room_id", currentRoom);
+
+  if(error){
+    showToast("Could not load members: " + error.message);
+    return;
+  }
+
+  const userIds = (memberships || []).map(m => m.user_id);
+
+  if(!userIds.length){
+    select.innerHTML = '<option value="">No members in this room</option>';
+    return;
+  }
+
+  const {data: profiles, error: profileError} = await sb
+    .from("profiles")
+    .select("id,username,display_name")
+    .in("id", userIds);
+
+  if(profileError){
+    showToast("Could not load member names: " + profileError.message);
+    return;
+  }
+
+  select.innerHTML = '<option value="">Choose a member...</option>';
+
+  (profiles || []).forEach(profile => {
+    const option = document.createElement("option");
+    option.value = profile.id;
+    option.textContent =
+      profile.display_name || profile.username || "GX Member";
+    select.append(option);
+  });
+}
+
+$x("deleteRoomButton").onclick = async () => {
+  if(!isAdmin || !currentRoom) return;
+
+  const room = availableRooms.find(r => r.id === currentRoom);
+  if(!room) return;
+
+  if(!confirm('Permanently delete "' + room.name + '" and all its messages?')) return;
+
+  const {error} = await sb.rpc("admin_delete_gx_room", {
+    p_room_id: currentRoom
+  });
+
+  if(error){
+    showToast("Room deletion failed: " + error.message);
+    return;
+  }
+
+  currentRoom = null;
+  showToast("Room deleted.");
+  await loadChatRooms();
+  await openChat();
+};
+
+$x("removeRoomMemberButton").onclick = async () => {
+  if(!isAdmin || !currentRoom) return;
+
+  const userId = $x("roomMemberSelect").value;
+
+  if(!userId){
+    showToast("Choose a member first.");
+    return;
+  }
+
+  if(!confirm("Remove this member from the selected room?")) return;
+
+  const {error} = await sb.rpc("admin_remove_gx_room_member", {
+    p_room_id: currentRoom,
+    p_user_id: userId
+  });
+
+  if(error){
+    showToast("Member removal failed: " + error.message);
+    return;
+  }
+
+  showToast("Member removed from the room.");
+  await loadRoomMembers();
+};
+
  async function openChat(){
    if(!currentUser||!currentRoom)return;
 
@@ -1979,8 +2103,8 @@ console.log("ROOM CREATION RESULT:", { data, error });
      sb.removeChannel(chatChannel);
      chatChannel=null;
    }
-
    await loadChatMessages();
+   if(isAdmin) await loadRoomMembers();
 
    chatChannel=sb.channel("gx-chat-"+currentRoom)
      .on("postgres_changes",{
