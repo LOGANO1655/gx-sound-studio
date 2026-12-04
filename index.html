@@ -927,6 +927,7 @@ body.chaos .brand-name {
 </div>
 
 
+
 <!-- CHAT DRAWER -->
 <div class="extra-drawer" id="chatDrawer">
  <div class="extra-head">
@@ -934,43 +935,45 @@ body.chaos .brand-name {
   <button class="close" id="closeChat">✕</button>
  </div>
 
- <div class="extra-muted">
-  Be respectful. Main admins can view messages in every room, including private rooms.
- </div>
-
+ <!-- ROOM SWITCHER AT THE TOP -->
  <div class="section">
-  <h3>YOUR CHAT ROOMS</h3>
   <select class="extra-select" id="chatRoom">
    <option value="">Loading rooms...</option>
   </select>
  </div>
 
- <div class="section" id="roomCreateSection">
-  <h3>CREATE YOUR ROOM</h3>
-  <input class="extra-input" id="newRoomName" maxlength="40" placeholder="Choose a room name">
-  <button class="extra-button" id="createRoom">CREATE PRIVATE ROOM</button>
-  <div class="extra-muted">Each regular member can create one room.</div>
- </div>
-
- <div class="section" id="roomManageSection">
-  <h3>MANAGE YOUR ROOM</h3>
-  <input class="extra-input" id="renameRoomName" maxlength="40" placeholder="New room name">
-  <button class="extra-button" id="renameRoom">RENAME ROOM</button>
-
-  <input class="extra-input" id="inviteUsername" maxlength="24" placeholder="GX username to invite">
-  <button class="extra-button" id="inviteMember">INVITE MEMBER</button>
- </div>
-
+ <!-- CHAT MESSAGES -->
  <div class="chat-messages" id="chatMessages">
   <div class="status">Loading chat...</div>
  </div>
 
+ <!-- MESSAGE COMPOSER -->
  <form class="chat-tools" id="chatForm">
   <input class="extra-input" id="chatText" maxlength="800" placeholder="Write a message..." required>
   <button class="extra-button" type="submit">SEND</button>
  </form>
-</div>
 
+ <!-- ROOM OPTIONS AT THE BOTTOM -->
+ <details class="chat-room-options">
+  <summary>⚙ ROOM OPTIONS</summary>
+
+  <div class="section" id="roomCreateSection">
+   <h3>CREATE YOUR ROOM</h3>
+   <input class="extra-input" id="newRoomName" maxlength="40" placeholder="Choose a room name">
+   <button class="extra-button" id="createRoom">CREATE PRIVATE ROOM</button>
+   <div class="extra-muted">Each regular member can create one room.</div>
+  </div>
+
+  <div class="section" id="roomManageSection">
+   <h3>MANAGE YOUR ROOM</h3>
+   <input class="extra-input" id="renameRoomName" maxlength="40" placeholder="New room name">
+   <button class="extra-button" id="renameRoom">RENAME ROOM</button>
+
+   <input class="extra-input" id="inviteUsername" maxlength="24" placeholder="GX username to invite">
+   <button class="extra-button" id="inviteMember">INVITE MEMBER</button>
+  </div>
+ </details>
+</div>
 <!-- ADMIN DRAWER -->
 <div class="extra-drawer" id="adminDrawer">
  <div class="extra-head">
