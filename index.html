@@ -1897,11 +1897,12 @@ $x("createRoom").onclick = async (event) => {
   try {
     console.log("GX: Starting room creation:", name);
 
-    const { data, error } = await sb.rpc(
-      "create_gx_room",
-      { p_name: name }
-    );
+   const { data, error } = await sb.rpc(
+  "create_gx_room",
+  { p_name: name }
+);
 
+console.log("ROOM CREATION RESULT:", { data, error });
     if (error) {
       console.error("GX room creation error:", error);
       showToast("Room creation failed: " + error.message);
