@@ -610,6 +610,108 @@ body.chaos .brand-name {
 .result-url{overflow-wrap:anywhere}
 @media(max-width:650px){.extra-drawer{top:72px;max-height:calc(100vh - 82px)}.auth-card{padding:20px}}
 
+/* =================================
+   GX BIG ANNOUNCEMENTS
+   ================================= */
+
+#announcementBanner {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 28px 32px !important;
+  margin: 20px 0 !important;
+  min-height: 120px;
+  font-size: clamp(20px, 3vw, 30px) !important;
+  line-height: 1.5 !important;
+  font-weight: 800 !important;
+  border-radius: 20px !important;
+  border: 2px solid var(--accent) !important;
+  box-shadow: 0 0 25px color-mix(in srgb, var(--accent) 30%, transparent);
+  overflow-wrap: anywhere;
+}
+
+/* =================================
+   GX FULLSCREEN COMMUNITY CHAT
+   ================================= */
+
+#chatDrawer {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+
+  width: 100vw !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  max-width: none !important;
+  max-height: none !important;
+
+  box-sizing: border-box !important;
+  border-radius: 0 !important;
+  z-index: 99999 !important;
+
+  padding: 24px !important;
+  overflow-y: auto !important;
+}
+
+/* Chat heading */
+#chatDrawer .extra-head {
+  position: sticky;
+  top: -24px;
+  z-index: 5;
+  padding: 18px 0;
+  background: inherit;
+}
+
+/* Room selector and controls */
+#chatDrawer .section {
+  margin-bottom: 18px;
+}
+
+#chatDrawer .extra-select,
+#chatDrawer .extra-input {
+  font-size: 16px;
+  padding: 14px;
+}
+
+/* Messages fill the available space */
+#chatDrawer .chat-messages {
+  flex: 1;
+  min-height: 300px;
+  max-height: none;
+  overflow-y: auto;
+  margin: 18px 0;
+  padding: 20px;
+}
+
+/* Larger chat messages */
+#chatDrawer .chat-msg {
+  padding: 14px;
+  margin-bottom: 12px;
+  border-radius: 12px;
+}
+
+/* Chat input stays easy to use */
+#chatDrawer .chat-tools {
+  position: sticky;
+  bottom: 0;
+  padding: 14px 0;
+  background: inherit;
+  z-index: 5;
+}
+
+/* Mobile adjustments */
+@media (max-width: 600px) {
+  #chatDrawer {
+    padding: 14px !important;
+  }
+
+  #announcementBanner {
+    padding: 20px !important;
+    font-size: 21px !important;
+  }
+}
+
 </style>
 </head>
 
