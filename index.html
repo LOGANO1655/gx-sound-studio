@@ -1811,8 +1811,9 @@ function showToast(message) {
    const room=availableRooms.find(r=>r.id===currentRoom);
    const ownsRoom=!!room&&room.owner_id===currentUser?.id;
 
-   $x("roomCreateSection").style.display=
-     availableRooms.some(r=>r.owner_id===currentUser?.id)?"none":"block";
+$x("roomCreateSection").style.display=
+  (isAdmin || !availableRooms.some(r=>r.owner_id===currentUser?.id))
+    ?"block":"none";
 
    $x("roomManageSection").style.display=
      ownsRoom||isAdmin?"block":"none";
@@ -1928,12 +1929,15 @@ function showToast(message) {
 
    (data||[]).forEach(m=>{
      const item=document.createElement("div");
-     item.className="chat-msg";
+     item.className="chat-msg"+(m.user_id===currentUser.id?" own":"");
 
      const meta=document.createElement("div");
      meta.className="chat-meta";
      meta.textContent=(m.profiles?.display_name||m.profiles?.username||"GX Member")+
-       " · "+new Date(m.created_at).toLocaleString();
+       " · "+new Date(m.created_at).toLocaleTimeString([],{
+  hour:"numeric",
+  minute:"2-digit"
+});
 
      const body=document.createElement("div");
      body.className="chat-body";
