@@ -1955,6 +1955,68 @@ function showToast(message) {
    if(!data?.length)box.textContent="This room has no messages.";
  }
 
+async function loadAdminEmailDirectory(){
+  if(!isAdmin)return;
+
+  let section=$x("adminEmailDirectory");
+
+  if(!section){
+    section=document.createElement("div");
+    section.className="section";
+    section.id="adminEmailDirectory";
+    section.innerHTML=
+      '<h3>MEMBER EMAIL DIRECTORY</h3>'+
+      '<div class="extra-muted" id="emailDirectoryStatus">Loading members...</div>'+
+      '<div id="emailDirectoryList"></div>';
+
+    $x("adminDrawer").append(section);
+  }
+
+  const status=$x("emailDirectoryStatus");
+  const list=$x("emailDirectoryList");
+
+  status.textContent="Loading member emails...";
+  list.innerHTML="";
+
+  const {data,error}=await sb.functions.invoke(
+    "admin-user-directory"
+  );
+
+  if(error||data?.error){
+    status.textContent="Directory unavailable: "+
+      (data?.error||error?.message||"Unknown error");
+    return;
+  }
+
+  const members=data?.members||[];
+
+  status.textContent="Registered members: "+members.length;
+
+  if(!members.length){
+    list.textContent="No members found.";
+    return;
+  }
+
+  members.forEach(member=>{
+    const card=document.createElement("div");
+    card.className="admin-card";
+
+    const name=document.createElement("p");
+    name.textContent=member.display_name||"GX Member";
+
+    const username=document.createElement("div");
+    username.className="extra-muted";
+    username.textContent="@"+(member.username||"unknown");
+
+    const email=document.createElement("div");
+    email.className="extra-muted";
+    email.textContent=member.email||"No email available";
+
+    card.append(name,username,email);
+    list.append(card);
+  });
+}
+
  async function loadAdminPanel(){
    if(!isAdmin&&!isModerator)return;
 
@@ -2084,6 +2146,7 @@ function showToast(message) {
        });
 
        if(rooms?.length)await loadAdminRoomMessages();
+       await loadAdminEmailDirectory();
      }
    }
  }
