@@ -614,17 +614,25 @@ body.chaos .brand-name {
    GX BIG ANNOUNCEMENTS
    ================================= */
 
+
 #announcementBanner {
-  width: 100%;
-  box-sizing: border-box;
-  padding: 28px 32px !important;
-  margin: 20px 0 !important;
+  display: block !important;
+  width: min(900px, calc(100% - 40px)) !important;
+  box-sizing: border-box !important;
+
+  margin: 25px auto !important;
+  padding: 30px 35px !important;
+
   min-height: 120px;
+  text-align: center !important;
+
   font-size: clamp(20px, 3vw, 30px) !important;
   line-height: 1.5 !important;
   font-weight: 800 !important;
+
   border-radius: 20px !important;
   border: 2px solid var(--accent) !important;
+
   box-shadow: 0 0 25px color-mix(in srgb, var(--accent) 30%, transparent);
   overflow-wrap: anywhere;
 }
