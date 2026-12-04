@@ -1879,26 +1879,64 @@ $x("roomCreateSection").style.display="block";
    await openChat();
  };
 
- $x("createRoom").onclick=async()=>{
-   const name=$x("newRoomName").value.trim();
-   if(name.length<2||name.length>40){
-     showToast("Room names must be 2 to 40 characters.");
-     return;
-   }
+ 
+$x("createRoom").onclick = async (event) => {
+  event.preventDefault();
 
-   const {data,error}=await sb.rpc("create_gx_room",{p_name:name});
+  const button = $x("createRoom");
+  const name = $x("newRoomName").value.trim();
 
-   if(error){showToast("Room creation failed: "+error.message);return;}
+  if (name.length < 2 || name.length > 40) {
+    showToast("Room names must be 2 to 40 characters.");
+    return;
+  }
 
-   $x("newRoomName").value="";
-   currentRoom=data;
-   showToast("Your private room was created!");
-   await loadChatRooms();
-   $x("chatRoom").value=data;
-   currentRoom=data;
-   updateRoomControls();
-   await openChat();
- };
+  button.disabled = true;
+  button.textContent = "CREATING ROOM...";
+
+  try {
+    console.log("GX: Starting room creation:", name);
+
+    const { data, error } = await sb.rpc(
+      "create_gx_room",
+      { p_name: name }
+    );
+
+    if (error) {
+      console.error("GX room creation error:", error);
+      showToast("Room creation failed: " + error.message);
+      return;
+    }
+
+    if (!data) {
+      showToast("Room creation returned no room ID.");
+      return;
+    }
+
+    console.log("GX: Room created:", data);
+
+    $x("newRoomName").value = "";
+    currentRoom = data;
+
+    await loadChatRooms();
+
+    $x("chatRoom").value = data;
+    currentRoom = data;
+
+    updateRoomControls();
+    await openChat();
+
+    showToast("Your new private room was created!");
+
+  } catch (err) {
+    console.error("GX unexpected room error:", err);
+    showToast("Something went wrong: " + err.message);
+
+  } finally {
+    button.disabled = false;
+    button.textContent = "CREATE PRIVATE ROOM";
+  }
+};
 
  $x("renameRoom").onclick=async()=>{
    if(!currentRoom)return;
