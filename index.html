@@ -765,28 +765,83 @@ body.chaos .brand-name {
  </div>
 </div>
 
+
 <!-- CHAT DRAWER -->
 <div class="extra-drawer" id="chatDrawer">
- <div class="extra-head"><h2>GX COMMUNITY CHAT</h2><button class="close" id="closeChat">✕</button></div>
- <div class="extra-muted">Be respectful. Messages are visible to signed-in members and may be moderated.</div>
- <select class="extra-select" id="chatRoom">
-  <option value="general">GENERAL</option><option value="gaming">GAMING</option><option value="help">HELP</option>
- </select>
- <div class="chat-messages" id="chatMessages"><div class="status">Loading chat…</div></div>
- <form class="chat-tools" id="chatForm"><input class="extra-input" id="chatText" maxlength="800" placeholder="Write a message…" required><button class="extra-button" type="submit">SEND</button></form>
+ <div class="extra-head">
+  <h2>GX COMMUNITY CHAT</h2>
+  <button class="close" id="closeChat">✕</button>
+ </div>
+
+ <div class="extra-muted">
+  Be respectful. Main admins can view messages in every room, including private rooms.
+ </div>
+
+ <div class="section">
+  <h3>YOUR CHAT ROOMS</h3>
+  <select class="extra-select" id="chatRoom">
+   <option value="">Loading rooms...</option>
+  </select>
+ </div>
+
+ <div class="section" id="roomCreateSection">
+  <h3>CREATE YOUR ROOM</h3>
+  <input class="extra-input" id="newRoomName" maxlength="40" placeholder="Choose a room name">
+  <button class="extra-button" id="createRoom">CREATE PRIVATE ROOM</button>
+  <div class="extra-muted">Each regular member can create one room.</div>
+ </div>
+
+ <div class="section" id="roomManageSection">
+  <h3>MANAGE YOUR ROOM</h3>
+  <input class="extra-input" id="renameRoomName" maxlength="40" placeholder="New room name">
+  <button class="extra-button" id="renameRoom">RENAME ROOM</button>
+
+  <input class="extra-input" id="inviteUsername" maxlength="24" placeholder="GX username to invite">
+  <button class="extra-button" id="inviteMember">INVITE MEMBER</button>
+ </div>
+
+ <div class="chat-messages" id="chatMessages">
+  <div class="status">Loading chat...</div>
+ </div>
+
+ <form class="chat-tools" id="chatForm">
+  <input class="extra-input" id="chatText" maxlength="800" placeholder="Write a message..." required>
+  <button class="extra-button" type="submit">SEND</button>
+ </form>
 </div>
 
 <!-- ADMIN DRAWER -->
 <div class="extra-drawer" id="adminDrawer">
- <div class="extra-head"><h2>GX CONTROL ROOM</h2><button class="close" id="closeAdmin">✕</button></div>
- <div class="extra-muted">Administrator tools. Actions are checked by Supabase permissions.</div>
- <div class="section"><h3>POST GLOBAL ANNOUNCEMENT</h3>
-  <input class="extra-input" id="announcementText" maxlength="500" placeholder="Write an announcement for all GX members">
+ <div class="extra-head">
+  <h2>GX CONTROL ROOM</h2>
+  <button class="close" id="closeAdmin">✕</button>
+ </div>
+
+ <div class="extra-muted">
+  Administrator and moderator tools.
+ </div>
+
+ <div class="section">
+  <h3>POST GLOBAL ANNOUNCEMENT</h3>
+  <input class="extra-input" id="announcementTitle" maxlength="100" placeholder="Announcement title">
+  <textarea class="extra-input" id="announcementText" maxlength="2000" placeholder="Write your announcement"></textarea>
   <button class="extra-button" id="postAnnouncement">PUBLISH</button>
  </div>
- <div class="section"><h3>APP STATISTICS</h3><div id="adminStats" class="extra-muted">Loading…</div></div>
- <div class="section"><h3>MEMBERS</h3><div id="adminMembers" class="extra-muted">Loading…</div></div>
- <div class="section"><h3>CHAT REPORTS</h3><div id="adminReports" class="extra-muted">Loading…</div></div>
+
+ <div class="section">
+  <h3>APP STATISTICS</h3>
+  <div id="adminStats" class="extra-muted">Loading...</div>
+ </div>
+
+ <div class="section">
+  <h3>MEMBERS</h3>
+  <div id="adminMembers" class="extra-muted">Loading...</div>
+ </div>
+
+ <div class="section">
+  <h3>CHAT REPORTS</h3>
+  <div id="adminReports" class="extra-muted">Loading...</div>
+ </div>
 </div>
 
 <!-- TV GLITCH OVERLAY -->
@@ -1283,20 +1338,31 @@ function showToast(message) {
 }
 </script>
 
+
 <script>
 /* =========================================
-   LOGAN GX CLOUD ACCOUNTS + CHAT + SEARCH
+   GX CLOUD ACCOUNTS + CHAT + SEARCH
    ========================================= */
 (() => {
  const SUPABASE_URL = "https://mzzjsmbghdrbvlggydxg.supabase.co";
  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_TNSrUFqTZrVDE78Dx8VgGg_CMBeIrK0";
- const $x = id => document.getElementById(id);
- let sb = null, currentUser = null, currentProfile = null, isAdmin = false;
- let chatChannel = null, saveTimer = null;
 
- function authMessage(message, bad=true) {
-   const el=$x("authError"); if(el){el.textContent=message;el.style.color=bad?"#ff8c9f":"#8dffc0";}
+ const $x = id => document.getElementById(id);
+ let sb = null;
+ let currentUser = null;
+ let currentProfile = null;
+ let isAdmin = false;
+ let isModerator = false;
+ let chatChannel = null;
+ let saveTimer = null;
+ let currentRoom = null;
+ let availableRooms = [];
+
+ function authMessage(message,bad=true) {
+   const el=$x("authError");
+   if(el){el.textContent=message;el.style.color=bad?"#ff8c9f":"#8dffc0";}
  }
+
  function showAuthMode(mode) {
    $x("loginForm").hidden=mode!=="login";
    $x("registerForm").hidden=mode!=="register";
@@ -1304,185 +1370,497 @@ function showToast(message) {
    $x("showRegister").classList.toggle("active",mode==="register");
    authMessage("");
  }
+
  $x("showLogin").onclick=()=>showAuthMode("login");
  $x("showRegister").onclick=()=>showAuthMode("register");
 
  function setSignedInUI(profile) {
    currentProfile=profile;
-   const name=profile?.display_name || profile?.username || "GX Member";
+   const name=profile?.display_name||profile?.username||"GX Member";
+
    $x("welcomeTitle").textContent="WELCOME TO "+name.toUpperCase()+" GX";
-   $x("accountButton").textContent=(profile?.username || "ACCOUNT")+" · SIGN OUT";
+   $x("accountButton").textContent=(profile?.username||"ACCOUNT")+" · SIGN OUT";
    $x("accountButton").style.display="inline-block";
    $x("chatButton").style.display="inline-block";
-   $x("adminButton").style.display=isAdmin?"inline-block":"none";
+   $x("adminButton").style.display=(isAdmin||isModerator)?"inline-block":"none";
    $x("authGate").classList.add("hidden");
  }
+
  function setSignedOutUI() {
-   currentUser=null; currentProfile=null; isAdmin=false;
+   currentUser=null;
+   currentProfile=null;
+   isAdmin=false;
+   isModerator=false;
+   currentRoom=null;
+   availableRooms=[];
+
    $x("authGate").classList.remove("hidden");
    $x("accountButton").style.display="none";
    $x("chatButton").style.display="none";
    $x("adminButton").style.display="none";
-   $x("welcomeTitle").textContent="WELCOME TO LOGAN GX";
+   $x("welcomeTitle").textContent="WELCOME TO GX";
+
    if(chatChannel){sb.removeChannel(chatChannel);chatChannel=null;}
  }
+
  async function loadProfile() {
-   const {data,error}=await sb.from("profiles").select("id,display_name,username").eq("id",currentUser.id).single();
-   if(error) throw error;
+   const {data,error}=await sb.from("profiles")
+     .select("id,display_name,username")
+     .eq("id",currentUser.id)
+     .single();
+
+   if(error)throw error;
+
    currentProfile=data;
-   const role=await sb.rpc("is_current_user_admin");
-   isAdmin=!role.error && role.data===true;
+
+   const [adminResult,moderatorResult]=await Promise.all([
+     sb.rpc("is_current_user_admin"),
+     sb.rpc("is_current_user_moderator_or_admin")
+   ]);
+
+   isAdmin=!adminResult.error&&adminResult.data===true;
+   isModerator=!moderatorResult.error&&moderatorResult.data===true;
+
    setSignedInUI(data);
    await loadCloudSettings();
    await loadAnnouncements();
+   await loadChatRooms();
  }
+
  async function startApp() {
    if(!window.supabase?.createClient){
      authMessage("Supabase's browser library could not load. Check whether your network allows the CDN.");
      return;
    }
+
    sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+
    const {data:{session},error}=await sb.auth.getSession();
-   if(error) authMessage(error.message);
-   if(session){currentUser=session.user;try{await loadProfile();}catch(e){authMessage("Account setup issue: "+e.message);}}
+   if(error)authMessage(error.message);
+
+   if(session){
+     currentUser=session.user;
+     try{await loadProfile();}
+     catch(e){authMessage("Account setup issue: "+e.message);}
+   }
+
    sb.auth.onAuthStateChange((_event,sessionNow)=>{
-     if(sessionNow && (!currentUser || currentUser.id!==sessionNow.user.id)){
+     if(sessionNow&&(!currentUser||currentUser.id!==sessionNow.user.id)){
        currentUser=sessionNow.user;
-       setTimeout(async()=>{try{await loadProfile();}catch(e){setSignedOutUI();authMessage("Profile setup issue: "+e.message);}},0);
-     } else if(!sessionNow){setSignedOutUI();}
+       setTimeout(async()=>{
+         try{await loadProfile();}
+         catch(e){setSignedOutUI();authMessage("Profile setup issue: "+e.message);}
+       },0);
+     }else if(!sessionNow){
+       setSignedOutUI();
+     }
    });
  }
+
+ /* ACCOUNTS */
+
  $x("registerForm").addEventListener("submit",async e=>{
-   e.preventDefault(); if(!sb)return;
+   e.preventDefault();
+   if(!sb)return;
+
    const display_name=$x("registerName").value.trim();
    const email=$x("registerEmail").value.trim();
    const username=$x("registerUsername").value.trim().toLowerCase();
    const password=$x("registerPassword").value;
-   if(!/^[a-z0-9_]{3,24}$/.test(username)){authMessage("Username must be 3–24 letters, numbers, or underscores.");return;}
-   authMessage("Creating your account…",false);
-   const {data,error}=await sb.auth.signUp({email,password,options:{data:{display_name,username}}});
-   if(error){authMessage(error.message);return;}
-   if(data.session){
-     currentUser=data.user;
-     try{await loadProfile();authMessage("Welcome to "+display_name+" GX!",false);}catch(err){authMessage("Account created. Profile setup may need the SQL setup: "+err.message);}
-   } else {
-     authMessage("Almost done! Check your email to confirm your account, then sign in.",false);
-     showAuthMode("login");
-   }
- });
- $x("loginForm").addEventListener("submit",async e=>{
-   e.preventDefault(); if(!sb)return;
-   authMessage("Signing in…",false);
-   const {data,error}=await sb.auth.signInWithPassword({email:$x("loginEmail").value.trim(),password:$x("loginPassword").value});
-   if(error){authMessage(error.message);return;}
-   currentUser=data.user;
-   try{await loadProfile();}catch(err){authMessage("Could not load your profile: "+err.message);}
- });
- $x("accountButton").onclick=async()=>{
-   if(confirm("Sign out of LOGAN GX?")) await sb.auth.signOut();
- };
- async function loadCloudSettings(){
-   const {data,error}=await sb.from("user_settings").select("settings").eq("user_id",currentUser.id).maybeSingle();
-   if(error){showToast("Cloud settings unavailable: "+error.message);return;}
-   const s=data?.settings||{};
-   if(s.background && document.body.classList.contains(s.background)===false){
-     document.body.classList.remove("bg-red","bg-purple","bg-blue","bg-grid","bg-neon","bg-sunset","bg-terminal","bg-space","bg-city","wallpaper");
-     document.body.classList.add(s.background);
-     $x("backgroundChoice").value=s.background;
-   }
-   if(s.accent){document.documentElement.style.setProperty("--accent",s.accent);$x("accentChoice").value=s.accent;}
-   if(Number.isFinite(s.volume))$x("musicVolume").value=s.volume;
-   if(s.chaosLevel)$x("chaosLevel").value=String(s.chaosLevel);
-   if(typeof s.chaos==="boolean"){$x("chaosOn").checked=s.chaos;s.chaos?startChaos():stopChaos();}
-   if(typeof s.autoSignal==="boolean")$x("autoSignal").checked=s.autoSignal;
-   if(s.wallpaperData && s.wallpaperData.length<700000){document.body.classList.add("wallpaper");document.body.style.backgroundImage=`url("${s.wallpaperData}")`;}
- }
- function getCloudSettings(){
-   return {background:$x("backgroundChoice").value,accent:$x("accentChoice").value,volume:Number($x("musicVolume").value),chaos:$x("chaosOn").checked,chaosLevel:$x("chaosLevel").value,autoSignal:$x("autoSignal").checked};
- }
- async function saveCloudSettings(){
-   if(!currentUser)return;
-   const settings=getCloudSettings();
-   const {error}=await sb.from("user_settings").upsert({user_id:currentUser.id,settings,updated_at:new Date().toISOString()},{onConflict:"user_id"});
-   if(error)showToast("Could not save settings: "+error.message);
- }
- function scheduleCloudSave(){clearTimeout(saveTimer);saveTimer=setTimeout(saveCloudSettings,800);}
- ["backgroundChoice","accentChoice","musicVolume","chaosOn","chaosLevel","autoSignal"].forEach(id=>$x(id).addEventListener("change",scheduleCloudSave));
- $x("wallFile").addEventListener("change",e=>{
-   const file=e.target.files?.[0];if(!file||!currentUser)return;
-   if(file.size>450000){showToast("For cloud syncing, choose a wallpaper under 450 KB.");return;}
-   const reader=new FileReader();
-   reader.onload=async()=>{
-     const settings=getCloudSettings();settings.wallpaperData=reader.result;
-     const {error}=await sb.from("user_settings").upsert({user_id:currentUser.id,settings,updated_at:new Date().toISOString()},{onConflict:"user_id"});
-     if(error)showToast("Wallpaper sync failed: "+error.message);
-   };reader.readAsDataURL(file);
- });
- async function loadAnnouncements(){
-   const {data}=await sb.from("announcements").select("id,message,created_at").order("created_at",{ascending:false}).limit(1);
-   const banner=$x("announcementBanner");
-   if(data?.length){banner.textContent="GX ANNOUNCEMENT: "+data[0].message;banner.hidden=false;}
-   else banner.hidden=true;
- }
- $x("chatButton").onclick=()=>{$x("chatDrawer").classList.toggle("show");$x("adminDrawer").classList.remove("show");if($x("chatDrawer").classList.contains("show"))openChat();};
- $x("closeChat").onclick=()=>$x("chatDrawer").classList.remove("show");
- $x("chatRoom").onchange=loadChatMessages;
- async function openChat(){
-   await loadChatMessages();
-   if(chatChannel)sb.removeChannel(chatChannel);
-   chatChannel=sb.channel("gx-chat-"+$x("chatRoom").value)
-     .on("postgres_changes",{event:"INSERT",schema:"public",table:"chat_messages",filter:"room_id=eq."+ $x("chatRoom").value},()=>loadChatMessages())
-     .subscribe();
- }
- async function loadChatMessages(){
-   if(!currentUser)return;
-   const roomName=$x("chatRoom").value;
-const {data:roomData,error:roomError}=await sb.from("chat_rooms").select("id").ilike("name",roomName).single();
-if(roomError||!roomData){box.textContent="Chat room unavailable";return;}
-const room=roomData.id;   const box=$x("chatMessages");box.innerHTML='<div class="status">Loading messages…</div>';
-   const {data,error}=await sb.from("chat_messages").select("id,room_id,user_id,body,created_at,profiles(username,display_name)").eq("room_id",room).order("created_at",{ascending:true}).limit(100);
-   if(error){box.textContent="Chat unavailable: "+error.message;return;}
-   box.innerHTML="";
-   (data||[]).forEach(m=>{
-     const item=document.createElement("div");item.className="chat-msg";
-     const meta=document.createElement("div");meta.className="chat-meta";
-     meta.textContent=(m.profiles?.display_name||m.profiles?.username||"GX Member")+" · "+new Date(m.created_at).toLocaleString();
-     const body=document.createElement("div");body.className="chat-body";body.textContent=m.body;
-     item.append(meta,body);
-     if(m.user_id!==currentUser.id){
-       const report=document.createElement("button");report.className="close";report.textContent="REPORT";report.style.marginTop="7px";
-       report.onclick=()=>reportMessage(m.id);item.append(report);
-     }
-     box.append(item);
-   });
-   if(!data?.length)box.innerHTML='<div class="status">No messages yet. Start the conversation!</div>';
-   box.scrollTop=box.scrollHeight;
- }
- 
-$x("chatForm").addEventListener("submit",async e=>{
-   e.preventDefault();
 
-   const body=$x("chatText").value.trim();
-   if(!body||!currentUser)return;
-
-   const roomName=$x("chatRoom").value;
-
-   const {data:roomData,error:roomError}=await sb
-     .from("chat_rooms")
-     .select("id")
-     .ilike("name",roomName)
-     .single();
-
-   if(roomError||!roomData){
-     showToast("Chat room unavailable.");
+   if(!/^[a-z0-9_]{3,24}$/.test(username)){
+     authMessage("Username must be 3–24 letters, numbers, or underscores.");
      return;
    }
 
-   const {error}=await sb.from("chat_messages").insert({
-     room_id:roomData.id,
+   authMessage("Creating your account…",false);
+
+   const {data,error}=await sb.auth.signUp({
+     email,
+     password,
+     options:{data:{display_name,username}}
+   });
+
+   if(error){authMessage(error.message);return;}
+
+   if(data.session){
+     currentUser=data.user;
+     try{
+       await loadProfile();
+       authMessage("Welcome to "+display_name+" GX!",false);
+     }catch(err){
+       authMessage("Account created. Profile setup may need attention: "+err.message);
+     }
+   }else{
+     authMessage("Check your email to confirm your account, then sign in.",false);
+     showAuthMode("login");
+   }
+ });
+
+ $x("loginForm").addEventListener("submit",async e=>{
+   e.preventDefault();
+   if(!sb)return;
+
+   authMessage("Signing in…",false);
+
+   const {data,error}=await sb.auth.signInWithPassword({
+     email:$x("loginEmail").value.trim(),
+     password:$x("loginPassword").value
+   });
+
+   if(error){authMessage(error.message);return;}
+
+   currentUser=data.user;
+
+   try{await loadProfile();}
+   catch(err){authMessage("Could not load your profile: "+err.message);}
+ });
+
+ $x("accountButton").onclick=async()=>{
+   if(confirm("Sign out of GX?"))await sb.auth.signOut();
+ };
+
+ /* CLOUD SETTINGS */
+
+ async function loadCloudSettings(){
+   const {data,error}=await sb.from("user_settings")
+     .select("settings")
+     .eq("user_id",currentUser.id)
+     .maybeSingle();
+
+   if(error){showToast("Cloud settings unavailable: "+error.message);return;}
+
+   const s=data?.settings||{};
+
+   if(s.background&&!document.body.classList.contains(s.background)){
+     document.body.classList.remove(
+       "bg-red","bg-purple","bg-blue","bg-grid","bg-neon",
+       "bg-sunset","bg-terminal","bg-space","bg-city","wallpaper"
+     );
+     document.body.classList.add(s.background);
+     $x("backgroundChoice").value=s.background;
+   }
+
+   if(s.accent){
+     document.documentElement.style.setProperty("--accent",s.accent);
+     $x("accentChoice").value=s.accent;
+   }
+
+   if(Number.isFinite(s.volume))$x("musicVolume").value=s.volume;
+   if(s.chaosLevel)$x("chaosLevel").value=String(s.chaosLevel);
+
+   if(typeof s.chaos==="boolean"){
+     $x("chaosOn").checked=s.chaos;
+     s.chaos?startChaos():stopChaos();
+   }
+
+   if(typeof s.autoSignal==="boolean")$x("autoSignal").checked=s.autoSignal;
+
+   if(s.wallpaperData&&s.wallpaperData.length<700000){
+     document.body.classList.add("wallpaper");
+     document.body.style.backgroundImage=`url("${s.wallpaperData}")`;
+   }
+ }
+
+ function getCloudSettings(){
+   return {
+     background:$x("backgroundChoice").value,
+     accent:$x("accentChoice").value,
+     volume:Number($x("musicVolume").value),
+     chaos:$x("chaosOn").checked,
+     chaosLevel:$x("chaosLevel").value,
+     autoSignal:$x("autoSignal").checked
+   };
+ }
+
+ async function saveCloudSettings(){
+   if(!currentUser)return;
+
+   const settings=getCloudSettings();
+
+   const {error}=await sb.from("user_settings").upsert({
      user_id:currentUser.id,
-     username:currentUser.user_metadata?.username||"GX Member",
-     body:body
+     settings,
+     updated_at:new Date().toISOString()
+   },{onConflict:"user_id"});
+
+   if(error)showToast("Could not save settings: "+error.message);
+ }
+
+ function scheduleCloudSave(){
+   clearTimeout(saveTimer);
+   saveTimer=setTimeout(saveCloudSettings,800);
+ }
+
+ ["backgroundChoice","accentChoice","musicVolume","chaosOn","chaosLevel","autoSignal"]
+   .forEach(id=>$x(id).addEventListener("change",scheduleCloudSave));
+
+ $x("wallFile").addEventListener("change",e=>{
+   const file=e.target.files?.[0];
+   if(!file||!currentUser)return;
+
+   if(file.size>450000){
+     showToast("For cloud syncing, choose a wallpaper under 450 KB.");
+     return;
+   }
+
+   const reader=new FileReader();
+
+   reader.onload=async()=>{
+     const settings=getCloudSettings();
+     settings.wallpaperData=reader.result;
+
+     const {error}=await sb.from("user_settings").upsert({
+       user_id:currentUser.id,
+       settings,
+       updated_at:new Date().toISOString()
+     },{onConflict:"user_id"});
+
+     if(error)showToast("Wallpaper sync failed: "+error.message);
+   };
+
+   reader.readAsDataURL(file);
+ });
+
+ /* ANNOUNCEMENTS */
+
+ async function loadAnnouncements(){
+   const {data,error}=await sb.from("announcements")
+     .select("id,title,message,created_at")
+     .order("created_at",{ascending:false})
+     .limit(1);
+
+   if(error)return;
+
+   const banner=$x("announcementBanner");
+
+   if(data?.length){
+     banner.textContent="GX ANNOUNCEMENT: "+(data[0].title||"")+
+       " — "+data[0].message;
+     banner.hidden=false;
+   }else{
+     banner.hidden=true;
+   }
+ }
+
+ /* CHAT ROOM MANAGEMENT */
+
+ $x("chatButton").onclick=()=>{
+   $x("chatDrawer").classList.toggle("show");
+   $x("adminDrawer").classList.remove("show");
+
+   if($x("chatDrawer").classList.contains("show")){
+     openChat();
+   }
+ };
+
+ $x("closeChat").onclick=()=>{
+   $x("chatDrawer").classList.remove("show");
+ };
+
+ async function loadChatRooms(){
+   if(!currentUser)return;
+
+   const select=$x("chatRoom");
+   select.innerHTML='<option value="">Loading rooms...</option>';
+
+   const {data,error}=await sb.from("chat_rooms")
+     .select("id,name,owner_id,is_public")
+     .order("name");
+
+   if(error){
+     select.innerHTML='<option value="">Could not load rooms</option>';
+     showToast("Room loading failed: "+error.message);
+     return;
+   }
+
+   availableRooms=data||[];
+   select.innerHTML="";
+
+   availableRooms.forEach(room=>{
+     const option=document.createElement("option");
+     option.value=room.id;
+     option.textContent=room.name+(room.is_public?"":" 🔒");
+     select.append(option);
+   });
+
+   if(!availableRooms.length){
+     select.innerHTML='<option value="">No accessible rooms</option>';
+     currentRoom=null;
+   }else{
+     const previous=availableRooms.find(r=>r.id===currentRoom);
+     currentRoom=previous?previous.id:availableRooms[0].id;
+     select.value=currentRoom;
+   }
+
+   updateRoomControls();
+   await loadChatMessages();
+ }
+
+ function updateRoomControls(){
+   const room=availableRooms.find(r=>r.id===currentRoom);
+   const ownsRoom=!!room&&room.owner_id===currentUser?.id;
+
+   $x("roomCreateSection").style.display=
+     availableRooms.some(r=>r.owner_id===currentUser?.id)?"none":"block";
+
+   $x("roomManageSection").style.display=
+     ownsRoom||isAdmin?"block":"none";
+
+   if(room)$x("renameRoomName").value=room.name;
+ }
+
+ $x("chatRoom").onchange=async()=>{
+   currentRoom=$x("chatRoom").value||null;
+   updateRoomControls();
+   await openChat();
+ };
+
+ $x("createRoom").onclick=async()=>{
+   const name=$x("newRoomName").value.trim();
+   if(name.length<2||name.length>40){
+     showToast("Room names must be 2 to 40 characters.");
+     return;
+   }
+
+   const {data,error}=await sb.rpc("create_gx_room",{p_name:name});
+
+   if(error){showToast("Room creation failed: "+error.message);return;}
+
+   $x("newRoomName").value="";
+   currentRoom=data;
+   showToast("Your private room was created!");
+   await loadChatRooms();
+   $x("chatRoom").value=data;
+   currentRoom=data;
+   updateRoomControls();
+   await openChat();
+ };
+
+ $x("renameRoom").onclick=async()=>{
+   if(!currentRoom)return;
+
+   const name=$x("renameRoomName").value.trim();
+
+   const {error}=await sb.rpc("rename_gx_room",{
+     p_room_id:currentRoom,
+     p_name:name
+   });
+
+   if(error){showToast("Rename failed: "+error.message);return;}
+
+   showToast("Room renamed!");
+   await loadChatRooms();
+ };
+
+ $x("inviteMember").onclick=async()=>{
+   if(!currentRoom)return;
+
+   const username=$x("inviteUsername").value.trim();
+   if(!username)return;
+
+   const {error}=await sb.rpc("invite_gx_member",{
+     p_room_id:currentRoom,
+     p_username:username
+   });
+
+   if(error){showToast("Invitation failed: "+error.message);return;}
+
+   $x("inviteUsername").value="";
+   showToast("Member added to your room!");
+ };
+
+ async function openChat(){
+   if(!currentUser||!currentRoom)return;
+
+   if(chatChannel){
+     sb.removeChannel(chatChannel);
+     chatChannel=null;
+   }
+
+   await loadChatMessages();
+
+   chatChannel=sb.channel("gx-chat-"+currentRoom)
+     .on("postgres_changes",{
+       event:"INSERT",
+       schema:"public",
+       table:"chat_messages",
+       filter:"room_id=eq."+currentRoom
+     },()=>loadChatMessages())
+     .subscribe();
+ }
+
+ async function loadChatMessages(){
+   if(!currentUser)return;
+
+   const box=$x("chatMessages");
+   if(!box)return;
+
+   if(!currentRoom){
+     box.textContent="Choose a chat room first.";
+     return;
+   }
+
+   box.innerHTML='<div class="status">Loading messages...</div>';
+
+   const {data,error}=await sb.from("chat_messages")
+     .select("id,room_id,user_id,body,created_at,profiles(username,display_name)")
+     .eq("room_id",currentRoom)
+     .order("created_at",{ascending:true})
+     .limit(100);
+
+   if(error){
+     box.textContent="Chat unavailable: "+error.message;
+     return;
+   }
+
+   box.innerHTML="";
+
+   (data||[]).forEach(m=>{
+     const item=document.createElement("div");
+     item.className="chat-msg";
+
+     const meta=document.createElement("div");
+     meta.className="chat-meta";
+     meta.textContent=(m.profiles?.display_name||m.profiles?.username||"GX Member")+
+       " · "+new Date(m.created_at).toLocaleString();
+
+     const body=document.createElement("div");
+     body.className="chat-body";
+     body.textContent=m.body;
+
+     item.append(meta,body);
+
+     if(m.user_id!==currentUser.id){
+       const report=document.createElement("button");
+       report.className="close";
+       report.textContent="REPORT";
+       report.style.marginTop="7px";
+       report.onclick=()=>reportMessage(m.id);
+       item.append(report);
+     }
+
+     box.append(item);
+   });
+
+   if(!data?.length){
+     box.innerHTML='<div class="status">No messages yet. Start the conversation!</div>';
+   }
+
+   box.scrollTop=box.scrollHeight;
+ }
+
+ $x("chatForm").addEventListener("submit",async e=>{
+   e.preventDefault();
+
+   const body=$x("chatText").value.trim();
+   if(!body||!currentUser||!currentRoom)return;
+
+   const {error}=await sb.from("chat_messages").insert({
+     room_id:currentRoom,
+     user_id:currentUser.id,
+     username:currentProfile?.username||"GX Member",
+     body
    });
 
    if(error){
@@ -1492,49 +1870,235 @@ $x("chatForm").addEventListener("submit",async e=>{
 
    $x("chatText").value="";
    await loadChatMessages();
-});
+ });
 
  async function reportMessage(message_id){
-   const reason=prompt("Briefly tell the moderators why you're reporting this message:");
+   const reason=prompt("Why are you reporting this message?");
    if(!reason?.trim())return;
-   const {error}=await sb.from("chat_reports").insert({message_id,reporter_id:currentUser.id,reason:reason.trim().slice(0,300)});
-   showToast(error?"Report could not be sent: "+error.message:"Report sent to moderators.");
- }
- $x("adminButton").onclick=()=>{if(!isAdmin)return;$x("adminDrawer").classList.toggle("show");$x("chatDrawer").classList.remove("show");if($x("adminDrawer").classList.contains("show"))loadAdminPanel();};
- $x("closeAdmin").onclick=()=>$x("adminDrawer").classList.remove("show");
- async function loadAdminPanel(){
-   if(!isAdmin)return;
-   const [members,messages,reports]=await Promise.all([
-     sb.from("profiles").select("id,display_name,username,created_at").order("created_at",{ascending:false}).limit(100),
-     sb.from("chat_messages").select("id",{count:"exact",head:true}),
-     sb.from("chat_reports").select("id,message_id,reason,created_at,status").eq("status","open").order("created_at",{ascending:false}).limit(30)
-   ]);
-   $x("adminStats").textContent="Registered profiles: "+(members.count??members.data?.length??"—")+" · Chat messages: "+(messages.count??"—");
-   const mbox=$x("adminMembers");mbox.innerHTML="";
-   (members.data||[]).forEach(p=>{const d=document.createElement("div");d.className="admin-card";const t=document.createElement("p");t.textContent=(p.display_name||"Member")+" · @"+p.username;d.append(t);mbox.append(d);});
-   const rbox=$x("adminReports");rbox.innerHTML="";
-   (reports.data||[]).forEach(r=>{
-     const d=document.createElement("div");d.className="admin-card";
-     const p=document.createElement("p");p.textContent="Reason: "+r.reason+" · Message ID: "+r.message_id;d.append(p);
-     const del=document.createElement("button");del.className="extra-button";del.textContent="REMOVE REPORTED MESSAGE";
-     del.onclick=async()=>{const {error}=await sb.from("chat_messages").delete().eq("id",r.message_id);if(error)showToast(error.message);else{await sb.from("chat_reports").update({status:"reviewed"}).eq("id",r.id);showToast("Message removed.");loadAdminPanel();}};
-     const done=document.createElement("button");done.className="close";done.textContent="MARK REVIEWED";done.style.marginLeft="6px";
-     done.onclick=async()=>{await sb.from("chat_reports").update({status:"reviewed"}).eq("id",r.id);loadAdminPanel();};
-     d.append(del,done);rbox.append(d);
-   });
-   if(!reports.data?.length)rbox.textContent="No open reports.";
- }
- 
-$x("postAnnouncement").onclick=async()=>{
-   const message=$x("announcementText").value.trim();
-   if(!message||!isAdmin)return;
 
-   const title=prompt("Enter an announcement title:");
-   if(!title?.trim())return;
+   const {error}=await sb.from("chat_reports").insert({
+     message_id,
+     reporter_id:currentUser.id,
+     reason:reason.trim().slice(0,300)
+   });
+
+   showToast(error?"Report failed: "+error.message:"Report sent to moderators.");
+ }
+
+ /* ADMIN AND MODERATOR PANEL */
+
+ $x("adminButton").onclick=()=>{
+   if(!isAdmin&&!isModerator)return;
+
+   $x("adminDrawer").classList.toggle("show");
+   $x("chatDrawer").classList.remove("show");
+
+   if($x("adminDrawer").classList.contains("show"))loadAdminPanel();
+ };
+
+ $x("closeAdmin").onclick=()=>{
+   $x("adminDrawer").classList.remove("show");
+ };
+
+ function addAdminRoomViewer(){
+   let section=$x("adminRoomViewer");
+   if(section)return section;
+
+   section=document.createElement("div");
+   section.className="section";
+   section.id="adminRoomViewer";
+   section.innerHTML=
+     '<h3>ALL CHAT ROOMS</h3>'+
+     '<div class="extra-muted">Main admin access to every room, including private rooms.</div>'+
+     '<select class="extra-select" id="adminRoomSelect"></select>'+
+     '<div class="chat-messages" id="adminRoomMessages"></div>';
+
+   $x("adminDrawer").append(section);
+   $x("adminRoomSelect").onchange=loadAdminRoomMessages;
+
+   return section;
+ }
+
+ async function loadAdminRoomMessages(){
+   if(!isAdmin)return;
+
+   const roomId=$x("adminRoomSelect").value;
+   const box=$x("adminRoomMessages");
+   box.textContent="Loading messages...";
+
+   const {data,error}=await sb.from("chat_messages")
+     .select("id,body,created_at,user_id,profiles(username,display_name)")
+     .eq("room_id",roomId)
+     .order("created_at",{ascending:true})
+     .limit(200);
+
+   if(error){box.textContent="Could not load messages: "+error.message;return;}
+
+   box.innerHTML="";
+
+   (data||[]).forEach(m=>{
+     const d=document.createElement("div");
+     d.className="admin-card";
+
+     const p=document.createElement("p");
+     p.textContent=(m.profiles?.display_name||m.profiles?.username||"Member")+
+       ": "+m.body;
+
+     const time=document.createElement("div");
+     time.className="extra-muted";
+     time.textContent=new Date(m.created_at).toLocaleString();
+
+     d.append(p,time);
+     box.append(d);
+   });
+
+   if(!data?.length)box.textContent="This room has no messages.";
+ }
+
+ async function loadAdminPanel(){
+   if(!isAdmin&&!isModerator)return;
+
+   const [members,messages,reports]=await Promise.all([
+     sb.from("profiles")
+       .select("id,display_name,username,created_at")
+       .order("created_at",{ascending:false})
+       .limit(100),
+
+     sb.from("chat_messages").select("id",{count:"exact",head:true}),
+
+     sb.from("chat_reports")
+       .select("id,message_id,reason,created_at,status")
+       .eq("status","open")
+       .order("created_at",{ascending:false})
+       .limit(30)
+   ]);
+
+   $x("adminStats").textContent=
+     "Registered profiles: "+(members.count??members.data?.length??"—")+
+     " · Chat messages: "+(messages.count??"—");
+
+   const mbox=$x("adminMembers");
+   mbox.innerHTML="";
+
+   (members.data||[]).forEach(p=>{
+     const d=document.createElement("div");
+     d.className="admin-card";
+
+     const t=document.createElement("p");
+     t.textContent=(p.display_name||"Member")+" · @"+p.username;
+     d.append(t);
+
+     if(isModerator&&p.id!==currentUser.id){
+       const mute=document.createElement("button");
+       mute.className="extra-button";
+       mute.textContent="MUTE / UNMUTE";
+
+       mute.onclick=async()=>{
+         const duration=prompt("Mute duration in minutes. Enter 0 to unmute. Maximum: 10080.");
+         if(duration===null)return;
+
+         const minutes=Number(duration);
+         if(!Number.isInteger(minutes)||minutes<0||minutes>10080){
+           showToast("Enter a whole number from 0 to 10080.");
+           return;
+         }
+
+         const reason=minutes===0?"":(prompt("Reason for mute:")||"");
+
+         const {error}=await sb.rpc("set_gx_mute",{
+           p_target_user:p.id,
+           p_duration_minutes:minutes,
+           p_reason:reason
+         });
+
+         showToast(error?"Mute action failed: "+error.message:
+           (minutes===0?"User unmuted.":"User muted."));
+       };
+
+       d.append(mute);
+     }
+
+     mbox.append(d);
+   });
+
+   const rbox=$x("adminReports");
+   rbox.innerHTML="";
+
+   (reports.data||[]).forEach(r=>{
+     const d=document.createElement("div");
+     d.className="admin-card";
+
+     const p=document.createElement("p");
+     p.textContent="Reason: "+r.reason+" · Message ID: "+r.message_id;
+     d.append(p);
+
+     const del=document.createElement("button");
+     del.className="extra-button";
+     del.textContent="REMOVE REPORTED MESSAGE";
+
+     del.onclick=async()=>{
+       const {error}=await sb.from("chat_messages").delete().eq("id",r.message_id);
+
+       if(error){showToast(error.message);return;}
+
+       await sb.from("chat_reports").update({status:"reviewed"}).eq("id",r.id);
+       showToast("Message removed.");
+       loadAdminPanel();
+     };
+
+     const done=document.createElement("button");
+     done.className="close";
+     done.textContent="MARK REVIEWED";
+     done.style.marginLeft="6px";
+
+     done.onclick=async()=>{
+       await sb.from("chat_reports").update({status:"reviewed"}).eq("id",r.id);
+       loadAdminPanel();
+     };
+
+     d.append(del,done);
+     rbox.append(d);
+   });
+
+   if(!reports.data?.length)rbox.textContent="No open reports.";
+
+   if(isAdmin){
+     const section=addAdminRoomViewer();
+     section.style.display="block";
+
+     const {data:rooms,error}=await sb.from("chat_rooms")
+       .select("id,name")
+       .order("name");
+
+     const select=$x("adminRoomSelect");
+     select.innerHTML="";
+
+     if(error){
+       select.innerHTML='<option value="">Could not load rooms</option>';
+     }else{
+       (rooms||[]).forEach(room=>{
+         const option=document.createElement("option");
+         option.value=room.id;
+         option.textContent=room.name;
+         select.append(option);
+       });
+
+       if(rooms?.length)await loadAdminRoomMessages();
+     }
+   }
+ }
+
+ /* ANNOUNCEMENT CREATION */
+
+ $x("postAnnouncement").onclick=async()=>{
+   const message=$x("announcementText").value.trim();
+   const title=$x("announcementTitle").value.trim();
+
+   if(!message||!title||( !isAdmin&&!isModerator))return;
 
    const {error}=await sb.from("announcements").insert({
-     title:title.trim(),
-     message:message,
+     title,
+     message,
      created_by:currentUser.id
    });
 
@@ -1544,46 +2108,109 @@ $x("postAnnouncement").onclick=async()=>{
    }
 
    $x("announcementText").value="";
+   $x("announcementTitle").value="";
+
    await loadAnnouncements();
    showToast("Announcement published.");
-};
+ };
 
- // Search: use a private Supabase Edge Function which keeps the Brave API key off the page.
+ /* WEB SEARCH */
+
  $("searchForm").onsubmit=async e=>{
    e.preventDefault();
-   const query=$("searchInput").value.trim();if(!query)return;
-   const tab=tabs[activeTab],tabId=tab.id;
-   tab.query=query;tab.title=query.length>17?query.slice(0,17)+"…":query;tab.results=[];renderTabs();
-   $("results").innerHTML='<div class="status">SEARCHING THE WEB FOR THE BEST MATCH…</div>';
+
+   const query=$("searchInput").value.trim();
+   if(!query)return;
+
+   const tab=tabs[activeTab];
+   const tabId=tab.id;
+
+   tab.query=query;
+   tab.title=query.length>17?query.slice(0,17)+"…":query;
+   tab.results=[];
+   renderTabs();
+
+   $("results").innerHTML=
+     '<div class="status">SEARCHING THE WEB FOR THE BEST MATCH…</div>';
+
    try{
      const {data,error}=await sb.functions.invoke("web-search",{body:{q:query}});
      if(error)throw error;
-     const results=(data?.results||[]).map(r=>({title:r.title||"Untitled result",snippet:r.description||r.snippet||"Open this website for details.",url:r.url,source:(()=>{try{return new URL(r.url).hostname.replace(/^www\./,"");}catch{return "Website";}})()})).filter(r=>r.url&&/^https?:\/\//i.test(r.url));
-     const current=tabs.find(t=>t.id===tabId);if(!current)return;
+
+     const results=(data?.results||[]).map(r=>({
+       title:r.title||"Untitled result",
+       snippet:r.description||r.snippet||"Open this website for details.",
+       url:r.url,
+       source:(()=>{
+         try{return new URL(r.url).hostname.replace(/^www\./,"");}
+         catch{return "Website";}
+       })()
+     })).filter(r=>r.url&&/^https?:\/\//i.test(r.url));
+
+     const current=tabs.find(t=>t.id===tabId);
+     if(!current)return;
+
      current.results=results;
+
      if(tabs[activeTab]?.id===tabId)displayWebResults(results,query);
+
    }catch(err){
-     $("results").innerHTML='<div class="status">WEB SEARCH IS NOT CONFIGURED YET. Add the Brave Search API key to the Supabase web-search function. <br><br><button class="small-button" id="openGoogleFallback">SEARCH GOOGLE IN A NEW TAB ↗</button></div>';
-     const b=$("openGoogleFallback");if(b)b.onclick=()=>window.open("https://www.google.com/search?q="+encodeURIComponent(query),"_blank","noopener");
+     $("results").innerHTML=
+       '<div class="status">WEB SEARCH IS NOT CONFIGURED YET. Add the Brave Search API key to the Supabase web-search function. <br><br><button class="small-button" id="openGoogleFallback">SEARCH GOOGLE IN A NEW TAB ↗</button></div>';
+
+     const b=$("openGoogleFallback");
+     if(b)b.onclick=()=>window.open(
+       "https://www.google.com/search?q="+encodeURIComponent(query),
+       "_blank",
+       "noopener"
+     );
    }
  };
+
  function displayWebResults(items,query){
-   const box=$("results");box.innerHTML="";
-   if(!items.length){box.innerHTML='<div class="status">No results found. Try a more specific search.</div>';return;}
-   const heading=document.createElement("div");heading.className="status";heading.textContent="BEST MATCHES FOR: "+query;box.append(heading);
+   const box=$("results");
+   box.innerHTML="";
+
+   if(!items.length){
+     box.innerHTML='<div class="status">No results found. Try a more specific search.</div>';
+     return;
+   }
+
+   const heading=document.createElement("div");
+   heading.className="status";
+   heading.textContent="BEST MATCHES FOR: "+query;
+   box.append(heading);
+
    items.forEach((item,i)=>{
-     const card=document.createElement("div");card.className="result";
-     const rank=document.createElement("div");rank.className="result-top";rank.textContent=i===0?"TOP MATCH":"RELATED WEBSITE";
-     const link=document.createElement("a");link.href=item.url;link.target="_blank";link.rel="noopener noreferrer";link.textContent=item.title;
-     const source=document.createElement("div");source.className="result-url";source.textContent=item.source||item.url;
-     const desc=document.createElement("p");desc.textContent=item.snippet||"Open this website to read more.";
-     card.append(rank,link,source,desc);box.append(card);
+     const card=document.createElement("div");
+     card.className="result";
+
+     const rank=document.createElement("div");
+     rank.className="result-top";
+     rank.textContent=i===0?"TOP MATCH":"RELATED WEBSITE";
+
+     const link=document.createElement("a");
+     link.href=item.url;
+     link.target="_blank";
+     link.rel="noopener noreferrer";
+     link.textContent=item.title;
+
+     const source=document.createElement("div");
+     source.className="result-url";
+     source.textContent=item.source||item.url;
+
+     const desc=document.createElement("p");
+     desc.textContent=item.snippet||"Open this website to read more.";
+
+     card.append(rank,link,source,desc);
+     box.append(card);
    });
  }
- displayResults = items => displayWebResults(items, tabs[activeTab]?.query || "");
+
+ displayResults=items=>displayWebResults(items,tabs[activeTab]?.query||"");
+
  startApp();
 })();
 </script>
-
 </body>
 </html>
