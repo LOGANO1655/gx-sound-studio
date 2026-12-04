@@ -1865,9 +1865,7 @@ function showToast(message) {
    const room=availableRooms.find(r=>r.id===currentRoom);
    const ownsRoom=!!room&&room.owner_id===currentUser?.id;
 
-$x("roomCreateSection").style.display=
-  (isAdmin || !availableRooms.some(r=>r.owner_id===currentUser?.id))
-    ?"block":"none";
+$x("roomCreateSection").style.display="block";
 
    $x("roomManageSection").style.display=
      ownsRoom||isAdmin?"block":"none";
