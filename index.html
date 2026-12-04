@@ -1886,15 +1886,20 @@ function getLastChatRoom(){
      select.append(option);
    });
 
-   if(!availableRooms.length){
-     select.innerHTML='<option value="">No accessible rooms</option>';
-     currentRoom=null;
-   }else{
-     const previous=availableRooms.find(r=>r.id===currentRoom);
-     currentRoom=previous?previous.id:availableRooms[0].id;
-     select.value=currentRoom;
-   }
+ if(!availableRooms.length){
+  select.innerHTML='<option value="">No accessible rooms</option>';
+  currentRoom=null;
+}else{
+  const savedRoom=getLastChatRoom();
 
+  const previous=availableRooms.find(r=>r.id===currentRoom);
+  const saved=availableRooms.find(r=>r.id===savedRoom);
+
+  currentRoom=previous?.id || saved?.id || availableRooms[0].id;
+
+  select.value=currentRoom;
+  saveLastChatRoom();
+}
    updateRoomControls();
    await loadChatMessages();
  }
@@ -1917,6 +1922,7 @@ function updateRoomControls(){
 
  $x("chatRoom").onchange=async()=>{
    currentRoom=$x("chatRoom").value||null;
+   saveLastChatRoom();
    updateRoomControls();
    await openChat();
  };
@@ -1963,12 +1969,12 @@ console.log("ROOM CREATION RESULT:", { data, error });
 
     await loadChatRooms();
 
-    $x("chatRoom").value = data;
-    currentRoom = data;
+ $x("chatRoom").value = data;
+currentRoom = data;
+saveLastChatRoom();
 
-    updateRoomControls();
-    await openChat();
-
+updateRoomControls();
+await openChat();
     showToast("Your new private room was created!");
 
   } catch (err) {
