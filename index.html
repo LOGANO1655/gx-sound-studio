@@ -1003,6 +1003,115 @@ textarea:focus {
   scroll-behavior: smooth;
 }
 
+/* =====================================
+   GX 1.3 - COMMUNITY CHAT REDESIGN
+===================================== */
+
+/* CHAT MESSAGE AREA */
+#chatMessages {
+  padding: 22px !important;
+  background: rgba(7, 7, 15, 0.55) !important;
+  border: 1px solid rgba(168, 85, 247, 0.22) !important;
+  border-radius: 18px !important;
+  scrollbar-width: thin;
+  scrollbar-color: #a855f7 #11111b;
+}
+
+/* ALL MESSAGE BUBBLES */
+#chatMessages .chat-msg {
+  display: block;
+  width: fit-content;
+  max-width: min(78%, 620px);
+  padding: 13px 17px !important;
+  margin: 13px 0 !important;
+  background: rgba(29, 27, 43, 0.88) !important;
+  border: 1px solid rgba(168, 85, 247, 0.28) !important;
+  border-radius: 15px 15px 15px 4px !important;
+  box-shadow: 0 5px 20px rgba(0,0,0,0.22);
+  overflow-wrap: anywhere;
+  transition: border-color .2s, transform .2s;
+}
+
+#chatMessages .chat-msg:hover {
+  border-color: rgba(168, 85, 247, 0.65) !important;
+  transform: translateY(-1px);
+}
+
+/* YOUR OWN MESSAGES */
+#chatMessages .chat-msg.own {
+  margin-left: auto !important;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 49, 91, 0.28),
+    rgba(168, 85, 247, 0.30)
+  ) !important;
+  border: 1px solid rgba(255, 49, 91, 0.55) !important;
+  border-radius: 15px 15px 4px 15px !important;
+  box-shadow: 0 5px 22px rgba(255, 49, 91, 0.10);
+}
+
+/* USERNAME AND TIME */
+#chatMessages .chat-meta {
+  color: #c2a9ff !important;
+  font-size: 11px !important;
+  font-weight: 700;
+  letter-spacing: .35px;
+  margin-bottom: 8px !important;
+}
+
+/* MESSAGE TEXT */
+#chatMessages .chat-body {
+  color: #ffffff !important;
+  font-size: 14px !important;
+  line-height: 1.65 !important;
+  overflow-wrap: anywhere;
+}
+
+/* MESSAGE COMPOSER */
+#chatForm {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  background: rgba(15, 13, 25, 0.88);
+  border: 1px solid rgba(168, 85, 247, 0.28);
+  border-radius: 16px;
+  box-shadow: 0 5px 22px rgba(0,0,0,0.22);
+}
+
+#chatText {
+  flex: 1;
+  min-width: 0;
+  min-height: 46px;
+  padding: 12px 15px !important;
+  background: rgba(5, 5, 12, 0.85) !important;
+  border: 1px solid rgba(255,255,255,0.12) !important;
+  border-radius: 11px !important;
+  color: white !important;
+}
+
+#chatText:focus {
+  border-color: #a855f7 !important;
+  box-shadow: 0 0 14px rgba(168,85,247,0.2) !important;
+}
+
+#chatForm button {
+  min-height: 46px;
+  padding: 0 22px;
+  border-radius: 11px;
+  background: linear-gradient(135deg, #ff315b, #a855f7);
+  border: 1px solid rgba(255,255,255,0.18);
+  color: white;
+  font-weight: 900;
+  letter-spacing: 1px;
+  box-shadow: 0 0 17px rgba(255,49,91,0.18);
+}
+
+#chatForm button:hover {
+  filter: brightness(1.18);
+  box-shadow: 0 0 24px rgba(168,85,247,0.35);
+}
+
 </style>
 </head>
 
@@ -2863,7 +2972,7 @@ async function loadAdminEmailDirectory(){
 </script>
   <!-- GX VERSION COUNTER -->
 <div id="gxVersion">
-  GX <span>v1.2</span>
+  GX <span>v1.3</span>
 </div>
 </body>
 </html>
