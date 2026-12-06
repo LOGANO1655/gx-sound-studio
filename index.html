@@ -1187,6 +1187,32 @@ textarea:focus {
   <button class="header-button menu-button" id="menuButton">☰</button>
 </div>
 </header>
+  <!-- GX ACCOUNT SETTINGS DRAWER -->
+<div class="extra-drawer" id="accountDrawer">
+  <div class="extra-head">
+    <h2>GX ACCOUNT SETTINGS</h2>
+    <button class="close" id="closeAccount">✕</button>
+  </div>
+
+  <div class="section">
+    <h3>NOTIFICATIONS</h3>
+    <p>Manage how GX notifies you.</p>
+
+    <button class="extra-button" id="enableNotifications">
+      ENABLE DEVICE NOTIFICATIONS
+    </button>
+
+    <p id="notificationStatus" class="status">
+      Notifications are not enabled yet.
+    </p>
+  </div>
+
+  <div class="section">
+    <button class="extra-button" id="signOutButton">
+      SIGN OUT
+    </button>
+  </div>
+</div>
 <div class="tabbar">
  <div class="tabs" id="tabs"></div>
  <button class="new-tab" id="newTab">+</button>
@@ -2104,11 +2130,37 @@ function showToast(message) {
    try{await loadProfile();}
    catch(err){authMessage("Could not load your profile: "+err.message);}
  });
+// GX DEVICE NOTIFICATION PERMISSION
+$x("enableNotifications").onclick=async()=>{
+  if(!("Notification" in window)){
+    $x("notificationStatus").textContent=
+      "This browser does not support notifications.";
+    return;
+  }
 
- $x("accountButton").onclick=async()=>{
-   if(confirm("Sign out of GX?"))await sb.auth.signOut();
- };
+  const permission=await Notification.requestPermission();
 
+  if(permission==="granted"){
+    $x("notificationStatus").textContent=
+      "Device notifications enabled!";
+    showToast("GX notifications enabled!");
+  }else if(permission==="denied"){
+    $x("notificationStatus").textContent=
+      "Notifications were blocked in browser settings.";
+  }else{
+    $x("notificationStatus").textContent=
+      "Notification permission was not granted.";
+  }
+};
+$x("accountButton").onclick=()=>{
+  $x("accountDrawer").classList.toggle("show");
+  $x("chatDrawer").classList.remove("show");
+  $x("adminDrawer").classList.remove("show");
+};
+
+$x("closeAccount").onclick=()=>{
+  $x("accountDrawer").classList.remove("show");
+};  
  /* CLOUD SETTINGS */
 
  async function loadCloudSettings(){
