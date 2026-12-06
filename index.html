@@ -1347,8 +1347,11 @@ textarea:focus {
     <input class="extra-input" id="renameRoomName" maxlength="40" placeholder="New room name">
     <button type="button" class="extra-button" id="renameRoom">RENAME ROOM</button>
 
-    <input class="extra-input" id="inviteUsername" maxlength="24" placeholder="GX username to invite">
-    <button type="button" class="extra-button" id="inviteMember">INVITE MEMBER</button>
+   <input class="extra-input" id="inviteUsername" maxlength="24" placeholder="GX username to invite">
+
+<div id="inviteSuggestions" class="mention-suggestions" style="display:none;"></div>
+
+<button type="button" class="extra-button" id="inviteMember">INVITE MEMBER</button>
   </div>
 
   <!-- MAIN ADMIN ONLY -->
@@ -2378,7 +2381,72 @@ await openChat();
    showToast("Room renamed!");
    await loadChatRooms();
  };
+// GX ROOM INVITATION USER SUGGESTIONS
+let inviteSearchTimer = null;
 
+async function searchInviteUsers(query){
+  const box = $x("inviteSuggestions");
+
+  if(!query){
+    box.style.display = "none";
+    box.innerHTML = "";
+    return;
+  }
+
+  const {data,error} = await sb
+    .from("profiles")
+    .select("username,display_name")
+    .ilike("username",query+"%")
+    .limit(6);
+
+  if(error || !data?.length){
+    box.style.display = "none";
+    box.innerHTML = "";
+    return;
+  }
+
+  box.innerHTML = "";
+
+  data.forEach(profile=>{
+    const option = document.createElement("div");
+    option.className = "mention-option";
+
+    const username = document.createElement("strong");
+    username.textContent = "@"+profile.username;
+
+    const display = document.createElement("span");
+    display.textContent = profile.display_name
+      ? " · "+profile.display_name
+      : "";
+
+    option.append(username,display);
+
+    option.onclick = ()=>{
+      $x("inviteUsername").value = profile.username;
+      box.style.display = "none";
+      box.innerHTML = "";
+    };
+
+    box.append(option);
+  });
+
+  box.style.display = "block";
+}
+
+$x("inviteUsername").addEventListener("input",()=>{
+  const query = $x("inviteUsername").value.trim().replace(/^@/,"");
+
+  clearTimeout(inviteSearchTimer);
+
+  if(!query){
+    searchInviteUsers("");
+    return;
+  }
+
+  inviteSearchTimer = setTimeout(()=>{
+    searchInviteUsers(query);
+  },200);
+});
  $x("inviteMember").onclick=async()=>{
    if(!currentRoom)return;
 
@@ -3083,7 +3151,7 @@ async function loadAdminEmailDirectory(){
 </script>
   <!-- GX VERSION COUNTER -->
 <div id="gxVersion">
-  GX <span>v1.4</span>
+  GX <span>v1.5</span>
 </div>
 </body>
 </html>
