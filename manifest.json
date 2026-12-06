@@ -14,7 +14,7 @@
       "src": "/gx-icon.png",
       "sizes": "1024x1024",
       "type": "image/png",
-      "purpose": "any"
+      "purpose": "any maskable"
     }
   ]
 }
