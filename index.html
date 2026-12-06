@@ -1111,7 +1111,35 @@ textarea:focus {
   filter: brightness(1.18);
   box-shadow: 0 0 24px rgba(168,85,247,0.35);
 }
+/* GX @MENTION SUGGESTIONS */
+.mention-suggestions {
+  position: relative;
+  width: 100%;
+  max-height: 180px;
+  overflow-y: auto;
+  background: rgba(15, 13, 25, 0.97);
+  border: 1px solid rgba(168, 85, 247, 0.4);
+  border-radius: 12px;
+  margin-top: 8px;
+  box-shadow: 0 8px 25px rgba(0,0,0,0.35);
+  z-index: 100;
+}
 
+.mention-option {
+  padding: 11px 15px;
+  color: white;
+  cursor: pointer;
+  border-bottom: 1px solid rgba(255,255,255,0.07);
+  font-size: 13px;
+}
+
+.mention-option:hover {
+  background: rgba(168, 85, 247, 0.2);
+}
+
+.mention-option strong {
+  color: #c2a9ff;
+}
 </style>
 </head>
 
@@ -1292,6 +1320,10 @@ textarea:focus {
   <input class="extra-input" id="chatText" maxlength="800" placeholder="Write a message..." required>
   <button class="extra-button" type="submit">SEND</button>
  </form>
+
+<div id="mentionSuggestions" class="mention-suggestions" style="display:none;"></div>
+
+<!-- ROOM SETTINGS PANEL -->
 <!-- ROOM SETTINGS PANEL -->
 <div class="chat-room-options">
 
@@ -2544,7 +2576,86 @@ $x("removeRoomMemberButton").onclick = async () => {
 
    box.scrollTop=box.scrollHeight;
  }
+// GX @MENTION USER SEARCH
+let mentionSearchTimer = null;
 
+async function searchMentionUsers(query){
+  const box = $x("mentionSuggestions");
+
+  if(!query){
+    box.style.display = "none";
+    box.innerHTML = "";
+    return;
+  }
+
+  const {data,error} = await sb
+    .from("profiles")
+    .select("username,display_name")
+    .ilike("username",query+"%")
+    .limit(6);
+
+  if(error || !data?.length){
+    box.style.display = "none";
+    box.innerHTML = "";
+    return;
+  }
+
+  box.innerHTML = "";
+
+  data.forEach(profile=>{
+    const option = document.createElement("div");
+    option.className = "mention-option";
+
+    const username = document.createElement("strong");
+    username.textContent = "@"+profile.username;
+
+    const display = document.createElement("span");
+    display.textContent = profile.display_name
+      ? " · "+profile.display_name
+      : "";
+
+    option.append(username,display);
+
+    option.onclick = ()=>{
+      const input = $x("chatText");
+      const value = input.value;
+      const cursor = input.selectionStart;
+      const before = value.slice(0,cursor);
+      const after = value.slice(cursor);
+      const updated = before.replace(/@[\w.-]*$/,"@"+profile.username+" ") + after;
+
+      input.value = updated;
+      input.focus();
+
+      const newPosition = updated.length - after.length;
+      input.setSelectionRange(newPosition,newPosition);
+
+      box.style.display = "none";
+      box.innerHTML = "";
+    };
+
+    box.append(option);
+  });
+
+  box.style.display = "block";
+}
+
+$x("chatText").addEventListener("input",()=>{
+  const input = $x("chatText");
+  const before = input.value.slice(0,input.selectionStart);
+  const match = before.match(/@([\w.-]*)$/);
+
+  clearTimeout(mentionSearchTimer);
+
+  if(!match){
+    searchMentionUsers("");
+    return;
+  }
+
+  mentionSearchTimer = setTimeout(()=>{
+    searchMentionUsers(match[1]);
+  },200);
+});
  $x("chatForm").addEventListener("submit",async e=>{
    e.preventDefault();
 
