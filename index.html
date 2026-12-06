@@ -2144,6 +2144,9 @@ $x("enableNotifications").onclick=async()=>{
     $x("notificationStatus").textContent=
       "Device notifications enabled!";
     showToast("GX notifications enabled!");
+    new Notification("LOGAN GX", {
+  body: "Device notifications are working!"
+});
   }else if(permission==="denied"){
     $x("notificationStatus").textContent=
       "Notifications were blocked in browser settings.";
@@ -3298,7 +3301,7 @@ async function loadAdminEmailDirectory(){
 </script>
   <!-- GX VERSION COUNTER -->
 <div id="gxVersion">
-  GX <span>v2.7</span>
+  GX <span>v2.8</span>
 </div>
 </body>
 </html>
