@@ -1,0 +1,20 @@
+
+{
+  "id": "/",
+  "name": "LOGAN GX",
+  "short_name": "GX",
+  "description": "Your browser. Your rules.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#080812",
+  "theme_color": "#080812",
+  "icons": [
+    {
+      "src": "/gx-icon.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
