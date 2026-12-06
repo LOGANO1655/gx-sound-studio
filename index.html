@@ -2412,13 +2412,10 @@ async function searchInviteUsers(query){
     option.className = "mention-option";
 
     const username = document.createElement("strong");
-    username.textContent = "@"+profile.username;
+    username.textContent = "@"+(profile.display_name || profile.username);
 
     const display = document.createElement("span");
-    display.textContent = profile.display_name
-      ? " · "+profile.display_name
-      : "";
-
+    display.textContent = "";
     option.append(username,display);
 
     option.onclick = ()=>{
@@ -2675,12 +2672,10 @@ async function searchMentionUsers(query){
     option.className = "mention-option";
 
     const username = document.createElement("strong");
-    username.textContent = "@"+profile.username;
+    username.textContent = profile.display_name || profile.username;
 
     const display = document.createElement("span");
-    display.textContent = profile.display_name
-      ? " · "+profile.display_name
-      : "";
+display.textContent = " · @"+profile.username;
 
     option.append(username,display);
 
