@@ -771,6 +771,238 @@ body.chaos .brand-name {
   padding: 4px 8px;
   border-radius: 6px;
 }
+  /* =================================
+   GX ROOM SETTINGS REDESIGN
+================================= */
+
+.chat-room-options {
+  display: block !important;
+  margin-top: 20px;
+  padding: 20px;
+  border: 1px solid rgba(160, 90, 255, 0.3);
+  border-radius: 18px;
+  background: rgba(15, 15, 28, 0.75);
+  box-shadow: 0 0 25px rgba(130, 60, 255, 0.08);
+}
+
+.room-options-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.room-options-subtitle {
+  color: #a58aff;
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+
+.chat-room-options .section {
+  margin: 14px 0;
+  padding: 16px;
+  border-radius: 14px;
+  background: rgba(255,255,255,0.035);
+  border: 1px solid rgba(255,255,255,0.07);
+}
+
+.chat-room-options h3 {
+  margin: 0 0 13px;
+  color: #c5a5ff;
+  font-size: 12px;
+  letter-spacing: 1.2px;
+}
+
+.chat-room-options .extra-input,
+.chat-room-options .extra-select {
+  width: 100%;
+  box-sizing: border-box;
+  margin: 7px 0;
+  border-radius: 10px;
+  background: rgba(5,5,12,0.8);
+  border: 1px solid rgba(160,120,255,0.25);
+}
+
+.chat-room-options .extra-button {
+  width: 100%;
+  margin: 7px 0;
+  border-radius: 10px;
+  font-weight: 800;
+  letter-spacing: 0.7px;
+  transition: 0.2s ease;
+}
+
+.chat-room-options .extra-button:hover {
+  filter: brightness(1.2);
+  transform: translateY(-1px);
+}
+
+.chat-room-options .extra-muted {
+  margin-top: 8px;
+  color: #9995ad;
+  font-size: 11px;
+}
+  /* GX VERSION COUNTER */
+
+#gxVersion {
+  position: fixed;
+  right: 16px;
+  bottom: 14px;
+  z-index: 99999;
+  padding: 8px 13px;
+  border-radius: 10px;
+  background: rgba(12, 12, 22, 0.88);
+  border: 1px solid rgba(150, 90, 255, 0.5);
+  color: #bca2ff;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  box-shadow: 0 0 18px rgba(130, 60, 255, 0.2);
+  backdrop-filter: blur(12px);
+  pointer-events: none;
+}
+
+#gxVersion span {
+  color: white;
+  margin-left: 4px;
+}
+  
+/* =====================================
+   GX 1.1 - OPERA GX VISUAL UPGRADE
+===================================== */
+
+:root {
+  --accent: #ff315b;
+  --accent2: #a855f7;
+  --gx-glow: rgba(255, 49, 91, 0.28);
+  --gx-purple-glow: rgba(168, 85, 247, 0.24);
+}
+
+/* APP BACKGROUND */
+body {
+  background-color: #08080d;
+}
+
+/* HEADER */
+.header {
+  background: rgba(8, 8, 15, 0.88);
+  backdrop-filter: blur(22px);
+  border-bottom: 1px solid rgba(255, 49, 91, 0.22);
+  box-shadow: 0 5px 30px rgba(0,0,0,0.35);
+}
+
+.brand-icon {
+  box-shadow:
+    0 0 15px var(--gx-glow),
+    0 0 30px var(--gx-purple-glow);
+}
+
+/* TABS */
+.tabbar {
+  background: rgba(12, 12, 20, 0.94);
+  backdrop-filter: blur(18px);
+}
+
+.tab {
+  transition: 0.2s ease;
+  border: 1px solid rgba(255,255,255,0.04);
+}
+
+.tab:hover {
+  color: white;
+  background: rgba(255,49,91,0.12);
+  border-color: rgba(255,49,91,0.35);
+}
+
+.tab.active {
+  color: white;
+  background: linear-gradient(
+    135deg,
+    rgba(255,49,91,0.20),
+    rgba(168,85,247,0.18)
+  );
+  border-color: rgba(255,49,91,0.5);
+  box-shadow: inset 0 -2px var(--accent);
+}
+
+/* BUTTONS */
+button {
+  transition: 0.2s ease;
+}
+
+.header-button,
+.extra-button {
+  border: 1px solid rgba(255,49,91,0.35);
+  background: linear-gradient(
+    135deg,
+    rgba(255,49,91,0.16),
+    rgba(168,85,247,0.16)
+  );
+}
+
+.header-button:hover,
+.extra-button:hover {
+  border-color: var(--accent);
+  box-shadow: 0 0 16px var(--gx-glow);
+  transform: translateY(-1px);
+}
+
+/* INPUTS */
+input,
+select,
+textarea {
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--accent2) !important;
+  box-shadow: 0 0 0 3px var(--gx-purple-glow);
+}
+
+/* GLASS PANELS */
+.section,
+.card,
+.panel {
+  backdrop-filter: blur(16px);
+}
+
+/* CHAT DRAWER */
+#chatDrawer {
+  background: rgba(9, 9, 17, 0.91) !important;
+  backdrop-filter: blur(26px) saturate(150%) !important;
+  border-left: 1px solid rgba(255,49,91,0.22);
+  box-shadow: -15px 0 50px rgba(0,0,0,0.4);
+}
+
+/* ROOM SETTINGS */
+.chat-room-options {
+  background: rgba(14, 12, 23, 0.82);
+  border-color: rgba(255,49,91,0.3);
+  box-shadow: 0 0 25px rgba(255,49,91,0.07);
+}
+
+/* VERSION COUNTER */
+#gxVersion {
+  background: rgba(8,8,15,0.92);
+  border-color: rgba(255,49,91,0.55);
+  box-shadow: 0 0 18px var(--gx-glow);
+}
+
+/* SMOOTH SCROLLING */
+* {
+  scroll-behavior: smooth;
+}
+
 </style>
 </head>
 
@@ -952,49 +1184,53 @@ body.chaos .brand-name {
   <input class="extra-input" id="chatText" maxlength="800" placeholder="Write a message..." required>
   <button class="extra-button" type="submit">SEND</button>
  </form>
+<!-- ROOM SETTINGS PANEL -->
+<div class="chat-room-options">
 
- <!-- ROOM OPTIONS AT THE BOTTOM -->
- <details class="chat-room-options">
-  <summary>⚙ ROOM OPTIONS</summary>
-
-  <div class="section" id="roomCreateSection">
-   <h3>CREATE YOUR ROOM</h3>
-   <input class="extra-input" id="newRoomName" maxlength="40" placeholder="Choose a room name">
-   <button type="button" class="extra-button" id="createRoom">CREATE PRIVATE ROOM</button>
-   <div class="extra-muted">Each regular member can create one room.</div>
+  <div class="room-options-heading">
+    <span>⚙ ROOM SETTINGS</span>
+    <span class="room-options-subtitle">MANAGE YOUR SPACE</span>
   </div>
 
- 
-<div class="section" id="roomManageSection">
-  <h3>MANAGE YOUR ROOM</h3>
+  <div class="section" id="roomCreateSection">
+    <h3>CREATE A PRIVATE ROOM</h3>
+    <input class="extra-input" id="newRoomName" maxlength="40" placeholder="Choose a room name">
+    <button type="button" class="extra-button" id="createRoom">
+      + CREATE ROOM
+    </button>
+    <div class="extra-muted">Create as many private rooms as you need.</div>
+  </div>
 
-  <input class="extra-input" id="renameRoomName" maxlength="40" placeholder="New room name">
-  <button type="button" class="extra-button" id="renameRoom">RENAME ROOM</button>
+  <div class="section" id="roomManageSection">
+    <h3>MANAGE YOUR ROOM</h3>
 
-  <input class="extra-input" id="inviteUsername" maxlength="24" placeholder="GX username to invite">
-  <button type="button" class="extra-button" id="inviteMember">INVITE MEMBER</button>
+    <input class="extra-input" id="renameRoomName" maxlength="40" placeholder="New room name">
+    <button type="button" class="extra-button" id="renameRoom">RENAME ROOM</button>
+
+    <input class="extra-input" id="inviteUsername" maxlength="24" placeholder="GX username to invite">
+    <button type="button" class="extra-button" id="inviteMember">INVITE MEMBER</button>
+  </div>
+
+  <!-- MAIN ADMIN ONLY -->
+  <div class="section" id="adminRoomTools" style="display:none;">
+    <h3>MAIN ADMIN TOOLS</h3>
+
+    <button type="button" class="extra-button" id="deleteRoomButton">
+      DELETE THIS ROOM
+    </button>
+
+    <div class="extra-muted">Remove a member from this room:</div>
+
+    <select class="extra-select" id="roomMemberSelect">
+      <option value="">Choose a member...</option>
+    </select>
+
+    <button type="button" class="extra-button" id="removeRoomMemberButton">
+      REMOVE MEMBER
+    </button>
+  </div>
+
 </div>
-
-<!-- MAIN ADMIN ONLY -->
-<div class="section" id="adminRoomTools" style="display:none;">
-  <h3>MAIN ADMIN TOOLS</h3>
-
-  <button type="button" class="extra-button" id="deleteRoomButton">
-    DELETE THIS ROOM
-  </button>
-
-  <div class="extra-muted">Remove a member from this room:</div>
-
-  <select class="extra-select" id="roomMemberSelect">
-    <option value="">Choose a member...</option>
-  </select>
-
-  <button type="button" class="extra-button" id="removeRoomMemberButton">
-    REMOVE MEMBER
-  </button>
-  
-</div>
-</details>
 </div>
 <!-- ADMIN DRAWER -->
 <div class="extra-drawer" id="adminDrawer">
@@ -2626,5 +2862,9 @@ async function loadAdminEmailDirectory(){
  startApp();
 })();
 </script>
+  <!-- GX VERSION COUNTER -->
+<div id="gxVersion">
+  GX <span>v1.1</span>
+</div>
 </body>
 </html>
