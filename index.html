@@ -2890,27 +2890,70 @@ $x("chatText").addEventListener("input",()=>{
     searchMentionUsers(match[1]);
   },200);
 });
- $x("chatForm").addEventListener("submit",async e=>{
-   e.preventDefault();
+ 
+$x("chatForm").addEventListener("submit",async e=>{
+  e.preventDefault();
 
-   const body=$x("chatText").value.trim();
-   if(!body||!currentUser||!currentRoom)return;
+  const body=$x("chatText").value.trim();
+  if(!body||!currentUser||!currentRoom)return;
 
-   const {error}=await sb.from("chat_messages").insert({
-     room_id:currentRoom,
-     user_id:currentUser.id,
-     username:currentProfile?.username||"GX Member",
-     body
-   });
+  // Check whether the current user is muted
+  const {data:muteData,error:muteError}=await sb.rpc(
+    "get_my_gx_mute_status"
+  );
 
-   if(error){
-     showToast("Message not sent: "+error.message);
-     return;
-   }
+  if(muteError){
+    showToast("Could not check mute status. Please try again.");
+    return;
+  }
 
-   $x("chatText").value="";
-   await loadChatMessages();
- });
+  if(muteData && muteData.length>0){
+    const mute=muteData[0];
+
+    const reason=mute.reason||"No reason provided";
+    const role=mute.muted_by_role;
+
+    const mutedBy=role==="admin"
+      ?"an admin"
+      :"a moderator";
+
+    let remaining;
+
+    if(!mute.muted_until){
+      remaining="Permanent mute";
+    }else{
+      const milliseconds=
+        new Date(mute.muted_until).getTime()-Date.now();
+
+      const minutes=Math.max(1,Math.ceil(milliseconds/60000));
+
+      remaining=minutes+" minute"+(minutes===1?"":"s");
+    }
+
+    showToast(
+      "You have been muted by "+mutedBy+
+      ". Reason: "+reason+
+      ". Time remaining: "+remaining+"."
+    );
+
+    return;
+  }
+
+  const {error}=await sb.from("chat_messages").insert({
+    room_id:currentRoom,
+    user_id:currentUser.id,
+    username:currentProfile?.username||"GX Member",
+    body
+  });
+
+  if(error){
+    showToast("Message not sent: "+error.message);
+    return;
+  }
+
+  $x("chatText").value="";
+  await loadChatMessages();
+});
 
  async function reportMessage(message_id){
    const reason=prompt("Why are you reporting this message?");
@@ -3317,7 +3360,7 @@ async function loadAdminEmailDirectory(){
 </script>
   <!-- GX VERSION COUNTER -->
 <div id="gxVersion">
-  GX <span>v2.8.4</span>
+  GX <span>v2.8.5</span>
 </div>
 </body>
 </html>
