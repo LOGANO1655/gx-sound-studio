@@ -1215,23 +1215,31 @@ textarea:focus {
 </div>
 </header>
   <!-- GX ACCOUNT SETTINGS DRAWER -->
-<div class="extra-drawer" id="accountDrawer">
-  <div class="extra-head">
-    <h2>GX ACCOUNT SETTINGS</h2>
-    <button class="close" id="closeAccount">✕</button>
-  </div>
-
   <div class="section">
-    <h3>NOTIFICATIONS</h3>
-    <p>Manage how GX notifies you.</p>
+    <h3>MY PROFILE</h3>
+    <p>Customize how other GX members see you.</p>
 
-    <button class="extra-button" id="enableNotifications">
-      ENABLE DEVICE NOTIFICATIONS
+    <label for="profileDisplayName">DISPLAY NAME</label>
+    <input
+      type="text"
+      id="profileDisplayName"
+      placeholder="What should people call you?"
+      maxlength="30"
+    >
+
+    <label for="profileStatus">CUSTOM STATUS</label>
+    <input
+      type="text"
+      id="profileStatus"
+      placeholder="What's your status?"
+      maxlength="60"
+    >
+
+    <button class="extra-button" id="saveProfileButton">
+      SAVE PROFILE
     </button>
 
-    <p id="notificationStatus" class="status">
-      Notifications are not enabled yet.
-    </p>
+    <p id="profileSaveStatus" class="status"></p>
   </div>
 
   <div class="section">
@@ -1239,12 +1247,6 @@ textarea:focus {
       SIGN OUT
     </button>
   </div>
-</div>
-<div class="tabbar">
- <div class="tabs" id="tabs"></div>
- <button class="new-tab" id="newTab">+</button>
-</div>
-
 <main>
  <div class="search-area">
   <div class="welcome">
@@ -2050,14 +2052,16 @@ function showToast(message) {
 
  async function loadProfile() {
    const {data,error}=await sb.from("profiles")
-     .select("id,display_name,username")
+     .select("id,display_name,username,custom_status")
      .eq("id",currentUser.id)
      .single();
 
    if(error)throw error;
 
    currentProfile=data;
-
+$x("profileDisplayName").value = data.display_name || "";
+$x("profileStatus").value = data.custom_status || "";
+$x("profileSaveStatus").textContent = "";
    const [adminResult,moderatorResult]=await Promise.all([
      sb.rpc("is_current_user_admin"),
      sb.rpc("is_current_user_moderator_or_admin")
@@ -2101,7 +2105,37 @@ function showToast(message) {
      }
    });
  }
+async function saveProfile() {
+  if (!currentUser) return;
 
+  const displayName = $x("profileDisplayName").value.trim();
+  const customStatus = $x("profileStatus").value.trim();
+
+  if (!displayName) {
+    $x("profileSaveStatus").textContent = "Display name cannot be empty.";
+    return;
+  }
+
+  const { data, error } = await sb
+    .from("profiles")
+    .update({
+      display_name: displayName,
+      custom_status: customStatus
+    })
+    .eq("id", currentUser.id)
+    .select("id,display_name,username,custom_status")
+    .single();
+
+  if (error) {
+    console.error("GX profile save error:", error);
+    $x("profileSaveStatus").textContent = "Save failed: " + error.message;
+    return;
+  }
+
+  currentProfile = data;
+  $x("profileSaveStatus").textContent = "Profile saved successfully!";
+  setSignedInUI(data);
+}
  /* ACCOUNTS */
 
  $x("registerForm").addEventListener("submit",async e=>{
@@ -2193,7 +2227,9 @@ $x("accountButton").onclick=()=>{
 
 $x("closeAccount").onclick=()=>{
   $x("accountDrawer").classList.remove("show");
-};  
+};
+  $x("saveProfileButton").onclick = saveProfile;
+  
   $x("signOutButton").onclick=async()=>{
   const {error}=await sb.auth.signOut();
 
@@ -3442,7 +3478,7 @@ alert(
 </script>
   <!-- GX VERSION COUNTER -->
 <div id="gxVersion">
-  GX <span>v2.9.2</span>
+  GX <span>v2.10</span>
 </div>
 </body>
 </html>
