@@ -3128,7 +3128,52 @@ async function loadAdminEmailDirectory(){
     email.className="extra-muted";
     email.textContent=member.email||"No email available";
 
+   
     card.append(name,username,email);
+
+    // DELETE MEMBER BUTTON
+    if(member.id!==currentUser.id){
+      const deleteButton=document.createElement("button");
+      deleteButton.className="extra-button";
+      deleteButton.textContent="DELETE MEMBER";
+      deleteButton.style.marginTop="10px";
+
+      deleteButton.onclick=async()=>{
+        const confirmed=confirm(
+          "PERMANENTLY DELETE "+(member.display_name||member.username||"this member")+"?\n\n"+
+          "Their account and chat messages will be deleted. This cannot be undone."
+        );
+
+        if(!confirmed)return;
+
+        deleteButton.disabled=true;
+        deleteButton.textContent="DELETING...";
+
+        const {data,error}=await sb.functions.invoke(
+          "admin-delete-member",
+          {
+            body:{userId:member.id}
+          }
+        );
+
+        if(error||data?.error||!data?.success){
+          showToast("Deletion failed: "+(
+            data?.error||error?.message||"Unknown error"
+          ));
+          deleteButton.disabled=false;
+          deleteButton.textContent="DELETE MEMBER";
+          return;
+        }
+
+        showToast("Member permanently deleted.");
+
+        await loadAdminEmailDirectory();
+        await loadChatRooms();
+      };
+
+      card.append(deleteButton);
+    }
+
     list.append(card);
   });
 }
@@ -3393,7 +3438,7 @@ async function loadAdminEmailDirectory(){
 </script>
   <!-- GX VERSION COUNTER -->
 <div id="gxVersion">
-  GX <span>v2.8.6</span>
+  GX <span>v2.9</span>
 </div>
 </body>
 </html>
