@@ -2170,6 +2170,16 @@ $x("accountButton").onclick=()=>{
 $x("closeAccount").onclick=()=>{
   $x("accountDrawer").classList.remove("show");
 };  
+  $x("signOutButton").onclick=async()=>{
+  const {error}=await sb.auth.signOut();
+
+  if(error){
+    showToast("Sign out failed: "+error.message);
+    return;
+  }
+
+  showToast("Signed out successfully!");
+};
  /* CLOUD SETTINGS */
 
  async function loadCloudSettings(){
@@ -3307,7 +3317,7 @@ async function loadAdminEmailDirectory(){
 </script>
   <!-- GX VERSION COUNTER -->
 <div id="gxVersion">
-  GX <span>v2.8.3</span>
+  GX <span>v2.8.4</span>
 </div>
 </body>
 </html>
