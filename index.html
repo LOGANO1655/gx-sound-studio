@@ -1161,6 +1161,27 @@ textarea:focus {
   box-shadow: 0 0 12px rgba(255,49,91,0.65);
   vertical-align: middle;
 }
+  .mute-warning {
+  background: rgba(170, 35, 55, 0.18);
+  border: 1px solid #e05268;
+  border-radius: 12px;
+  padding: 14px;
+  margin: 10px;
+  color: #ffb6c1;
+  animation: muteFlash 0.8s ease-in-out infinite alternate;
+}
+
+.mute-warning strong {
+  display: block;
+  margin-bottom: 7px;
+  color: #ff657d;
+  font-size: 15px;
+}
+
+@keyframes muteFlash {
+  from { opacity: 0.55; }
+  to { opacity: 1; }
+}
 </style>
  <link rel="icon" type="image/png" sizes="192x192" href="./gx-icon-192.png">
 <link rel="apple-touch-icon" href="./gx-icon-512.png">
@@ -1365,7 +1386,10 @@ textarea:focus {
    <option value="">Loading rooms...</option>
   </select>
  </div>
-
+<div id="muteWarning" class="mute-warning" style="display:none;">
+  <strong>⚠ YOU ARE MUTED</strong>
+  <div id="muteWarningText"></div>
+</div>
  <!-- CHAT MESSAGES -->
  <div class="chat-messages" id="chatMessages">
   <div class="status">Loading chat...</div>
@@ -2930,12 +2954,21 @@ $x("chatForm").addEventListener("submit",async e=>{
       remaining=minutes+" minute"+(minutes===1?"":"s");
     }
 
-    showToast(
-      "You have been muted by "+mutedBy+
-      ". Reason: "+reason+
-      ". Time remaining: "+remaining+"."
-    );
+   const warning=$x("muteWarning");
+const warningText=$x("muteWarningText");
 
+warningText.textContent=
+  "You have been muted by "+mutedBy+
+  ". Reason: "+reason+
+  ". Time remaining: "+remaining+".";
+
+warning.style.display="block";
+
+clearTimeout(window.muteWarningTimeout);
+
+window.muteWarningTimeout=setTimeout(()=>{
+  warning.style.display="none";
+},8000);
     return;
   }
 
