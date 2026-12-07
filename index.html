@@ -2228,7 +2228,7 @@ $x("accountButton").onclick=()=>{
 $x("closeAccount").onclick=()=>{
   $x("accountDrawer").classList.remove("show");
 };
-  $x("saveProfileButton").onclick = saveProfile;
+  $x("saveProfileButton")?.addEventListener("click", saveProfile);
   
   $x("signOutButton").onclick=async()=>{
   const {error}=await sb.auth.signOut();
