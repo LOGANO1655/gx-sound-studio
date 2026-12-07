@@ -3155,6 +3155,8 @@ async function loadAdminEmailDirectory(){
             body:{userId:member.id}
           }
         );
+                const resultText=JSON.stringify({data,error},null,2);
+        prompt("Copy this GX deletion response:",resultText);
 alert(
   "GX DELETE RESULT:\n"+
   JSON.stringify({data,error},null,2)
