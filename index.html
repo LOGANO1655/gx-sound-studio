@@ -1568,7 +1568,7 @@ tabsContainer.innerHTML = "";
    renderTabs();
    showTab();
   };
-  $("tabs").append(el);
+  tabsContainer.append(el);
  });
 }
 
@@ -1580,8 +1580,7 @@ function showTab() {
 
 const newTabButton = $("newTab");
 if (newTabButton) newTabButton.onclick = newTab;
-newTab();
-
+if ($("searchInput")) newTab();
 /* SEARCH RESULTS */
 
 $x("searchForm").onsubmit=async e=>{
