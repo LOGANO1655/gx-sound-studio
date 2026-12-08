@@ -1536,7 +1536,9 @@ function newTab() {
 }
 
 function renderTabs() {
- $("tabs").innerHTML="";
+const tabsContainer = $("tabs");
+if (!tabsContainer) return;
+tabsContainer.innerHTML = "";
  tabs.forEach((tab,index)=>{
   const el=document.createElement("div");
   el.className="tab"+(index===activeTab?" active":"");
