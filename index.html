@@ -2142,7 +2142,7 @@ async function saveProfile() {
 
  $x("registerForm").addEventListener("submit",async e=>{
    e.preventDefault();
-   if(!sb)return;
+   if(!sb){authMessage("GX has not connected to Supabase yet. Please refresh.");return;}
 
    const display_name=$x("registerName").value.trim();
    const email=$x("registerEmail").value.trim();
