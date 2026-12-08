@@ -1514,6 +1514,7 @@ textarea:focus {
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const $ = id => document.getElementById(id);
+const $x = id => document.getElementById(id);
 
 /* MULTIPLE TABS */
 
@@ -1577,7 +1578,8 @@ function showTab() {
  displayResults(tab.results);
 }
 
-$("newTab").onclick=newTab;
+const newTabButton = $("newTab");
+if (newTabButton) newTabButton.onclick = newTab;
 newTab();
 
 /* SEARCH RESULTS */
@@ -1996,7 +1998,6 @@ function showToast(message) {
  const SUPABASE_URL = "https://mzzjsmbghdrbvlggydxg.supabase.co";
  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_TNSrUFqTZrVDE78Dx8VgGg_CMBeIrK0";
 
- const $x = id => document.getElementById(id);
  let sb = null;
  let currentUser = null;
  let currentProfile = null;
