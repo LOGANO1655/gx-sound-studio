@@ -3071,7 +3071,13 @@ window.muteWarningTimeout=setTimeout(()=>{
    if(!data?.length)box.textContent="This room has no messages.";
  }
 
-async function loadAdminEmailDirectory(){console.log("GX DIRECTORY SESSION:", await sb.auth.getSession());
+async function loadAdminEmailDirectory(){const {data:sessionData,error:sessionError}=await sb.auth.getSession();
+
+status.textContent=sessionError
+  ? "Session error: "+sessionError.message
+  : sessionData.session
+    ? "Session exists. Access token found."
+    : "No active session found.";
   if(!isAdmin)return;
 
   let section=$x("adminEmailDirectory");
@@ -3437,7 +3443,7 @@ async function loadAdminEmailDirectory(){console.log("GX DIRECTORY SESSION:", aw
 </script>
   <!-- GX VERSION COUNTER -->
 <div id="gxVersion">
-  GX <span>v2.9.4</span>
+  GX <span>v2.9.5</span>
 </div>
 </body>
 </html>
