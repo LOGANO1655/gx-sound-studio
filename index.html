@@ -641,7 +641,7 @@ body.chaos .brand-name {
    GX FULLSCREEN COMMUNITY CHAT
    ================================= */
 
-#chatDrawer {
+#chatDrawer.chat-fullscreen {
   position: fixed !important;
   top: 0 !important;
   left: 0 !important;
@@ -1375,11 +1375,11 @@ textarea:focus {
 
 <!-- CHAT DRAWER -->
 <div class="extra-drawer" id="chatDrawer">
- <div class="extra-head">
+<div class="extra-head">
   <h2>GX COMMUNITY CHAT</h2>
+  <button type="button" class="extra-button" id="toggleChatFullscreen">FULLSCREEN</button>
   <button class="close" id="closeChat">✕</button>
- </div>
-
+</div>
  <!-- ROOM SWITCHER AT THE TOP -->
  <div class="section">
   <select class="extra-select" id="chatRoom">
@@ -2357,6 +2357,16 @@ function getLastChatRoom(){
  $x("closeChat").onclick=()=>{
    $x("chatDrawer").classList.remove("show");
  };
+  $x("toggleChatFullscreen").onclick=()=>{
+  const drawer=$x("chatDrawer");
+  const button=$x("toggleChatFullscreen");
+
+  drawer.classList.toggle("chat-fullscreen");
+
+  button.textContent=drawer.classList.contains("chat-fullscreen")
+    ?"EXIT FULLSCREEN"
+    :"FULLSCREEN";
+};
 // GX UNREAD MESSAGE TRACKING
 function getUnreadKey(roomId){
   return "gx_unread_" + currentUser.id + "_" + roomId;
@@ -2984,12 +2994,7 @@ window.muteWarningTimeout=setTimeout(()=>{
     return;
   }
 
-  $x("chatText").value="";
-$x("chatMessages").innerHTML =
-  '<div style="text-align:center;padding:20px;color:#aaa;">CHAT LOADING...</div>';
-
-window.scrollTo({top:0,behavior:"smooth"});
-
+ $x("chatText").value="";
 await loadChatMessages();
 });
 
@@ -3440,7 +3445,7 @@ async function loadAdminEmailDirectory(){
 </script>
   <!-- GX VERSION COUNTER -->
 <div id="gxVersion">
-  GX <span>v2.9.7</span>
+  GX <span>v3.0</span>
 </div>
 </body>
 </html>
