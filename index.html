@@ -3155,14 +3155,13 @@ async function loadAdminEmailDirectory(){
           }
         );
         if(error||data?.error||!data?.success){
-          showToast("Deletion failed: "+(
-            data?.error||error?.message||"Unknown error"
-          ));
-          deleteButton.disabled=false;
-          deleteButton.textContent="DELETE MEMBER";
-          return;
-        }
-
+  alert("DELETION FAILED:\n\n"+
+    (data?.error||error?.message||JSON.stringify(data)||"Unknown error")
+  );
+  deleteButton.disabled=false;
+  deleteButton.textContent="DELETE MEMBER";
+  return;
+}
         showToast("Member permanently deleted.");
 
         await loadAdminEmailDirectory();
@@ -3436,7 +3435,7 @@ async function loadAdminEmailDirectory(){
 </script>
   <!-- GX VERSION COUNTER -->
 <div id="gxVersion">
-  GX <span>v2.9.5</span>
+  GX <span>v2.9.6</span>
 </div>
 </body>
 </html>
