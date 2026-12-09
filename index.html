@@ -2985,7 +2985,12 @@ window.muteWarningTimeout=setTimeout(()=>{
   }
 
   $x("chatText").value="";
-  await loadChatMessages();
+$x("chatMessages").innerHTML =
+  '<div style="text-align:center;padding:20px;color:#aaa;">CHAT LOADING...</div>';
+
+window.scrollTo({top:0,behavior:"smooth"});
+
+await loadChatMessages();
 });
 
  async function reportMessage(message_id){
