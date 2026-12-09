@@ -3155,10 +3155,7 @@ async function loadAdminEmailDirectory(){
             body:{userId:member.id}
           }
         );
-alert(
-  "GX DELETE RESULT:\n"+
-  JSON.stringify({data,error},null,2)
-);        if(error||data?.error||!data?.success){
+        if(error||data?.error||!data?.success){
           showToast("Deletion failed: "+(
             data?.error||error?.message||"Unknown error"
           ));
@@ -3440,7 +3437,7 @@ alert(
 </script>
   <!-- GX VERSION COUNTER -->
 <div id="gxVersion">
-  GX <span>v2.9.2</span>
+  GX <span>v2.9.3</span>
 </div>
 </body>
 </html>
