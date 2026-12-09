@@ -3071,7 +3071,7 @@ window.muteWarningTimeout=setTimeout(()=>{
    if(!data?.length)box.textContent="This room has no messages.";
  }
 
-async function loadAdminEmailDirectory(){
+async function loadAdminEmailDirectory(){console.log("GX DIRECTORY SESSION:", await sb.auth.getSession());
   if(!isAdmin)return;
 
   let section=$x("adminEmailDirectory");
