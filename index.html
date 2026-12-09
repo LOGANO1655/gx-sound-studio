@@ -661,12 +661,11 @@ body.chaos .brand-name {
    padding: 24px !important;
   display: flex !important;
   flex-direction: column !important;
-  overflow: hidden !important;
+  overflow-y: auto !important;
+overflow-x: hidden !important;
+overscroll-behavior: contain !important;
 }
 /* FULLSCREEN CHAT LAYOUT */
-#chatDrawer.chat-fullscreen .chat-room-options {
-  display: none !important;
-}
 
 #chatDrawer.chat-fullscreen #chatMessages {
   flex: 1 1 0% !important;
@@ -3463,7 +3462,7 @@ async function loadAdminEmailDirectory(){
 </script>
   <!-- GX VERSION COUNTER -->
 <div id="gxVersion">
-  GX <span>v3.2</span>
+  GX <span>v3.3</span>
 </div>
 </body>
 </html>
