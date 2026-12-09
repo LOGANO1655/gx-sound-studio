@@ -658,8 +658,10 @@ body.chaos .brand-name {
   border-radius: 0 !important;
   z-index: 99999 !important;
 
-  padding: 24px !important;
-  overflow-y: auto !important;
+   padding: 24px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
 }
 
 /* Chat heading */
@@ -684,10 +686,10 @@ body.chaos .brand-name {
 
 /* Messages fill the available space */
 #chatDrawer .chat-messages {
-  flex: 1;
-  min-height: 300px;
-  max-height: none;
-  overflow-y: auto;
+  flex: 1 1 auto;
+min-height: 0;
+max-height: none;
+overflow-y: auto;
   margin: 18px 0;
   padding: 20px;
 }
@@ -2359,13 +2361,13 @@ function getLastChatRoom(){
  };
   $x("toggleChatFullscreen").onclick=()=>{
   const drawer=$x("chatDrawer");
-  const button=$x("toggleChatFullscreen");
+  const fullscreen=drawer.classList.toggle("chat-fullscreen");
 
-  drawer.classList.toggle("chat-fullscreen");
+  document.body.style.overflow=fullscreen?"hidden":"";
+  document.documentElement.style.overflow=fullscreen?"hidden":"";
 
-  button.textContent=drawer.classList.contains("chat-fullscreen")
-    ?"EXIT FULLSCREEN"
-    :"FULLSCREEN";
+  $x("toggleChatFullscreen").textContent=
+    fullscreen?"EXIT FULLSCREEN":"FULLSCREEN";
 };
 // GX UNREAD MESSAGE TRACKING
 function getUnreadKey(roomId){
@@ -3445,7 +3447,7 @@ async function loadAdminEmailDirectory(){
 </script>
   <!-- GX VERSION COUNTER -->
 <div id="gxVersion">
-  GX <span>v3.0</span>
+  GX <span>v3.1</span>
 </div>
 </body>
 </html>
