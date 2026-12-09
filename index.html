@@ -3071,15 +3071,8 @@ window.muteWarningTimeout=setTimeout(()=>{
    if(!data?.length)box.textContent="This room has no messages.";
  }
 
-async function loadAdminEmailDirectory(){const {data:sessionData,error:sessionError}=await sb.auth.getSession();
-
-status.textContent=sessionError
-  ? "Session error: "+sessionError.message
-  : sessionData.session
-    ? "Session exists. Access token found."
-    : "No active session found.";
+async function loadAdminEmailDirectory(){
   if(!isAdmin)return;
-
   let section=$x("adminEmailDirectory");
 
   if(!section){
