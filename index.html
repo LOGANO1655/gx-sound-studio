@@ -1362,6 +1362,40 @@ letter-spacing: .35px;
   border-radius: 12px !important;
   box-shadow: 0 0 25px rgba(168,85,247,.7) !important;
 }
+  /* GX MEMBER DIRECTORY */
+#membersList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 15px;
+}
+
+.member-card {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  width: 100% !important;
+  text-align: left !important;
+  gap: 5px;
+  padding: 14px !important;
+  white-space: normal !important;
+  box-sizing: border-box;
+}
+
+.member-card strong {
+  font-size: 14px;
+  color: white;
+}
+
+.member-card span {
+  font-size: 12px;
+  color: #c084fc;
+}
+
+.member-card small {
+  font-size: 11px;
+  color: #aaa;
+}
 </style>
  <link rel="icon" type="image/png" sizes="192x192" href="./gx-icon-192.png">
 <link rel="apple-touch-icon" href="./gx-icon-512.png">
@@ -1502,6 +1536,16 @@ letter-spacing: .35px;
     <div id="membersList">
       <p class="status">Loading members...</p>
     </div>
+  </div>
+</div>
+  <div class="extra-drawer" id="memberProfileDrawer">
+  <div class="extra-head">
+    <h2>GX MEMBER PROFILE</h2>
+    <button class="close" id="closeMemberProfile">✕</button>
+  </div>
+
+  <div class="section" id="memberProfileContent">
+    <p>Select a member to view their profile.</p>
   </div>
 </div>
 <div class="tabbar">
@@ -2470,44 +2514,134 @@ $x("profileInterests").value=data.interests||"";
 // LOAD GX MEMBER DIRECTORY
 async function loadMembers(){
   const list=$x("membersList");
+  const search=$x("memberSearch");
 
   list.textContent="Loading members...";
 
   const {data,error}=await sb
     .from("profiles")
-    .select("id,username,display_name,custom_status,bio,interests,avatar_url")
+    .select("id,username,display_name,custom_status,bio,interests,avatar_url,banner_url")
     .order("display_name");
 
   if(error){
     list.textContent="Could not load members: "+error.message;
     return;
   }
+  // OPEN A GX MEMBER PROFILE
+function openMemberProfile(member){
+  const content=$x("memberProfileContent");
 
-  list.innerHTML="";
+  content.innerHTML="";
+
+  if(member.banner_url){
+    const banner=document.createElement("img");
+    banner.src=member.banner_url;
+    banner.style.width="100%";
+    banner.style.height="130px";
+    banner.style.objectFit="cover";
+    banner.style.borderRadius="12px";
+    content.appendChild(banner);
+  }
+
+  if(member.avatar_url){
+    const avatar=document.createElement("img");
+    avatar.src=member.avatar_url;
+    avatar.style.width="90px";
+    avatar.style.height="90px";
+    avatar.style.objectFit="cover";
+    avatar.style.borderRadius="50%";
+    content.appendChild(avatar);
+  }
+
+  const name=document.createElement("h2");
+  name.textContent=member.display_name||member.username||"GX Member";
+  content.appendChild(name);
+
+  const username=document.createElement("p");
+  username.textContent="@"+(member.username||"unknown");
+  content.appendChild(username);
+
+  const status=document.createElement("p");
+  status.textContent=member.custom_status||"No custom status.";
+  content.appendChild(status);
+
+  const bioTitle=document.createElement("h3");
+  bioTitle.textContent="ABOUT ME";
+  content.appendChild(bioTitle);
+
+  const bio=document.createElement("p");
+  bio.textContent=member.bio||"This member hasn't written a bio yet.";
+  content.appendChild(bio);
+
+  const interestsTitle=document.createElement("h3");
+  interestsTitle.textContent="INTERESTS";
+  content.appendChild(interestsTitle);
+
+  const interests=document.createElement("p");
+  interests.textContent=member.interests||"No interests listed.";
+  content.appendChild(interests);
+
+  $x("membersDrawer").classList.remove("show");
+  $x("accountDrawer").classList.remove("show");
+  $x("chatDrawer").classList.remove("show");
+  $x("adminDrawer").classList.remove("show");
+
+  $x("memberProfileDrawer").classList.add("show");
+}
+
+  function renderMembers(members){
+    list.innerHTML="";
+
+    if(members.length===0){
+      list.textContent="No matching members found.";
+      return;
+    }
+
+    members.forEach(member=>{
+      const card=document.createElement("button");
+      card.className="extra-button member-card";
+
+      const name=document.createElement("strong");
+      name.textContent=member.display_name||member.username||"GX Member";
+
+      const username=document.createElement("span");
+      username.textContent="@"+(member.username||"unknown");
+
+      const status=document.createElement("small");
+      status.textContent=member.custom_status||"";
+
+      card.append(name,username,status);
+
+card.onclick=()=>{
+  openMemberProfile(member);
+};
+
+list.appendChild(card);
+    });
+  }
 
   if(!data||data.length===0){
     list.textContent="No members found.";
     return;
   }
 
-  data.forEach(member=>{
-    const card=document.createElement("button");
-    card.className="extra-button member-card";
+  search.value="";
 
-    const name=document.createElement("strong");
-    name.textContent=member.display_name||member.username||"GX Member";
+  search.oninput=()=>{
+    const query=search.value.toLowerCase().trim();
 
-    const username=document.createElement("span");
-    username.textContent="@"+(member.username||"unknown");
+    const filtered=data.filter(member=>
+      (member.display_name||"").toLowerCase().includes(query)||
+      (member.username||"").toLowerCase().includes(query)||
+      (member.custom_status||"").toLowerCase().includes(query)
+    );
 
-    const status=document.createElement("small");
-    status.textContent=member.custom_status||"";
+    renderMembers(filtered);
+  };
 
-    card.append(name,username,status);
-    list.appendChild(card);
-  });
+  renderMembers(data);
 }
- async function startApp() {
+  async function startApp() {
    if(!window.supabase?.createClient){
      authMessage("Supabase's browser library could not load. Check whether your network allows the CDN.");
      return;
@@ -2670,6 +2804,9 @@ $x("closeAccount").onclick=()=>{
 
 $x("closeMembers").onclick=()=>{
   $x("membersDrawer").classList.remove("show");
+};
+  $x("closeMemberProfile").onclick=()=>{
+  $x("memberProfileDrawer").classList.remove("show");
 };
   $x("signOutButton").onclick=async()=>{
   const {error}=await sb.auth.signOut();
