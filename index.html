@@ -1075,7 +1075,15 @@ textarea:focus {
   letter-spacing: .35px;
   margin-bottom: 8px !important;
 }
-
+/* USER CUSTOM STATUS */
+#chatMessages .chat-user-status {
+  color: #a99acb;
+  font-size: 11px;
+  font-weight: 500;
+  margin-top: -4px;
+  margin-bottom: 8px;
+  opacity: .85;
+}
 /* MESSAGE TEXT */
 #chatMessages .chat-body {
   color: #ffffff !important;
@@ -2872,7 +2880,7 @@ $x("removeRoomMemberButton").onclick = async () => {
    box.innerHTML='<div class="status">Loading messages...</div>';
 
    const {data,error}=await sb.from("chat_messages")
-     .select("id,room_id,user_id,body,created_at,profiles(username,display_name)")
+     .select("id,room_id,user_id,body,created_at,profiles(username,display_name,custom_status,status_emoji,avatar_url)")
      .eq("room_id",currentRoom)
      .order("created_at",{ascending:true})
      .limit(100);
@@ -2901,17 +2909,29 @@ box.innerHTML="";
      const meta=document.createElement("div");
      meta.className="chat-meta";
      meta.textContent=(m.profiles?.display_name||m.profiles?.username||"GX Member")+
-       " · "+new Date(m.created_at).toLocaleTimeString([],{
-  hour:"numeric",
-  minute:"2-digit"
-});
+  " · "+new Date(m.created_at).toLocaleTimeString([],{
+    hour:"numeric",
+    minute:"2-digit"
+  });
+
+const status=document.createElement("div");
+status.className="chat-user-status";
+
+if(m.profiles?.custom_status){
+  status.textContent=(m.profiles?.status_emoji||"💬")+" "+m.profiles.custom_status;
+}
 
      const body=document.createElement("div");
      body.className="chat-body";
      body.textContent=m.body;
 
-     item.append(meta,body);
+     item.append(meta);
 
+if(status.textContent){
+  item.append(status);
+}
+
+item.append(body);
      if(m.user_id!==currentUser.id){
        const report=document.createElement("button");
        report.className="close";
