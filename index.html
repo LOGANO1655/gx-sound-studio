@@ -643,43 +643,41 @@ body.chaos .brand-name {
 
 #chatDrawer.chat-fullscreen {
   position: fixed !important;
-  top: 0 !important;
-  left: 0 !important;
-  right: 0 !important;
-  bottom: 0 !important;
-
+  inset: 0 !important;
   width: 100vw !important;
   height: 100vh !important;
   height: 100dvh !important;
   max-width: none !important;
   max-height: none !important;
-
   box-sizing: border-box !important;
   border-radius: 0 !important;
   z-index: 99999 !important;
-
-   padding: 24px !important;
+  padding: 24px !important;
   display: flex !important;
   flex-direction: column !important;
   overflow-y: auto !important;
-overflow-x: hidden !important;
-overscroll-behavior: contain !important;
+  overflow-x: hidden !important;
+  overscroll-behavior: contain !important;
 }
-/* FULLSCREEN CHAT LAYOUT */
 
 #chatDrawer.chat-fullscreen #chatMessages {
-  flex: 1 1 0% !important;
-  min-height: 0 !important;
+  flex: 1 0 50vh !important;
+  min-height: 50vh !important;
   height: auto !important;
   max-height: none !important;
-  overflow-y: auto !important;
   width: 100% !important;
+  overflow-y: auto !important;
+  overscroll-behavior-y: contain !important;
 }
 
 #chatDrawer.chat-fullscreen #chatForm {
   flex: 0 0 auto !important;
 }
-/* Chat heading */
+
+#chatDrawer.chat-fullscreen .chat-room-options {
+  display: block !important;
+  flex: 0 0 auto !important;
+}/* Chat heading */
 #chatDrawer .extra-head {
   position: sticky;
   top: -24px;
@@ -3462,7 +3460,7 @@ async function loadAdminEmailDirectory(){
 </script>
   <!-- GX VERSION COUNTER -->
 <div id="gxVersion">
-  GX <span>v3.3</span>
+  GX <span>v3.4</span>
 </div>
 </body>
 </html>
