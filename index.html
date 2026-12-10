@@ -1218,6 +1218,121 @@ letter-spacing: .35px;
   from { opacity: 0.55; }
   to { opacity: 1; }
 }
+  /* GX WELCOME EXPERIENCE */
+.welcome-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(5, 4, 12, .88);
+  backdrop-filter: blur(16px);
+}
+
+.welcome-overlay.show {
+  display: flex;
+  animation: welcomeFade .35s ease;
+}
+
+.welcome-window {
+  width: 100%;
+  max-width: 650px;
+  min-height: 430px;
+  background: linear-gradient(145deg,#21172f,#11111c 70%);
+  border: 1px solid rgba(168,85,247,.35);
+  border-radius: 22px;
+  padding: 28px;
+  box-shadow: 0 25px 100px rgba(0,0,0,.65);
+  display: flex;
+  flex-direction: column;
+}
+
+.welcome-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #d8baff;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.welcome-top span {
+  color: #a98bd5;
+  font-size: 12px;
+}
+
+.welcome-progress {
+  height: 5px;
+  background: #30243f;
+  border-radius: 20px;
+  margin: 18px 0 28px;
+  overflow: hidden;
+}
+
+#welcomeProgressBar {
+  height: 100%;
+  width: 16.66%;
+  background: linear-gradient(90deg,#a855f7,#ff315b);
+  border-radius: 20px;
+  transition: width .35s ease;
+}
+
+.welcome-content {
+  flex: 1;
+  color: white;
+  animation: welcomeSlide .3s ease;
+}
+
+.welcome-content h1 {
+  font-size: clamp(27px,5vw,42px);
+  letter-spacing: -1px;
+  margin: 15px 0;
+}
+
+.welcome-content h2 {
+  color: #d8baff;
+}
+
+.welcome-content p {
+  color: #c2b6d3;
+  line-height: 1.7;
+  font-size: 14px;
+}
+
+.welcome-controls {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 30px;
+}
+
+.welcome-controls button {
+  min-width: 110px;
+}
+
+.welcome-controls button:disabled {
+  opacity: .35;
+  cursor: not-allowed;
+}
+
+@keyframes welcomeFade {
+  from {opacity:0}
+  to {opacity:1}
+}
+
+@keyframes welcomeSlide {
+  from {opacity:0;transform:translateY(8px)}
+  to {opacity:1;transform:translateY(0)}
+}
+
+@media(max-width:600px) {
+  .welcome-window {
+    min-height: 400px;
+    padding: 20px;
+  }
+}
 </style>
  <link rel="icon" type="image/png" sizes="192x192" href="./gx-icon-192.png">
 <link rel="apple-touch-icon" href="./gx-icon-512.png">
@@ -1250,6 +1365,36 @@ letter-spacing: .35px;
   <button class="header-button menu-button" id="menuButton">☰</button>
 </div>
 </header>
+  <div class="welcome-overlay" id="welcomeOverlay">
+  <div class="welcome-window">
+
+    <div class="welcome-top">
+      <h2>LOGAN GX</h2>
+      <span id="welcomePageCount">1 / 6</span>
+    </div>
+
+    <div class="welcome-progress">
+      <div id="welcomeProgressBar"></div>
+    </div>
+
+    <div id="welcomePageContent" class="welcome-content">
+      <h1>WELCOME TO GX.</h1>
+      <p>Your space. Your identity. Your community.</p>
+      <p>Let's take a tour of everything you can do here.</p>
+    </div>
+
+    <div class="welcome-controls">
+      <button class="extra-button" id="welcomeBack" disabled>
+        BACK
+      </button>
+
+      <button class="extra-button" id="welcomeNext">
+        NEXT
+      </button>
+    </div>
+
+  </div>
+</div>
   <!-- GX ACCOUNT SETTINGS DRAWER -->
 <div class="extra-drawer" id="accountDrawer">
   <div class="extra-head">
@@ -1280,7 +1425,9 @@ letter-spacing: .35px;
     <button class="extra-button" id="saveProfileButton">
       SAVE PROFILE
     </button>
-
+<button class="extra-button" id="testWelcomeButton">
+  TEST WELCOME TOUR
+</button>
     <p id="profileSaveStatus" class="status"></p>
   </div>
   <div class="section">
@@ -2091,6 +2238,11 @@ function showToast(message) {
    $x("chatButton").style.display="inline-block";
    $x("adminButton").style.display=(isAdmin||isModerator)?"inline-block":"none";
    $x("authGate").classList.add("hidden");
+   if(profile?.onboarding_completed!==true){
+  setTimeout(()=>{
+    $x("welcomeOverlay").classList.add("show");
+  },500);
+}
  }
 
  function setSignedOutUI() {
@@ -2109,10 +2261,105 @@ function showToast(message) {
 
    if(chatChannel){sb.removeChannel(chatChannel);chatChannel=null;}
  }
+// GX WELCOME TOUR SYSTEM
+const welcomePages=[
+  {
+    title:"WELCOME TO GX.",
+    text:"Your space. Your identity. Your community.",
+    detail:"GX is your own place to connect with other members, customize your identity, and explore everything the platform offers."
+  },
+  {
+    title:"YOUR PROFILE",
+    text:"Make GX yours.",
+    detail:"Customize your display name, custom status, bio, interests, and profile picture. Other members can view your profile and learn more about you."
+  },
+  {
+    title:"COMMUNITY CHAT",
+    text:"Connect with other members.",
+    detail:"Join available chatrooms, send messages, and take part in conversations. Your name and custom status help other members recognize you."
+  },
+  {
+    title:"CHATROOMS",
+    text:"Find your community.",
+    detail:"Explore chatrooms and create your own where available. Each room gives members a place to have conversations around shared interests."
+  },
+  {
+    title:"SETTINGS & NOTIFICATIONS",
+    text:"Control your GX experience.",
+    detail:"Visit Account Settings to customize your profile and manage notification preferences. You can update your information whenever you want."
+  },
+  {
+    title:"YOU'RE READY!",
+    text:"Welcome to the GX community.",
+    detail:"That's the tour! Explore the platform, meet other members, and make GX your own. You can replay this introduction from Account Settings."
+  }
+];
+
+let welcomePageIndex=0;
+
+function renderWelcomePage(){
+  const page=welcomePages[welcomePageIndex];
+
+  $x("welcomePageContent").innerHTML=`
+    <h1>${page.title}</h1>
+    <h2>${page.text}</h2>
+    <p>${page.detail}</p>
+  `;
+
+  $x("welcomePageCount").textContent=
+    `${welcomePageIndex+1} / ${welcomePages.length}`;
+
+  $x("welcomeProgressBar").style.width=
+    `${((welcomePageIndex+1)/welcomePages.length)*100}%`;
+
+  $x("welcomeBack").disabled=welcomePageIndex===0;
+
+  $x("welcomeNext").textContent=
+    welcomePageIndex===welcomePages.length-1
+      ?"FINISH TOUR"
+      :"NEXT";
+}
+
+$x("welcomeNext").onclick=async()=>{
+  if(welcomePageIndex<welcomePages.length-1){
+    welcomePageIndex++;
+    renderWelcomePage();
+  }else{
+    const {error}=await sb
+      .from("profiles")
+      .update({onboarding_completed:true})
+      .eq("id",currentUser.id);
+
+    if(error){
+      showToast("Could not save tour completion: "+error.message);
+      return;
+    }
+
+    currentProfile.onboarding_completed=true;
+    $x("welcomeOverlay").classList.remove("show");
+    welcomePageIndex=0;
+    renderWelcomePage();
+    showToast("Welcome to GX!");
+  }
+};
+
+$x("welcomeBack").onclick=()=>{
+  if(welcomePageIndex>0){
+    welcomePageIndex--;
+    renderWelcomePage();
+  }
+};
+
+renderWelcomePage();
+  $x("testWelcomeButton").onclick=()=>{
+  welcomePageIndex=0;
+  renderWelcomePage();
+  $x("welcomeOverlay").classList.add("show");
+};
 
  async function loadProfile() {
    const {data,error}=await sb.from("profiles")
-     .select("id,display_name,username,custom_status,bio,interests,avatar_url,banner_url,status_emoji")
+    .select("id,display_name,username,custom_status,bio,interests,avatar_url,banner_url,status_emoji,onboarding_completed")
      .eq("id",currentUser.id)
      .single();
 
@@ -3560,7 +3807,7 @@ async function loadAdminEmailDirectory(){
 </script>
   <!-- GX VERSION COUNTER -->
 <div id="gxVersion">
-  GX <span>v3.2.2</span>
+  GX <span>v3.2.3</span>
 </div>
 </body>
 </html>
