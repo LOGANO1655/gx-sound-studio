@@ -1076,15 +1076,26 @@ textarea:focus {
   margin-bottom: 8px !important;
 }
 /* USER CUSTOM STATUS */
+/* USER CUSTOM STATUS */
 #chatMessages .chat-user-status {
-  color: #a99acb;
-  font-size: 11px;
-  font-weight: 500;
-  margin-top: -4px;
-  margin-bottom: 8px;
-  opacity: .85;
-}
-/* MESSAGE TEXT */
+  display: inline-block;
+  width: fit-content;
+  max-width: 100%;
+  color: #d6c8ff;
+  background: rgba(168, 85, 247, .12);
+  border: 1px solid rgba(168, 85, 247, .2);
+  border-radius: 20px;
+  padding: 3px 9px;
+  margin-top: -3px;
+  margin-bottom: 9px;
+  font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+font-size: 11px;
+font-weight: 500;
+letter-spacing: .35px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  transition: background .2s ease, border-color .2s ease;
+}/* MESSAGE TEXT */
 #chatMessages .chat-body {
   color: #ffffff !important;
   font-size: 14px !important;
@@ -3549,7 +3560,7 @@ async function loadAdminEmailDirectory(){
 </script>
   <!-- GX VERSION COUNTER -->
 <div id="gxVersion">
-  GX <span>v3.2</span>
+  GX <span>v3.2.2</span>
 </div>
 </body>
 </html>
