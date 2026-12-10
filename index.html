@@ -1386,6 +1386,8 @@ letter-spacing: .35px;
 
   <div class="header-right">
   <button class="header-button" id="accountButton">ACCOUNT</button>
+    <button class="header-button" id="membersButton">MEMBERS</button>
+    
   <button class="header-button" id="chatButton">
   CHAT
   <span id="chatUnreadBadge" style="display:none;">0</span>
@@ -1478,6 +1480,28 @@ letter-spacing: .35px;
     <button class="extra-button" id="signOutButton">
       SIGN OUT
     </button>
+  </div>
+</div>
+  <div class="extra-drawer" id="membersDrawer">
+  <div class="extra-head">
+    <h2>GX MEMBERS</h2>
+    <button class="close" id="closeMembers">✕</button>
+  </div>
+
+  <div class="section">
+    <h3>MEMBER DIRECTORY</h3>
+    <p>Discover and explore the GX community.</p>
+
+    <input
+      class="extra-input"
+      id="memberSearch"
+      placeholder="Search members..."
+      maxlength="40"
+    >
+
+    <div id="membersList">
+      <p class="status">Loading members...</p>
+    </div>
   </div>
 </div>
 <div class="tabbar">
@@ -2443,7 +2467,46 @@ $x("profileInterests").value=data.interests||"";
    await loadAnnouncements();
    await loadChatRooms();
  }
+// LOAD GX MEMBER DIRECTORY
+async function loadMembers(){
+  const list=$x("membersList");
 
+  list.textContent="Loading members...";
+
+  const {data,error}=await sb
+    .from("profiles")
+    .select("id,username,display_name,custom_status,bio,interests,avatar_url")
+    .order("display_name");
+
+  if(error){
+    list.textContent="Could not load members: "+error.message;
+    return;
+  }
+
+  list.innerHTML="";
+
+  if(!data||data.length===0){
+    list.textContent="No members found.";
+    return;
+  }
+
+  data.forEach(member=>{
+    const card=document.createElement("button");
+    card.className="extra-button member-card";
+
+    const name=document.createElement("strong");
+    name.textContent=member.display_name||member.username||"GX Member";
+
+    const username=document.createElement("span");
+    username.textContent="@"+(member.username||"unknown");
+
+    const status=document.createElement("small");
+    status.textContent=member.custom_status||"";
+
+    card.append(name,username,status);
+    list.appendChild(card);
+  });
+}
  async function startApp() {
    if(!window.supabase?.createClient){
      authMessage("Supabase's browser library could not load. Check whether your network allows the CDN.");
@@ -2596,6 +2659,18 @@ $x("accountButton").onclick=()=>{
 $x("closeAccount").onclick=()=>{
   $x("accountDrawer").classList.remove("show");
 };  
+  $x("membersButton").onclick=()=>{
+  $x("membersDrawer").classList.add("show");
+  $x("accountDrawer").classList.remove("show");
+  $x("chatDrawer").classList.remove("show");
+  $x("adminDrawer").classList.remove("show");
+
+  loadMembers();
+};
+
+$x("closeMembers").onclick=()=>{
+  $x("membersDrawer").classList.remove("show");
+};
   $x("signOutButton").onclick=async()=>{
   const {error}=await sb.auth.signOut();
 
