@@ -1237,7 +1237,33 @@ textarea:focus {
     <h2>GX ACCOUNT SETTINGS</h2>
     <button class="close" id="closeAccount">✕</button>
   </div>
+  <div class="section">
+    <h3>MY GX PROFILE</h3>
+    <p>Customize how other GX members see you.</p>
 
+    <label>DISPLAY NAME</label>
+    <input class="extra-input" id="profileDisplayName"
+      maxlength="40" placeholder="Your display name">
+
+    <label>CUSTOM STATUS</label>
+    <input class="extra-input" id="profileCustomStatus"
+      maxlength="80" placeholder="What are you up to?">
+
+    <label>ABOUT ME</label>
+    <textarea class="extra-input" id="profileBio"
+      maxlength="300" placeholder="Tell everyone a little about yourself..."
+      rows="3"></textarea>
+
+    <label>INTERESTS</label>
+    <input class="extra-input" id="profileInterests"
+      maxlength="150" placeholder="Gaming, music, art...">
+
+    <button class="extra-button" id="saveProfileButton">
+      SAVE PROFILE
+    </button>
+
+    <p id="profileSaveStatus" class="status"></p>
+  </div>
   <div class="section">
     <h3>NOTIFICATIONS</h3>
     <p>Manage how GX notifies you.</p>
@@ -2067,13 +2093,19 @@ function showToast(message) {
 
  async function loadProfile() {
    const {data,error}=await sb.from("profiles")
-     .select("id,display_name,username")
+     .select("id,display_name,username,custom_status,bio,interests,avatar_url,banner_url,status_emoji")
      .eq("id",currentUser.id)
      .single();
 
    if(error)throw error;
 
    currentProfile=data;
+
+// LOAD PROFILE EDITOR
+$x("profileDisplayName").value=data.display_name||"";
+$x("profileCustomStatus").value=data.custom_status||"";
+$x("profileBio").value=data.bio||"";
+$x("profileInterests").value=data.interests||"";
 
    const [adminResult,moderatorResult]=await Promise.all([
      sb.rpc("is_current_user_admin"),
@@ -3467,7 +3499,7 @@ async function loadAdminEmailDirectory(){
 </script>
   <!-- GX VERSION COUNTER -->
 <div id="gxVersion">
-  GX <span>v3.1.5</span>
+  GX <span>v3.2</span>
 </div>
 </body>
 </html>
