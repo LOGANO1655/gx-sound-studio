@@ -2234,6 +2234,36 @@ $x("enableNotifications").onclick=async()=>{
       "Notification permission was not granted.";
   }
 };
+  $x("saveProfileButton").onclick=async()=>{
+  const button=$x("saveProfileButton");
+  const status=$x("profileSaveStatus");
+
+  button.disabled=true;
+  button.textContent="SAVING...";
+
+  const updates={
+    display_name:$x("profileDisplayName").value.trim(),
+    custom_status:$x("profileCustomStatus").value.trim(),
+    bio:$x("profileBio").value.trim(),
+    interests:$x("profileInterests").value.trim()
+  };
+
+  const {error}=await sb
+    .from("profiles")
+    .update(updates)
+    .eq("id",currentUser.id);
+
+  if(error){
+    status.textContent="Save failed: "+error.message;
+  }else{
+    currentProfile={...currentProfile,...updates};
+    status.textContent="Profile saved successfully!";
+    showToast("Profile updated!");
+  }
+
+  button.disabled=false;
+  button.textContent="SAVE PROFILE";
+};
 $x("accountButton").onclick=()=>{
   $x("accountDrawer").classList.toggle("show");
   $x("chatDrawer").classList.remove("show");
