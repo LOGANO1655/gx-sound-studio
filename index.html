@@ -668,6 +668,8 @@ body.chaos .brand-name {
   width: 100% !important;
   overflow-y: auto !important;
   overscroll-behavior-y: contain !important;
+  padding-bottom: 100px !important;
+box-sizing: border-box !important;
 }
 
 #chatDrawer.chat-fullscreen #chatForm {
@@ -2369,9 +2371,14 @@ function getLastChatRoom(){
    }
  };
 
- $x("closeChat").onclick=()=>{
-   $x("chatDrawer").classList.remove("show");
- };
+$x("closeChat").onclick=()=>{
+  const drawer=$x("chatDrawer");
+
+  drawer.classList.remove("show");
+  drawer.classList.remove("chat-fullscreen");
+
+  $x("toggleChatFullscreen").textContent="FULLSCREEN";
+};
   $x("toggleChatFullscreen").onclick=()=>{
   const drawer=$x("chatDrawer");
   const fullscreen=drawer.classList.toggle("chat-fullscreen");
@@ -3460,7 +3467,7 @@ async function loadAdminEmailDirectory(){
 </script>
   <!-- GX VERSION COUNTER -->
 <div id="gxVersion">
-  GX <span>v3.4</span>
+  GX <span>v3.1.5</span>
 </div>
 </body>
 </html>
