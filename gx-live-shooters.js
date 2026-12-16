@@ -50,7 +50,7 @@ function step(c,dt,now){
   if(p.y>530){p.x=100+Math.random()*700;p.y=80;p.vy=0}
  });
  c.shots.forEach(s=>s.x+=(s.vx||0)*dt);
- for(let i=c.shots.length-1;i>=0;i--){const s=c.shots[i];if(s.x<0||s.x>900){c.shots.splice(i,1);continue}const hit=ids.find(id=>id!==s.owner&&c.players[id]&&Math.hypot(c.players[id].x-s.x,c.players[id].y-22-s.y)<24);if(hit){const p=c.players[hit],owner=c.players[s.owner];if(p&&owner){owner.tags=(owner.tags||0)+1;owner.score=owner.tags*100;p.x=80+Math.random()*740;p.y=80;p.vy=0}c.shots.splice(i,1)}}
+ for(let i=c.shots.length-1;i>=0;i--){const s=c.shots[i];if(s.x<0||s.x>900){c.shots.splice(i,1);continue}const hit=ids.find(id=>id!==s.owner&&c.players[id]&&Math.hypot(c.players[id].x-s.x,c.players[id].y-22-s.y)<24);if(hit){const p=c.players[hit],owner=c.players[s.owner];if(p&&owner&&!p.admin){owner.tags=(owner.tags||0)+1;owner.score=owner.tags*100;p.x=80+Math.random()*740;p.y=80;p.vy=0}c.shots.splice(i,1)}}
   if(now>c.spawnAt){c.spawnAt=now+1000;const left=Math.ceil((c.matchEndsAt-now)/1000);c.wave=left}
   return;
  }
