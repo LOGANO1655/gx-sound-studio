@@ -201,7 +201,7 @@ function renderOnlineSnake(room,players,sb,user,refresh){
 async function onlineLobby(){
  const sb=window.gxSupabase;if(!sb){alert("GX account connection is still loading.");return}
  const {data:{user}}=await sb.auth.getUser();if(!user){alert("Sign in to GX before using online rooms.");return}
- open(["snake","🐍","SNAKE EVOLUTION"],'<h3>ONLINE MULTIPLAYER</h3><p class="gxamut">Public matchmaking or private six-character room codes. Up to 12 players.</p><label for="roomMode">PRIVATE ROOM GAME MODE</label><select id="roomMode" class="gxabtn"><option value="classic_battle">Classic Battle</option><option value="coin_rush">Coin Rush</option><option value="team_survival">Team Survival</option></select><div class="gxa-actions"><button class="gxabtn gxaprimary" id="roomPublic">QUICK JOIN PUBLIC</button><button class="gxabtn" id="roomPrivate">CREATE PRIVATE ROOM</button></div><div class="gxa-actions"><input id="roomCodeInput" maxlength="6" placeholder="ROOM CODE" style="padding:10px;width:150px;text-transform:uppercase"><button class="gxabtn" id="roomJoin">JOIN CODE</button></div><div id="roomStatus" class="gxascore"></div><div id="roomLobby"></div>');
+ open(["snake","🐍","SNAKE EVOLUTION"],'<h3>ONLINE MULTIPLAYER</h3><p class="gxamut">Public matchmaking or private six-character room codes. Up to 12 players.</p><label for="roomMode">PRIVATE ROOM GAME MODE</label><select id="roomMode" class="gxabtn"><option value="classic_battle">Classic Battle · last snake standing</option><option value="coin_rush">Coin Rush · 25 points per apple</option><option value="team_survival">Team Survival · teammates share safety</option></select><div class="gxa-actions"><button class="gxabtn gxaprimary" id="roomPublic">QUICK JOIN PUBLIC</button><button class="gxabtn" id="roomPrivate">CREATE PRIVATE ROOM</button></div><div class="gxa-actions"><input id="roomCodeInput" maxlength="6" placeholder="ROOM CODE" style="padding:10px;width:150px;text-transform:uppercase"><button class="gxabtn" id="roomJoin">JOIN CODE</button></div><div id="roomStatus" class="gxascore"></div><div id="roomLobby"></div>');
  let room=null,channel=null,stopOnlineGame=null;
  const status=t=>$("roomStatus").textContent=t;
  async function refresh(){
@@ -214,6 +214,16 @@ async function onlineLobby(){
    status("MATCH LIVE · "+r.mode.toUpperCase().replaceAll("_"," ")+" — loading Snake…");
    if(stopOnlineGame) stopOnlineGame.update(r,p);
    else stopOnlineGame=renderOnlineSnake(r,p,sb,user,refresh);
+   return;
+  }
+  if(r.status==="finished"){
+   if(stopOnlineGame){stopOnlineGame();stopOnlineGame=null;}
+   clearInterval(poll);
+   if(channel)sb.removeChannel(channel);
+   status("MATCH FINISHED · "+r.mode.toUpperCase().replaceAll("_"," "));
+   const ranking=[...p].sort((a,b)=>b.score-a.score);
+   $("roomLobby").innerHTML='<h3>🏁 MATCH COMPLETE</h3>'+ranking.map((x,i)=>'<p>'+(i+1)+'. '+String(x.display_name).replace(/[&<>"]/g,"")+' — '+x.score+' points'+(x.team?' · TEAM '+x.team:'')+'</p>').join('')+'<button class="gxabtn gxaprimary" id="roomBack">BACK TO ARCADE</button>';
+   $("roomBack").onclick=async()=>{await sb.rpc("gx_arcade_leave_room",{p_room_id:room.id});room=null;home()};
    return;
   }
   if(stopOnlineGame){stopOnlineGame();stopOnlineGame=null;}
