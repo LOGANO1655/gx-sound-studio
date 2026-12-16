@@ -6,7 +6,10 @@ const games=[
 ["dungeon","🏰","DUNGEON ZERO","Find the dungeon exit"],
 ["grid","🛡️","GRID WARS","Build a tower grid"],
 ["mind","🧠","MINDBREAK","Number puzzles"],
-["arena","🏆","GX ARENA","Reaction-time trial"]
+["arena","🏆","GX ARENA","Three-stage skill gauntlet"],
+["drift","🚀","NEON DRIFT","Dodge, weave, survive"],
+["beat","🎵","BEAT BLITZ","Hit the rhythm window"],
+["forge","🧩","PIXEL FORGE","Remember the pattern"]
 ];
 const css=[
 "#gxArcadeLaunch{background:linear-gradient(110deg,#ff315b,#a855f7)!important;color:white!important;font-weight:900!important}",
@@ -30,7 +33,7 @@ const css=[
 const st=document.createElement("style");st.textContent=css;document.head.appendChild(st);
 const launch=document.createElement("button");launch.id="gxArcadeLaunch";launch.className="small-button";launch.textContent="🎮 GX ARCADE";
 document.querySelector(".search-actions")?.appendChild(launch);
-const root=document.createElement("section");root.id="gxArcade";root.innerHTML='<div class="gxa"><header class="gxahead"><div class="gxatitle">GX <span>ARCADE</span></div><div style="display:flex;gap:8px;align-items:center"><button class="gxabtn" id="gxaFullscreen">⛶ FULLSCREEN</button><button class="gxabtn" id="gxaClose">✕ CLOSE</button></div></header><div class="gxastats">LEVEL <b id="gxaLevel">1</b>　 XP <b id="gxaXP">0</b>　 COINS <b id="gxaCoins">0</b>　<button class="gxabtn" id="gxaLeaderboard">🏆 LEADERBOARD</button></div><p class="gxamut">SEVEN GAMES. ONE ARCADE. Choose a game.</p><div class="gxagrid" id="gxaGrid"></div><div class="gxagame" id="gxaGame" hidden></div></div>';document.body.appendChild(root);
+const root=document.createElement("section");root.id="gxArcade";root.innerHTML='<div class="gxa"><header class="gxahead"><div class="gxatitle">GX <span>ARCADE</span></div><div style="display:flex;gap:8px;align-items:center"><button class="gxabtn" id="gxaFullscreen">⛶ FULLSCREEN</button><button class="gxabtn" id="gxaClose">✕ CLOSE</button></div></header><div class="gxastats">LEVEL <b id="gxaLevel">1</b>　 XP <b id="gxaXP">0</b>　 COINS <b id="gxaCoins">0</b>　<button class="gxabtn" id="gxaLeaderboard">🏆 LEADERBOARD</button></div><p class="gxamut">TEN GAMES. ONE ARCADE. Choose your next challenge.</p><div class="gxagrid" id="gxaGrid"></div><div class="gxagame" id="gxaGame" hidden></div></div>';document.body.appendChild(root);
 const $=id=>document.getElementById(id);let save={xp:0,coins:0,best:{}};
 let cloudTimer=null;
 try{save={...save,...JSON.parse(localStorage.getItem("gxArcadeSave:guest")||"{}")}}catch(e){}
@@ -43,8 +46,47 @@ async function leaderboard(){const sb=window.gxSupabase;if(!sb){alert("Connect t
 function home(){$("gxaGame").hidden=true;$("gxaGrid").hidden=false;$("gxaGrid").innerHTML=games.map(g=>'<article class="gxacard"><div style="font-size:28px">'+g[1]+'</div><b>'+g[2]+'</b><p>'+g[3]+'</p><button class="gxabtn gxaprimary" data-game="'+g[0]+'">PLAY NOW →</button><small class="gxamut">BEST: '+(save.best[g[0]]||0)+'</small></article>').join("")}
 function open(g,html){$("gxaGrid").hidden=true;$("gxaGame").hidden=false;$("gxaGame").innerHTML='<button class="gxabtn" id="gxaBack">← ARCADE</button><h2>'+g[1]+' '+g[2]+'</h2>'+html;$("gxaBack").onclick=home}
 function quiz(g,pattern){open(g,'<p class="gxamut">Answer five quick challenges.</p><div class="gxascore" id="qscore">Score: 0</div><div class="gxascore" id="qprompt"></div><div id="qopts"></div>');let n=0,score=0;function next(){if(n===5){award(g[0],score);$("qprompt").textContent="COMPLETE! Final score: "+score;$("qopts").innerHTML='<button class="gxabtn gxaprimary" id="qagain">PLAY AGAIN</button>';$("qagain").onclick=()=>quiz(g,pattern);return}n++;let a=3+Math.floor(Math.random()*9),b=2+Math.floor(Math.random()*8),ans=pattern? a*2:a+b;$("qprompt").textContent=pattern?"Pattern: "+a+", "+(a*2)+", "+(a*3)+", ?":"Solve: "+a+" + "+b+" = ?";let vals=[ans,ans+1,ans+3,Math.max(1,ans-2)].sort(()=>Math.random()-.5);$("qopts").innerHTML=vals.map(v=>'<button class="gxabtn" data-v="'+v+'">'+v+'</button> ').join("");$("qopts").querySelectorAll("button").forEach(x=>x.onclick=()=>{if(+x.dataset.v===ans)score+=20;$("qscore").textContent="Score: "+score;next()})}next()}
+async function snakeShop(g){
+ const sb=window.gxSupabase;
+ open(g,'<p class="gxamut">Spend coins earned in GX Arcade to unlock Snake skins and trails. Purchases are checked and charged by Supabase.</p><div class="gxascore" id="shopCoins">Loading balance…</div><div id="shopItems" class="gxagrid"></div><div class="gxascore" id="shopStatus"></div>');
+ $("gxaBack").onclick=()=>snake(g);
+ if(!sb){$("shopStatus").textContent="Sign in to use the coin shop.";return}
+ const {data:{user}}=await sb.auth.getUser();if(!user){$("shopStatus").textContent="Sign in to use the coin shop.";return}
+ await sb.from("gx_arcade_inventory").upsert({user_id:user.id},{onConflict:"user_id",ignoreDuplicates:true});
+ const [{data:inv},{data:progress}]=await Promise.all([
+  sb.from("gx_arcade_inventory").select("unlocked_skins,unlocked_trails,equipped_skin,equipped_trail").eq("user_id",user.id).single(),
+  sb.from("gx_arcade_progress").select("coins").eq("user_id",user.id).maybeSingle()
+ ]);
+ if(!inv){$("shopStatus").textContent="Could not load your inventory.";return}
+ save.coins=progress?.coins??save.coins;persist();$("shopCoins").textContent="🪙 "+save.coins+" GX COINS";
+ const items=[
+  {kind:"skin",id:"violet",name:"Violet",price:0,color:"#a855f7"},
+  {kind:"skin",id:"cyan",name:"Cyber Cyan",price:100,color:"#22d3ee"},
+  {kind:"skin",id:"lime",name:"Neon Lime",price:100,color:"#84cc16"},
+  {kind:"skin",id:"pink",name:"Pulse Pink",price:100,color:"#fb7185"},
+  {kind:"skin",id:"gold",name:"Royal Gold",price:250,color:"#facc15"},
+  {kind:"trail",id:"glow",name:"Glow Trail",price:0,color:"#a855f7"},
+  {kind:"trail",id:"rainbow",name:"Rainbow Trail",price:150,color:"#e879f9"},
+  {kind:"trail",id:"spark",name:"Spark Trail",price:200,color:"#facc15"},
+  {kind:"trail",id:"none",name:"No Trail",price:0,color:"#94a3b8"}
+ ];
+ $("shopItems").innerHTML=items.map(it=>{
+  const owned=(it.kind==="skin"?inv.unlocked_skins:inv.unlocked_trails).includes(it.id);
+  const equipped=(it.kind==="skin"?inv.equipped_skin:inv.equipped_trail)===it.id;
+  return '<article class="gxacard"><div style="width:38px;height:38px;border-radius:12px;background:'+it.color+';box-shadow:0 0 20px '+it.color+'66"></div><b>'+it.name+'</b><p>'+it.kind.toUpperCase()+' · '+(owned?"UNLOCKED":it.price+" COINS")+'</p><button class="gxabtn '+(equipped?"gxaprimary":"")+'" data-shop-kind="'+it.kind+'" data-shop-id="'+it.id+'" data-shop-owned="'+owned+'">'+(equipped?"EQUIPPED":owned?"EQUIP":"BUY · "+it.price+" COINS")+'</button></article>';
+ }).join("");
+ $("shopItems").querySelectorAll("[data-shop-id]").forEach(btn=>btn.onclick=async()=>{
+  btn.disabled=true;const kind=btn.dataset.shopKind,item=btn.dataset.shopId,owned=btn.dataset.shopOwned==="true";
+  const result=owned?await sb.rpc("gx_arcade_equip_cosmetic",{p_kind:kind,p_item:item}):kind==="skin"||kind==="trail"?await sb.rpc("gx_arcade_buy_cosmetic",{p_item:item}):{error:{message:"Unknown item"}};
+  if(result.error){$("shopStatus").textContent=result.error.message;btn.disabled=false;return}
+  if(!owned&&result.data?.coins!==undefined)save.coins=result.data.coins;
+  if(owned){$("shopStatus").textContent=item+" equipped. Open Snake to see it.";snakeShop(g)}
+  else{persist();$("shopStatus").textContent=item+" unlocked!";snakeShop(g)}
+ });
+}
+
 function snake(g){
- open(g,'<p class="gxamut">A customizable snake arcade: pick your look, trail, mode and apple count. Arrow keys or WASD to steer.</p><div class="gxa-actions" id="snakeSkins"><button class="gxabtn gxaprimary" data-skin="#a855f7">💜 VIOLET</button><button class="gxabtn" data-skin="#22d3ee">💠 CYAN</button><button class="gxabtn" data-skin="#84cc16">🍏 LIME</button><button class="gxabtn" data-skin="#fb7185">🌸 PINK</button><button class="gxabtn" data-skin="#facc15">⭐ GOLD</button></div><div class="gxa-actions"><label>MODE <select id="snakeMode" class="gxabtn"><option value="classic">Classic</option><option value="wrap">Wrap-around</option><option value="rush">Speed Rush</option><option value="zen">Zen (no walls)</option></select></label><label>APPLE COUNT <select id="snakeApples" class="gxabtn"><option value="1">1 apple</option><option value="3">3 apples</option><option value="5">5 apples</option></select></label><label>TRAIL <select id="snakeTrail" class="gxabtn"><option value="glow">Glow</option><option value="rainbow">Rainbow</option><option value="spark">Spark</option><option value="none">None</option></select></label></div><canvas class="gxacanvas" id="sc" width="600" height="600" style="width:min(100%,600px);touch-action:none"></canvas><div class="gxascore" id="ss">Score: 0 · Apples: 0</div><div class="gxa-actions"><button class="gxabtn gxaprimary" id="sstart">START / RESTART</button><button class="gxabtn" id="onlineRooms">ONLINE MULTIPLAYER</button></div><p class="gxamut">Special apples: 🍎 bonus points · 🍋 speed boost · 💎 extra points. Collect as many as you can.</p>');
+ open(g,'<p class="gxamut">A customizable snake arcade: pick your look, trail, mode and apple count. Arrow keys or WASD to steer.</p><div class="gxa-actions" id="snakeSkins"><button class="gxabtn gxaprimary" data-skin="#a855f7">💜 VIOLET</button><button class="gxabtn" data-skin="#22d3ee">💠 CYAN</button><button class="gxabtn" data-skin="#84cc16">🍏 LIME</button><button class="gxabtn" data-skin="#fb7185">🌸 PINK</button><button class="gxabtn" data-skin="#facc15">⭐ GOLD</button></div><div class="gxa-actions"><label>MODE <select id="snakeMode" class="gxabtn"><option value="classic">Classic</option><option value="wrap">Wrap-around</option><option value="rush">Speed Rush</option><option value="zen">Zen (no walls)</option></select></label><label>APPLE COUNT <select id="snakeApples" class="gxabtn"><option value="1">1 apple</option><option value="3">3 apples</option><option value="5">5 apples</option></select></label><label>TRAIL <select id="snakeTrail" class="gxabtn"><option value="glow">Glow</option><option value="rainbow">Rainbow</option><option value="spark">Spark</option><option value="none">None</option></select></label></div><canvas class="gxacanvas" id="sc" width="600" height="600" style="width:min(100%,600px);touch-action:none"></canvas><div class="gxascore" id="ss">Score: 0 · Apples: 0</div><div class="gxa-actions"><button class="gxabtn gxaprimary" id="sstart">START / RESTART</button><button class="gxabtn" id="snakeShop">🛍️ SNAKE COIN SHOP</button><button class="gxabtn" id="onlineRooms">ONLINE MULTIPLAYER</button></div><p class="gxamut">Special apples: 🍎 bonus points · 🍋 speed boost · 💎 extra points. Collect as many as you can.</p>');
  const c=$("sc"),x=c.getContext("2d"),N=30,C=20;let body=[],dir={x:1,y:0},queued={x:1,y:0},foods=[],score=0,timer=null,dead=true,skin="#a855f7",tickMs=115,trail=[],appleCount=1,mode="classic",trailMode="glow",boostUntil=0,turnLock=false;
  function spawnFood(){let p;do{p={x:Math.random()*N|0,y:Math.random()*N|0,type:Math.random()<.12?"gold":Math.random()<.18?"lemon":"normal"}}while(body.some(b=>b.x===p.x&&b.y===p.y)||foods.some(f=>f.x===p.x&&f.y===p.y));foods.push(p)}
  function start(){clearInterval(timer);body=[{x:15,y:15},{x:14,y:15},{x:13,y:15},{x:12,y:15}];dir={x:1,y:0};queued={x:1,y:0};score=0;foods=[];trail=[];appleCount=+$("snakeApples").value;mode=$("snakeMode").value;trailMode=$("snakeTrail").value;tickMs=mode==="rush"?75:mode==="zen"?130:110;boostUntil=0;dead=false;for(let i=0;i<appleCount;i++)spawnFood();draw();clearInterval(timer);timer=setInterval(tick,tickMs)}
@@ -61,7 +103,7 @@ function snake(g){
  }
  function key(e){const m={arrowup:[0,-1],w:[0,-1],arrowdown:[0,1],s:[0,1],arrowleft:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0]},v=m[e.key.toLowerCase()];if(!v||dead)return;e.preventDefault();if(v[0]!==-dir.x||v[1]!==-dir.y)queued={x:v[0],y:v[1]}}
  $("snakeSkins").onclick=e=>{const b=e.target.closest("[data-skin]");if(!b)return;skin=b.dataset.skin;$("snakeSkins").querySelectorAll("button").forEach(q=>q.classList.toggle("gxaprimary",q===b));draw()};
- window.addEventListener("keydown",key);$("sstart").onclick=start;$("onlineRooms").onclick=()=>{clearInterval(timer);window.removeEventListener("keydown",key);onlineLobby()};$("gxaBack").onclick=()=>{clearInterval(timer);window.removeEventListener("keydown",key);home()};draw();
+ const sb=window.gxSupabase;if(sb){(async()=>{const {data:{user}}=await sb.auth.getUser();if(!user)return;const {data:inv}=await sb.from("gx_arcade_inventory").select("equipped_skin,equipped_trail").eq("user_id",user.id).maybeSingle();if(inv){skin=({violet:"#a855f7",cyan:"#22d3ee",lime:"#84cc16",pink:"#fb7185",gold:"#facc15"})[inv.equipped_skin]||skin;trailMode=inv.equipped_trail||trailMode;draw()}})()}$("snakeShop").onclick=()=>snakeShop(g);window.addEventListener("keydown",key);$("sstart").onclick=start;$("onlineRooms").onclick=()=>{clearInterval(timer);window.removeEventListener("keydown",key);onlineLobby()};$("gxaBack").onclick=()=>{clearInterval(timer);window.removeEventListener("keydown",key);home()};draw();
 }
 function rush(g){open(g,'<p class="gxamut">Press SPACE or JUMP to clear obstacles.</p><canvas class="gxacanvas" id="rc" width="500" height="170"></canvas><div class="gxascore" id="rs">Distance: 0</div><button class="gxabtn gxaprimary" id="rstart">START</button> <button class="gxabtn" id="rjump">JUMP</button>');let c=$("rc"),x=c.getContext("2d"),t=0,y=115,v=0,o=500,run=false,raf;function frame(){if(!run)return;t++;v+=.6;y=Math.min(115,y+v);if(y===115)v=0;o-=6;if(o< -25)o=500;x.fillStyle="#090912";x.fillRect(0,0,500,170);x.fillStyle="#a855f7";x.fillRect(40,y,24,24);x.fillStyle="#ff315b";x.fillRect(o,125,22,35);$("rs").textContent="Distance: "+t;if(o<68&&o>30&&y>100){run=false;award("rush",t);$("rs").textContent="CRASH — "+t;return}raf=requestAnimationFrame(frame)}function jump(){if(y>=115)v=-10}$("rjump").onclick=jump;$("rstart").onclick=()=>{cancelAnimationFrame(raf);t=0;y=115;v=0;o=500;run=true;frame()};const k=e=>{if(e.code==="Space")jump()};window.addEventListener("keydown",k);$("gxaBack").onclick=()=>{window.removeEventListener("keydown",k);cancelAnimationFrame(raf);home()}}
 function dungeon(g){open(g,'<p class="gxamut">Reach the exit. Move one square at a time with WASD or arrow keys.</p><div class="gxacells" id="dg"></div><div class="gxascore" id="ds">Moves: 0</div>');let pos=0,m=0,walls=[2,7,12,17,22];function draw(){$("dg").innerHTML=Array.from({length:25},(_,i)=>'<button class="gxacell '+(walls.includes(i)?"t":"")+'" data-i="'+i+'">'+(i===pos?"🧙":i===24?"🚪":walls.includes(i)?"▧":"")+'</button>').join("")}function move(i){if(Math.abs(i%5-pos%5)+Math.abs((i/5|0)-(pos/5|0))!==1||walls.includes(i)||i<0||i>24)return;pos=i;m++;draw();$("ds").textContent="Moves: "+m;if(pos===24){award("dungeon",Math.max(10,100-m));$("ds").textContent="ESCAPED!"}}$("dg").onclick=e=>{let b=e.target.closest("button");if(b)move(+b.dataset.i)};let k=e=>{let d={arrowup:-5,w:-5,arrowdown:5,s:5,arrowleft:-1,a:-1,arrowright:1,d:1}[e.key.toLowerCase()];if(d!==undefined){e.preventDefault();move(pos+d)}};window.addEventListener("keydown",k);$("gxaBack").onclick=()=>{window.removeEventListener("keydown",k);home()};draw()}
@@ -110,7 +152,35 @@ function grid(g){
  $("gxaBack").onclick=()=>{cancelAnimationFrame(raf);home()};status();showSelected();raf=requestAnimationFrame(frame);
 }
 function survival(g){open(g,'<p class="gxamut">Hit the target before it disappears. Five waves, getting faster.</p><div class="gxascore" id="vs">Hits: 0 / 5</div><div id="vt" style="min-height:130px;display:grid;place-items:center"></div><button class="gxabtn gxaprimary" id="vstart">START WAVES</button>');let hits=0,w=0;function next(){if(++w>5){award("survival",hits*20);$("vt").textContent="WAVES COMPLETE";return}let done=false;$("vt").innerHTML='<button class="gxabtn gxaprimary" style="font-size:28px;padding:25px" id="vh">⚡</button>';let timeout=setTimeout(()=>{if(!done){$("vt").textContent="MISSED";setTimeout(next,400)}},Math.max(450,1600-w*200));$("vh").onclick=()=>{if(done)return;done=true;clearTimeout(timeout);hits++;$("vs").textContent="Hits: "+hits+" / 5";setTimeout(next,300)}}$("vstart").onclick=()=>{hits=0;w=0;next()}}
-function arena(g){open(g,'<p class="gxamut">Wait for GO, then click as quickly as possible.</p><div class="gxascore" id="as">Ready?</div><button class="gxabtn gxaprimary" id="ab">BEGIN TRIAL</button>');let t;function begin(){clearTimeout(t);$("as").textContent="WAIT...";$("ab").disabled=true;t=setTimeout(()=>{$("as").textContent="GO!";let start=performance.now();$("ab").disabled=false;$("ab").textContent="CLICK!";$("ab").onclick=()=>{let ms=Math.round(performance.now()-start);$("as").textContent="Reaction time: "+ms+" ms";award("arena",Math.max(1,1000-ms));$("ab").textContent="TRY AGAIN";$("ab").onclick=begin}},800+Math.random()*2200)}$("ab").onclick=begin}
+function arena(g){
+ open(g,'<p class="gxamut">Three rounds. One score. Finish the reaction test, target hunt, and memory sequence to earn your GX Arena result.</p><div class="gxascore" id="arenaStage">ROUND 1 / 3 · REACTION</div><div class="gxascore" id="arenaScore">Score: 0</div><div id="arenaBoard" style="min-height:230px;display:grid;place-items:center"></div><button class="gxabtn gxaprimary" id="arenaStart">START GAUNTLET</button><p class="gxamut" id="arenaHelp">No pressure—this is just a skill challenge.</p>');
+ let score=0,stage=0,started=false,waitTimer=null,sequence=[],seqIndex=0,targets=0;
+ const board=$("arenaBoard"),stageLabel=$("arenaStage"),scoreLabel=$("arenaScore"),help=$("arenaHelp"),start=$("arenaStart");
+ const update=()=>scoreLabel.textContent="Score: "+score;
+ const finish=()=>{started=false;clearTimeout(waitTimer);award("arena",score);stageLabel.textContent="GAUNTLET COMPLETE";board.innerHTML='<div style="font-size:32px;text-align:center">🏆<br>FINAL SCORE<br>'+score+'</div>';start.textContent="PLAY AGAIN";start.disabled=false;help.textContent="Best score: "+(save.best.arena||score)};
+ function round1(){
+  stage=1;stageLabel.textContent="ROUND 1 / 3 · REACTION";help.textContent="Wait for the screen to say GO, then click immediately.";
+  board.innerHTML='<button class="gxabtn" id="arenaGo" disabled style="font-size:26px;padding:28px 44px">WAIT…</button>';
+  const b=$("arenaGo"),delay=900+Math.random()*2200;
+  waitTimer=setTimeout(()=>{if(!started)return;b.disabled=false;b.textContent="GO!";b.classList.add("gxaprimary");const stamp=performance.now();b.onclick=()=>{if(!started)return;const ms=Math.round(performance.now()-stamp);const pts=Math.max(0,500-Math.floor(ms/2));score+=pts;update();help.textContent="Reaction: "+ms+" ms · +"+pts+" points";round2()}},delay);
+ }
+ function round2(){
+  stage=2;stageLabel.textContent="ROUND 2 / 3 · TARGET HUNT";targets=0;help.textContent="Find and tap the glowing target five times.";
+  const draw=()=>{const goal=Math.floor(Math.random()*9);board.innerHTML='<div style="display:grid;grid-template-columns:repeat(3, minmax(62px,88px));gap:10px">'+Array.from({length:9},(_,i)=>'<button class="gxabtn" data-target="'+i+'" style="height:72px;font-size:22px;'+(i===goal?'background:linear-gradient(135deg,#ff315b,#a855f7);box-shadow:0 0 22px #a855f7':'')+'">'+(i===goal?'✦':'·')+'</button>').join("")+'</div>';
+   board.querySelectorAll("[data-target]").forEach(b=>b.onclick=()=>{if(!started)return;if(+b.dataset.target===goal){targets++;score+=80;update();if(targets>=5)round3();else draw()}else{score=Math.max(0,score-20);update();help.textContent="Miss! 20 points off. Keep going.";}})};
+  draw();
+ }
+ function round3(){
+  stage=3;stageLabel.textContent="ROUND 3 / 3 · MEMORY";help.textContent="Watch the color sequence, then repeat it.";
+  const colors=[["🟣","#a855f7"],["🔵","#22d3ee"],["🟢","#84cc16"],["🟠","#fb923c"]];
+  sequence=Array.from({length:5},()=>Math.floor(Math.random()*4));seqIndex=0;
+  board.innerHTML='<div id="arenaFlash" style="font-size:28px;text-align:center;padding:25px">WATCH…</div>';
+  let i=0;const flash=()=>{if(!started)return;if(i>=sequence.length){board.innerHTML='<div style="display:grid;grid-template-columns:repeat(2,90px);gap:10px">'+colors.map((x,j)=>'<button class="gxabtn" data-color="'+j+'" style="height:75px;font-size:25px;background:'+x[1]+'">'+x[0]+'</button>').join("")+'</div>';board.querySelectorAll("[data-color]").forEach(b=>b.onclick=()=>{if(+b.dataset.color===sequence[seqIndex]){score+=100;seqIndex++;update();if(seqIndex===sequence.length)finish()}else{score=Math.max(0,score-50);update();seqIndex=0;help.textContent="Not quite—sequence reset. Try again.";}});return}
+   $("arenaFlash").textContent=colors[sequence[i]][0];i++;waitTimer=setTimeout(flash,650)};
+  flash();
+ }
+ start.onclick=()=>{clearTimeout(waitTimer);score=0;started=true;start.disabled=true;start.textContent="GAUNTLET RUNNING";update();round1()};
+}
 
 function renderOnlineSnake(room,players,sb,user,refresh){
  const host=$("roomLobby");if(!host)return;
@@ -160,6 +230,38 @@ async function onlineLobby(){
  $("roomJoin").onclick=()=>joinRpc("gx_arcade_join_room",{p_code:$("roomCodeInput").value.trim().toUpperCase()});
 }
 
-function play(id){let g=games.find(x=>x[0]===id);if(id==="snake")snake(g);else if(id==="rush")rush(g);else if(id==="survival")survival(g);else if(id==="dungeon")dungeon(g);else if(id==="grid")grid(g);else if(id==="mind")quiz(g,false);else if(id==="arena")arena(g)}
+
+function drift(g){
+ open(g,'<p class="gxamut">Switch lanes to avoid the incoming neon blocks. Use ← / → or A / D. Three bumps ends the run.</p><canvas id="driftCanvas" class="gxacanvas" width="480" height="520"></canvas><div class="gxascore" id="driftScore">DISTANCE 0 · LIVES 3</div><div class="gxa-actions"><button class="gxabtn" id="driftLeft">← LEFT</button><button class="gxabtn" id="driftRight">RIGHT →</button><button class="gxabtn gxaprimary" id="driftStart">START RUN</button></div>');
+ const cv=$("driftCanvas"),ctx=cv.getContext("2d");let lane=1,obstacles=[],score=0,lives=3,running=false,last=0,raf=0,spawn=0;
+ const move=d=>{lane=Math.max(0,Math.min(2,lane+d))};
+ function draw(){ctx.fillStyle="#080b16";ctx.fillRect(0,0,480,520);for(let i=0;i<3;i++){ctx.fillStyle="#ffffff12";ctx.fillRect(i*160+2,0,156,520)}ctx.strokeStyle="#a855f755";ctx.setLineDash([18,16]);ctx.beginPath();ctx.moveTo(160,0);ctx.lineTo(160,520);ctx.moveTo(320,0);ctx.lineTo(320,520);ctx.stroke();ctx.setLineDash([]);obstacles.forEach(o=>{ctx.fillStyle=o.color;ctx.shadowColor=o.color;ctx.shadowBlur=16;ctx.fillRect(o.lane*160+43,o.y,74,34);ctx.shadowBlur=0});ctx.fillStyle="#22d3ee";ctx.shadowColor="#22d3ee";ctx.shadowBlur=20;ctx.beginPath();ctx.moveTo(lane*160+80,430);ctx.lineTo(lane*160+45,480);ctx.lineTo(lane*160+115,480);ctx.closePath();ctx.fill();ctx.shadowBlur=0}
+ function frame(now){if(!running)return;const dt=Math.min(40,now-(last||now));last=now;score+=dt/18;spawn+=dt;if(spawn>Math.max(350,850-score/4)){obstacles.push({lane:Math.floor(Math.random()*3),y:-40,color:["#fb315b","#a855f7","#22d3ee","#facc15"][Math.random()*4|0]});spawn=0}obstacles.forEach(o=>o.y+=dt*(.22+score/5000));for(let i=obstacles.length-1;i>=0;i--){const o=obstacles[i];if(o.y>400&&o.y<485&&o.lane===lane){lives--;obstacles.splice(i,1)}else if(o.y>530)obstacles.splice(i,1)}$("driftScore").textContent="DISTANCE "+Math.floor(score)+" · LIVES "+lives;draw();if(lives<=0){running=false;award("drift",Math.floor(score));$("driftScore").textContent="RUN OVER · DISTANCE "+Math.floor(score);return}raf=requestAnimationFrame(frame)}
+ const key=e=>{const d={ArrowLeft:-1,a:-1,ArrowRight:1,d:1}[e.key];if(d!==undefined){e.preventDefault();move(d)}};
+ $("driftLeft").onclick=()=>move(-1);$("driftRight").onclick=()=>move(1);$("driftStart").onclick=()=>{cancelAnimationFrame(raf);lane=1;obstacles=[];score=0;lives=3;spawn=0;last=0;running=true;frame(performance.now())};window.addEventListener("keydown",key);$("gxaBack").onclick=()=>{running=false;cancelAnimationFrame(raf);window.removeEventListener("keydown",key);home()};draw();
+}
+function beat(g){
+ open(g,'<p class="gxamut">Click HIT when the moving pulse reaches the bright target zone. Eight beats; closer timing earns more points.</p><canvas id="beatCanvas" class="gxacanvas" width="640" height="180"></canvas><div class="gxascore" id="beatScore">SCORE 0 · BEAT 1 / 8</div><button class="gxabtn gxaprimary" id="beatHit" disabled>HIT THE BEAT</button> <button class="gxabtn" id="beatStart">START BEAT BLITZ</button>');
+ const cv=$("beatCanvas"),ctx=cv.getContext("2d");let round=0,score=0,started=false,roundAt=0,raf=0,hit=false;
+ function draw(now){ctx.fillStyle="#080b16";ctx.fillRect(0,0,640,180);ctx.fillStyle="#202035";ctx.fillRect(35,70,570,38);ctx.fillStyle="#a855f7";ctx.fillRect(290,62,60,54);ctx.fillStyle="#ffffff";ctx.font="13px sans-serif";ctx.fillText("TARGET ZONE",282,45);if(started){const p=Math.min(1,(now-roundAt)/1100),x=35+p*570;ctx.fillStyle="#22d3ee";ctx.shadowColor="#22d3ee";ctx.shadowBlur=15;ctx.fillRect(x-6,56,12,66);ctx.shadowBlur=0}}
+ function frame(now){if(!started)return;draw(now);if(now-roundAt>=1100&&!hit){hit=true;$("beatHit").disabled=true;$("beatScore").textContent="MISS · SCORE "+score+" · BEAT "+(round+1)+" / 8";setTimeout(next,350)}raf=requestAnimationFrame(frame)}
+ function next(){if(!started)return;if(round>=8){started=false;award("beat",score);$("beatScore").textContent="COMPLETE · "+score+" POINTS";$("beatHit").disabled=true;return}round++;hit=false;roundAt=performance.now();$("beatHit").disabled=false;$("beatScore").textContent="SCORE "+score+" · BEAT "+round+" / 8";cancelAnimationFrame(raf);raf=requestAnimationFrame(frame)}
+ function hitBeat(){if(!started||hit)return;hit=true;const phase=Math.min(1,(performance.now()-roundAt)/1100),diff=Math.abs(phase-.5526),pts=Math.max(0,Math.round(100-diff*260));score+=pts;$("beatScore").textContent=(pts>=80?"PERFECT":pts>=50?"NICE":"CLOSE")+" · +"+pts+" · SCORE "+score;$("beatHit").disabled=true;setTimeout(next,350)}
+ $("beatHit").onclick=hitBeat;$("beatStart").onclick=()=>{started=true;round=0;score=0;next()};$("gxaBack").onclick=()=>{started=false;cancelAnimationFrame(raf);home()};draw(0);
+}
+function forge(g){
+ open(g,'<p class="gxamut">Watch the glowing tiles, then repeat the sequence. Each round adds another tile. Complete five rounds.</p><div class="gxascore" id="forgeStatus">READY?</div><div id="forgeGrid" style="display:grid;grid-template-columns:repeat(4,minmax(55px,78px));gap:9px;justify-content:center;margin:20px auto"></div><button class="gxabtn gxaprimary" id="forgeStart">START MEMORY</button>');
+ const grid=$("forgeGrid"),status=$("forgeStatus");let sequence=[],input=[],round=0,lock=true,timers=[];
+ const colors=["#a855f7","#22d3ee","#fb7185","#84cc16"];
+ grid.innerHTML=Array.from({length:16},(_,i)=>'<button class="gxabtn" data-cell="'+i+'" style="height:64px;background:#211d30;border-radius:12px"></button>').join("");
+ const flash=(i,on)=>{const b=grid.querySelector('[data-cell="'+i+'"]');if(b)b.style.background=on?colors[i%4]:"#211d30"};
+ const show=()=>{lock=true;let i=0;status.textContent="WATCH ROUND "+round;const step=()=>{if(i>=sequence.length){lock=false;input=[];status.textContent="YOUR TURN · "+sequence.length+" TILES";return}flash(sequence[i],true);timers.push(setTimeout(()=>{flash(sequence[i],false);i++;timers.push(setTimeout(step,180))},380))};step()};
+ const start=()=>{timers.forEach(clearTimeout);timers=[];round=1;sequence=[];nextRound()};
+ const nextRound=()=>{if(round>5){lock=true;award("forge",round*100);status.textContent="PATTERN MASTER!";return}sequence.push(Math.floor(Math.random()*16));show()};
+ grid.querySelectorAll("button").forEach(b=>b.onclick=()=>{if(lock)return;const n=+b.dataset.cell;input.push(n);flash(n,true);timers.push(setTimeout(()=>flash(n,false),180));if(n!==sequence[input.length-1]){lock=true;award("forge",Math.max(0,round*100-100));status.textContent="PATTERN BROKEN · SCORE "+Math.max(0,round*100-100);return}if(input.length===sequence.length){round++;if(round>5){lock=true;award("forge",500);status.textContent="ALL FIVE ROUNDS COMPLETE · 500";}else{status.textContent="ROUND CLEAR!";timers.push(setTimeout(nextRound,550))}}});
+ $("forgeStart").onclick=start;$("gxaBack").onclick=()=>{timers.forEach(clearTimeout);home()};
+}
+
+function play(id){let g=games.find(x=>x[0]===id);if(id==="snake")snake(g);else if(id==="rush")rush(g);else if(id==="survival")survival(g);else if(id==="dungeon")dungeon(g);else if(id==="grid")grid(g);else if(id==="mind")quiz(g,false);else if(id==="arena")arena(g);else if(id==="drift")drift(g);else if(id==="beat")beat(g);else if(id==="forge")forge(g)}
 $("gxaGrid").addEventListener("click",e=>{let b=e.target.closest("[data-game]");if(b)play(b.dataset.game)});launch.onclick=()=>{root.classList.add("open");home();persist();$("gxaLeaderboard").onclick=leaderboard;loadCloud()};$("gxaClose").onclick=()=>{if(document.fullscreenElement===root)document.exitFullscreen?.();root.classList.remove("open")};$("gxaFullscreen").onclick=async()=>{try{if(document.fullscreenElement===root)await document.exitFullscreen();else await root.requestFullscreen()}catch(e){$("gxaFullscreen").textContent="Fullscreen unavailable"}};document.addEventListener("fullscreenchange",()=>{$("gxaFullscreen").textContent=document.fullscreenElement===root?"⛶ EXIT FULLSCREEN":"⛶ FULLSCREEN"});document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.fullscreenElement!==root)root.classList.remove("open")});home();persist();
 })();
