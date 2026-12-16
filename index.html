@@ -4030,7 +4030,7 @@ async function loadAdminEmailDirectory(){
      if(e.key==="ArrowDown"&&items.length){e.preventDefault();active=(active+1)%items.length;[...suggestions.children].forEach((b,i)=>b.classList.toggle("active",i===active));}
      else if(e.key==="ArrowUp"&&items.length){e.preventDefault();active=(active-1+items.length)%items.length;[...suggestions.children].forEach((b,i)=>b.classList.toggle("active",i===active));}
      else if(e.key==="Tab"&&items.length){e.preventDefault();applySuggestion(active>=0?active:0);}
-     else if(e.key==="Enter"){e.preventDefault();if(items.length&&active>=0&&!input.value.trim().endsWith(" "))applySuggestion(active);else run();}
+     else if(e.key==="Enter"){e.preventDefault();run();}
      else if(e.key==="ArrowUp"&&!items.length&&history.length){e.preventDefault();historyIndex=Math.max(0,historyIndex-1);input.value=history[historyIndex]||"";refreshSuggestions();}
    });
    print("Authenticated as "+(isAdmin?"main admin":"moderator")+".");
@@ -4162,7 +4162,7 @@ async function loadAdminEmailDirectory(){
 </script>
   <!-- GX VERSION COUNTER -->
 <div id="gxVersion">
-  GX <span>v4.1</span>
+  GX <span>v4.2</span>
 </div>
 <script src="arcade.js"></script>
 </body>
