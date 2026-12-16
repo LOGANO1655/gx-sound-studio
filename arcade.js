@@ -53,7 +53,7 @@ function arena(g){open(g,'<p class="gxamut">Wait for GO, then click as quickly a
 function renderOnlineSnake(room,players,sb,user,refresh){
  const host=$("roomLobby");if(!host)return;
  host.innerHTML='<h3>🐍 LIVE SNAKE MATCH</h3><p class="gxamut">Move with WASD or arrow keys. Other players update live.</p><canvas id="onlineSnakeCanvas" class="gxacanvas" width="600" height="600" style="max-width:100%"></canvas><div id="onlineSnakeScores" class="gxascore"></div><button class="gxabtn" id="onlineSnakeExit">BACK TO LOBBY</button>';
- const canvas=$("onlineSnakeCanvas"),ctx=canvas.getContext("2d");let direction="right",lastDirection="right",timer=null,closed=false;
+ const canvas=$("onlineSnakeCanvas"),ctx=canvas.getContext("2d");let direction="right",lastDirection="right",timer=null,closed=false,rewarded=false;
  const colors=["#a855f7","#22d3ee","#f97316","#84cc16","#ec4899","#facc15","#60a5fa","#fb7185","#34d399","#c084fc","#fda4af","#38bdf8"];
  function key(e){const m={ArrowUp:"up",w:"up",ArrowDown:"down",s:"down",ArrowLeft:"left",a:"left",ArrowRight:"right",d:"right"};const d=m[e.key];if(!d)return;e.preventDefault();if((lastDirection==="up"&&d==="down")||(lastDirection==="down"&&d==="up")||(lastDirection==="left"&&d==="right")||(lastDirection==="right"&&d==="left"))return;direction=d}
  function draw(){
@@ -62,7 +62,7 @@ function renderOnlineSnake(room,players,sb,user,refresh){
   players.forEach((p,i)=>{const body=p.snake_body||[];ctx.fillStyle=colors[i%colors.length];body.forEach((part,j)=>ctx.fillRect(part.x*30+(j?3:1),part.y*30+(j?3:1),30-(j?6:2),30-(j?6:2)))});
   $("onlineSnakeScores").innerHTML=players.map((p,i)=>'<p>'+String(p.display_name).replace(/[&<>"]/g,"")+' — '+p.score+' points'+(p.alive?"":" · OUT")+(p.user_id===user.id?" (YOU)":"")+'</p>').join("");
  }
- async function step(){if(closed||room.status!=="playing")return;const {data,error}=await sb.rpc("gx_arcade_snake_move",{p_room_id:room.id,p_direction:direction});if(error){$("onlineSnakeScores").textContent=error.message;return}if(data?.reason==="too_fast")return;lastDirection=direction;if(data?.alive===false){clearInterval(timer);$("onlineSnakeScores").textContent="You're out! Final score: "+(data.score||0)+" · Waiting for the match to finish.";}}
+ async function step(){if(closed||room.status!=="playing")return;const {data,error}=await sb.rpc("gx_arcade_snake_move",{p_room_id:room.id,p_direction:direction});if(error){$("onlineSnakeScores").textContent=error.message;return}if(data?.reason==="too_fast")return;lastDirection=direction;if(data?.alive===false){clearInterval(timer);if(!rewarded){rewarded=true;award("snake",data.score||0)}$("onlineSnakeScores").textContent="You're out! Final score: "+(data.score||0)+" · Waiting for the match to finish.";}}
  window.addEventListener("keydown",key);$("onlineSnakeExit").onclick=()=>{closed=true;clearInterval(timer);window.removeEventListener("keydown",key);refresh()};
  draw();timer=setInterval(step,130);const stop=()=>{closed=true;clearInterval(timer);window.removeEventListener("keydown",key)};stop.update=(nextRoom,nextPlayers)=>{room=nextRoom;players=nextPlayers;draw()};return stop;
 }
@@ -84,7 +84,7 @@ async function onlineLobby(){
   $("roomLeave").onclick=async()=>{await sb.rpc("gx_arcade_leave_room",{p_room_id:room.id});room=null;if(stopOnlineGame){stopOnlineGame();stopOnlineGame=null}if(channel)sb.removeChannel(channel);$("roomLobby").innerHTML="";status("You left the room.")};
   
  }
- async function joinRpc(name,args){status("Connecting…");const {data,error}=await sb.rpc(name,args);if(error){status(error.message);return}room=data?.[0];if(!room){status("No room was returned.");return}if(channel)sb.removeChannel(channel);channel=sb.channel("gx-arcade-room-"+room.id).on("postgres_changes",{event:"*",schema:"public",table:"gx_arcade_room_players",filter:"room_id=eq."+room.id},refresh).on("postgres_changes",{event:"*",schema:"public",table:"gx_arcade_rooms",filter:"id=eq."+room.id},refresh).subscribe();status("Room connected.");refresh()}
+ async function joinRpc(name,args){status("Connecting…");const {data,error}=await sb.rpc(name,args);if(error){status(error.message);return}const joined=data?.[0];room=joined?{...joined,id:joined.room_id,code:joined.room_code}:null;if(!room){status("No room was returned.");return}if(channel)sb.removeChannel(channel);channel=sb.channel("gx-arcade-room-"+room.id).on("postgres_changes",{event:"*",schema:"public",table:"gx_arcade_room_players",filter:"room_id=eq."+room.id},refresh).on("postgres_changes",{event:"*",schema:"public",table:"gx_arcade_rooms",filter:"id=eq."+room.id},refresh).subscribe();status("Room connected.");refresh()}
  $("roomPublic").onclick=()=>joinRpc("gx_arcade_join_public_room",{});
  $("roomPrivate").onclick=()=>joinRpc("gx_arcade_create_room",{p_is_public:false,p_mode:$("roomMode").value});
  $("roomJoin").onclick=()=>joinRpc("gx_arcade_join_room",{p_code:$("roomCodeInput").value.trim().toUpperCase()});
