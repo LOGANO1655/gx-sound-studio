@@ -57,6 +57,14 @@ st.textContent += `
 .gxa-hud{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:12px 0}
 .gxa-hud span{padding:9px 13px;border:1px solid #ffffff18;border-radius:12px;background:#ffffff08;color:#e9e4f5;font-size:12px;font-weight:800;letter-spacing:.5px}
 @media(max-width:600px){.gxa-rift-grid{gap:3px;padding:6px}.gxa-rift-tile{border-radius:6px}.gxacard{min-height:210px}}
+.gxa{max-width:1660px;width:100%}
+.gxagame{width:100%;min-height:calc(100vh - 115px);padding:clamp(18px,3vw,38px)}
+.gxacanvas{width:min(100%,1000px);max-height:78vh}
+.gxagame #driftCanvas{width:min(100%,1000px)!important;max-height:78vh}
+#gxArcade:fullscreen .gxagame{min-height:calc(100vh - 105px)}
+#gxArcade:fullscreen .gxacanvas{max-height:80vh}
+@media(min-width:900px){.gxagame{padding:30px 42px}.gxagame #driftCanvas{max-width:1000px}}
+
 `;
 document.head.appendChild(st);
 let launch=document.getElementById("gxArcadeLaunch");
@@ -345,38 +353,80 @@ async function onlineLobby(){
 
 
 function drift(g){
- open(g,'<p class="gxamut">A full neon highway, real car steering, and traffic rushing toward you. Use ← / → or A / D to change lanes. Three collisions ends the run.</p><canvas id="driftCanvas" class="gxacanvas" width="720" height="520" style="width:min(100%,720px);touch-action:manipulation"></canvas><div class="gxascore" id="driftScore">SPEED 0 · DISTANCE 0 · ♥ ♥ ♥</div><div class="gxa-actions" style="justify-content:center"><button class="gxabtn" id="driftLeft">← LEFT</button><button class="gxabtn" id="driftRight">RIGHT →</button><button class="gxabtn gxaprimary" id="driftStart">START ENGINE</button></div>');
- const cv=$("driftCanvas"),ctx=cv.getContext("2d"),W=720,H=520;let lane=1,targetLane=1,obstacles=[],score=0,lives=3,running=false,last=0,raf=0,spawn=0,roadOffset=0,shake=0,flash=0,particles=[];
- const laneX=[245,360,475],colors=["#fb315b","#a855f7","#22d3ee","#facc15"];
+ open(g,'<p class="gxamut">Top-down neon highway racing. Switch between three lanes with ← / → or A / D. Watch the traffic gaps and survive as long as you can.</p><canvas id="driftCanvas" class="gxacanvas" width="840" height="600" style="width:min(100%,1000px);touch-action:manipulation"></canvas><div class="gxascore" id="driftScore">SPEED 0 · DISTANCE 0 · ♥ ♥ ♥</div><div class="gxa-actions" style="justify-content:center"><button class="gxabtn" id="driftLeft">← LEFT</button><button class="gxabtn" id="driftRight">RIGHT →</button><button class="gxabtn gxaprimary" id="driftStart">START ENGINE</button></div>');
+ const cv=$("driftCanvas"),ctx=cv.getContext("2d"),W=840,H=600;
+ let lane=1,targetLane=1,obstacles=[],score=0,lives=3,running=false,last=0,raf=0,spawn=0,roadOffset=0,shake=0,flash=0,particles=[],invulnerable=0;
+ const laneX=[270,420,570],colors=["#fb315b","#a855f7","#22d3ee","#facc15"];
  const move=d=>{targetLane=Math.max(0,Math.min(2,targetLane+d))};
- function car(x,y,scale,color,player){ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);ctx.shadowColor=color;ctx.shadowBlur=player?24:12;ctx.fillStyle="#111827";ctx.beginPath();ctx.roundRect(-31,-48,62,96,15);ctx.fill();ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(-25,-43,50,84,12);ctx.fill();ctx.fillStyle="#101b32";ctx.beginPath();ctx.roundRect(-19,-28,38,25,7);ctx.fill();ctx.beginPath();ctx.roundRect(-19,8,38,21,6);ctx.fill();ctx.fillStyle="#f8fafc";ctx.fillRect(-22,-39,12,5);ctx.fillRect(10,-39,12,5);ctx.fillStyle="#fb315b";ctx.fillRect(-22,32,12,6);ctx.fillRect(10,32,12,6);ctx.fillStyle="#0b1020";ctx.fillRect(-37,-28,7,22);ctx.fillRect(30,-28,7,22);ctx.fillRect(-37,20,7,22);ctx.fillRect(30,20,7,22);if(player){ctx.fillStyle="#67e8f9";ctx.fillRect(-4,-17,8,3)}ctx.restore()}
+ function car(x,y,color,player){
+  ctx.save();ctx.translate(x,y);
+  ctx.shadowColor=color;ctx.shadowBlur=player?25:13;
+  ctx.fillStyle="#050914";ctx.beginPath();ctx.roundRect(-35,-51,70,102,17);ctx.fill();
+  ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(-29,-46,58,92,14);ctx.fill();
+  ctx.fillStyle="#101b32";ctx.beginPath();ctx.roundRect(-23,-28,46,27,8);ctx.fill();
+  ctx.beginPath();ctx.roundRect(-23,9,46,24,7);ctx.fill();
+  ctx.fillStyle="#e0f2fe";ctx.fillRect(-24,-43,13,5);ctx.fillRect(11,-43,13,5);
+  ctx.fillStyle="#fb315b";ctx.fillRect(-24,37,13,5);ctx.fillRect(11,37,13,5);
+  ctx.fillStyle="#050914";ctx.fillRect(-39,-29,8,23);ctx.fillRect(31,-29,8,23);ctx.fillRect(-39,18,8,23);ctx.fillRect(31,18,8,23);
+  if(player){ctx.fillStyle="#fff";ctx.fillRect(-5,-35,10,4);ctx.fillStyle="#67e8f9";ctx.fillRect(-4,-8,8,18);ctx.fillStyle="#22d3ee55";ctx.fillRect(-19,48,38,8)}
+  ctx.restore();
+ }
  function draw(now){
   ctx.save();if(shake>0)ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
-  const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,"#090d20");sky.addColorStop(.5,"#17102b");sky.addColorStop(1,"#070a12");ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
-  // distant neon skyline
-  for(let i=0;i<18;i++){const x=i*43-((roadOffset*.12)%43),hh=55+(i*37%90);ctx.fillStyle=i%2?"#1d2440":"#241d3e";ctx.fillRect(x,180-hh,31,hh);for(let y=190-hh;y<174;y+=15){ctx.fillStyle="#22d3ee55";ctx.fillRect(x+6,y,4,5);ctx.fillStyle="#c084fc55";ctx.fillRect(x+18,y,4,5)}}
-  // road perspective
-  ctx.fillStyle="#080b15";ctx.beginPath();ctx.moveTo(270,175);ctx.lineTo(450,175);ctx.lineTo(690,520);ctx.lineTo(30,520);ctx.closePath();ctx.fill();
-  ctx.strokeStyle="#22d3ee";ctx.lineWidth=4;ctx.shadowColor="#22d3ee";ctx.shadowBlur=14;ctx.beginPath();ctx.moveTo(270,175);ctx.lineTo(30,520);ctx.moveTo(450,175);ctx.lineTo(690,520);ctx.stroke();ctx.shadowBlur=0;
-  // lane dividers animate toward the player
-  for(let k=0;k<2;k++){for(let i=0;i<9;i++){const t=((i/9)+(roadOffset/430)%1)%1,y=175+t*t*345,x=360+(k===0?-1:1)*(t*165);const w=2+t*3;ctx.fillStyle="#d7d9ff99";ctx.fillRect(x-w/2,y, w, 12+t*22)}}
-  // roadside lights
-  for(let i=0;i<12;i++){const t=((i/12)+(roadOffset/360)%1)%1,y=175+t*t*345,spread=125+t*240;for(const side of [-1,1]){ctx.fillStyle=i%2?"#fb7185":"#a78bfa";ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=12;ctx.beginPath();ctx.arc(360+side*spread,y,2+t*4,0,Math.PI*2);ctx.fill()}}ctx.shadowBlur=0;
-  obstacles.forEach(o=>car(laneX[o.lane],o.y,o.scale, o.color,false));
-  const px=laneX[0]+(laneX[1]-laneX[0])*lane;car(px,425,.92,"#22d3ee",true);
-  particles.forEach(p=>{ctx.globalAlpha=Math.max(0,p.life/.45);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,4,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1});
-  // dashboard overlay
-  ctx.fillStyle="#080b16cc";ctx.fillRect(18,18,160,54);ctx.fillStyle="#67e8f9";ctx.font="900 13px sans-serif";ctx.fillText("GX MOTORSPORT",30,39);ctx.fillStyle="#fff";ctx.font="bold 19px sans-serif";ctx.fillText(Math.floor(170+score*.9)+" KM/H",30,61);
+  const bg=ctx.createLinearGradient(0,0,0,H);bg.addColorStop(0,"#0b1020");bg.addColorStop(1,"#090812");ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+  // City blocks and neon signs on both sides of the road.
+  for(let i=0;i<13;i++){const y=((i*76+roadOffset*.45)%(H+90))-70;for(const side of [-1,1]){const x=side<0?25:690;ctx.fillStyle=i%2?"#171b31":"#211735";ctx.fillRect(x,y,side<0?105:125,48);ctx.fillStyle=i%2?"#22d3ee66":"#c084fc66";ctx.fillRect(x+12,y+12,side<0?45:58,4);ctx.fillRect(x+12,y+25,side<0?26:38,4)}}
+  // Flat, clearly readable three-lane road.
+  ctx.fillStyle="#111827";ctx.fillRect(180,0,480,H);
+  ctx.fillStyle="#ffffff08";ctx.fillRect(188,0,464,H);
+  ctx.fillStyle="#22d3ee";ctx.shadowColor="#22d3ee";ctx.shadowBlur=13;ctx.fillRect(176,0,4,H);ctx.fillRect(660,0,4,H);ctx.shadowBlur=0;
+  for(let k=1;k<=2;k++){for(let y=-80+(roadOffset%100);y<H;y+=100){ctx.fillStyle="#d8d5f488";ctx.fillRect(180+k*160-2,y,4,52)}}
+  // Roadside arrows create a sense of speed without perspective distortion.
+  for(let i=0;i<9;i++){const y=(i*82+roadOffset*1.15)%(H+30)-20;ctx.fillStyle=i%2?"#fb7185":"#a78bfa";ctx.fillRect(145,y,13,28);ctx.fillRect(682,y,13,28)}
+  obstacles.forEach(o=>car(laneX[o.lane],o.y,o.color,false));
+  const px=laneX[0]+(laneX[1]-laneX[0])*lane;
+  if(invulnerable<=0||Math.floor(now/90)%2===0)car(px,485,"#22d3ee",true);
+  particles.forEach(p=>{ctx.globalAlpha=Math.max(0,p.life/.5);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,4,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1});
+  ctx.fillStyle="#080b16dd";ctx.fillRect(18,18,190,62);ctx.fillStyle="#67e8f9";ctx.font="900 13px sans-serif";ctx.fillText("GX MOTORSPORT",31,42);ctx.fillStyle="#fff";ctx.font="bold 21px sans-serif";ctx.fillText(Math.floor(150+score*.45)+" KM/H",31,67);
   if(flash>0){ctx.fillStyle="#fb315b";ctx.globalAlpha=flash;ctx.fillRect(0,0,W,H);ctx.globalAlpha=1}ctx.restore();
  }
- function frame(now){if(!running)return;const dt=Math.min(40,now-(last||now));last=now;const speed=.24+score/7000;score+=dt/23;roadOffset+=dt*(.22+speed*.5);lane+=(targetLane-lane)*Math.min(1,dt/95);spawn+=dt;shake=Math.max(0,shake-dt*.06);flash=Math.max(0,flash-dt*.002);if(spawn>Math.max(430,1050-score*1.5)){const l=Math.floor(Math.random()*3);obstacles.push({lane:l,y:185,scale:.48,color:colors[Math.random()*colors.length]});spawn=0}
-  obstacles.forEach(o=>{o.y+=dt*(.12+speed*.17);o.scale=.48+Math.max(0,o.y-185)/520*.42});
-  for(let i=obstacles.length-1;i>=0;i--){const o=obstacles[i];if(o.y>360&&o.y<480&&Math.abs(o.lane-(lane<.5?0:lane<1.5?1:2))<.48){lives--;gxAudio.fx("crash");shake=13;flash=.25;for(let j=0;j<16;j++)particles.push({x:laneX[o.lane],y:420,vx:(Math.random()-.5)*150,vy:(Math.random()-.5)*150,life:.45,color:"#fb7185"});obstacles.splice(i,1);if(lives<=0){running=false;gxAudio.fx("crash");award("drift",Math.floor(score));$("driftScore").textContent="CRASHED · DISTANCE "+Math.floor(score);$("driftStart").disabled=false;$("driftStart").textContent="RESTART ENGINE";draw(now);return}}else if(o.y>560)obstacles.splice(i,1)}
+ function frame(now){
+  if(!running)return;
+  const dt=Math.min(40,now-(last||now));last=now;
+  const speed=Math.min(.29,.17+score/10000);
+  score+=dt/23;roadOffset+=dt*(.22+speed*.55);lane+=(targetLane-lane)*Math.min(1,dt/105);
+  spawn+=dt;shake=Math.max(0,shake-dt*.06);flash=Math.max(0,flash-dt*.0018);invulnerable=Math.max(0,invulnerable-dt);
+  // Spawn only when there is a real gap in the selected lane. If traffic is
+  // crowded, wait rather than creating an unavoidable wall of cars.
+  const spawnEvery=Math.max(760,1120-score*.18);
+  if(spawn>spawnEvery){
+   const choices=[0,1,2].map(l=>({lane:l,gap:Math.min(Infinity,...obstacles.filter(o=>o.lane===l).map(o=>Math.abs(o.y+115)))})).sort((a,b)=>b.gap-a.gap);
+   const safe=choices.find(c=>c.gap>205);
+   if(safe){obstacles.push({lane:safe.lane,y:-115,color:colors[Math.floor(Math.random()*colors.length)]});spawn=0}
+   else spawn=spawnEvery*.72;
+  }
+  obstacles.forEach(o=>o.y+=dt*speed);
+  for(let i=obstacles.length-1;i>=0;i--){
+   const o=obstacles[i];
+   if(invulnerable<=0&&Math.abs(o.y-485)<78&&Math.abs(o.lane-lane)<.68){
+    lives--;invulnerable=1250;gxAudio.fx("crash");shake=12;flash=.18;
+    for(let j=0;j<18;j++)particles.push({x:laneX[o.lane],y:475,vx:(Math.random()-.5)*170,vy:(Math.random()-.5)*170,life:.5,color:"#fb7185"});
+    obstacles.splice(i,1);
+    if(lives<=0){running=false;gxAudio.fx("crash");award("drift",Math.floor(score));$("driftScore").textContent="RUN OVER · DISTANCE "+Math.floor(score);$("driftStart").disabled=false;$("driftStart").textContent="RESTART ENGINE";draw(now);return}
+   }else if(o.y>H+80)obstacles.splice(i,1);
+  }
   particles.forEach(p=>{p.x+=p.vx*dt/1000;p.y+=p.vy*dt/1000;p.life-=dt/1000});particles=particles.filter(p=>p.life>0);
-  $("driftScore").textContent="SPEED "+Math.floor(170+score*.9)+" KM/H · DISTANCE "+Math.floor(score)+" · "+"♥ ".repeat(lives);draw(now);raf=requestAnimationFrame(frame)}
+  $("driftScore").textContent="SPEED "+Math.floor(150+score*.45)+" KM/H · DISTANCE "+Math.floor(score)+" · "+"♥ ".repeat(lives);
+  draw(now);raf=requestAnimationFrame(frame);
+ }
  const key=e=>{const d={ArrowLeft:-1,a:-1,ArrowRight:1,d:1}[e.key];if(d!==undefined){e.preventDefault();move(d)}};
- $("driftLeft").onclick=()=>move(-1);$("driftRight").onclick=()=>move(1);$("driftStart").onclick=()=>{cancelAnimationFrame(raf);lane=1;targetLane=1;obstacles=[];particles=[];score=0;lives=3;spawn=0;last=0;roadOffset=0;running=true;$("driftStart").disabled=true;$("driftStart").textContent="DRIVING…";frame(performance.now())};window.addEventListener("keydown",key);$("gxaBack").onclick=()=>{running=false;cancelAnimationFrame(raf);window.removeEventListener("keydown",key);home()};draw(0);
-}function beat(g){
+ $("driftLeft").onclick=()=>move(-1);$("driftRight").onclick=()=>move(1);
+ $("driftStart").onclick=()=>{cancelAnimationFrame(raf);lane=1;targetLane=1;obstacles=[];particles=[];score=0;lives=3;spawn=0;last=0;roadOffset=0;shake=0;flash=0;invulnerable=0;running=true;$("driftStart").disabled=true;$("driftStart").textContent="DRIVING…";frame(performance.now())};
+ window.addEventListener("keydown",key);
+ $("gxaBack").onclick=()=>{running=false;cancelAnimationFrame(raf);window.removeEventListener("keydown",key);home()};
+ draw(0);
+}
+function beat(g){
  open(g,'<p class="gxamut">Click HIT when the moving pulse reaches the bright target zone. Eight beats; closer timing earns more points.</p><canvas id="beatCanvas" class="gxacanvas" width="640" height="180"></canvas><div class="gxascore" id="beatScore">SCORE 0 · BEAT 1 / 8</div><button class="gxabtn gxaprimary" id="beatHit" disabled>HIT THE BEAT</button> <button class="gxabtn" id="beatStart">START BEAT BLITZ</button>');
  const cv=$("beatCanvas"),ctx=cv.getContext("2d");let round=0,score=0,started=false,roundAt=0,raf=0,hit=false;
  function draw(now){ctx.fillStyle="#080b16";ctx.fillRect(0,0,640,180);ctx.fillStyle="#202035";ctx.fillRect(35,70,570,38);ctx.fillStyle="#a855f7";ctx.fillRect(290,62,60,54);ctx.fillStyle="#ffffff";ctx.font="13px sans-serif";ctx.fillText("TARGET ZONE",282,45);if(started){const p=Math.min(1,(now-roundAt)/1100),x=35+p*570;ctx.fillStyle="#22d3ee";ctx.shadowColor="#22d3ee";ctx.shadowBlur=15;ctx.fillRect(x-6,56,12,66);ctx.shadowBlur=0}}
