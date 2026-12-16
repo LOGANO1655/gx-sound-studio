@@ -2610,12 +2610,63 @@ function openMemberProfile(member){
   interests.textContent=member.interests||"No interests listed.";
   content.appendChild(interests);
 
+  const arcadeStats=document.createElement("section");
+  arcadeStats.style.cssText="margin-top:20px;padding:16px;border:1px solid #ffffff22;border-radius:14px;background:linear-gradient(140deg,#17142a,#24203a)";
+  const arcadeHeading=document.createElement("h3");
+  arcadeHeading.textContent="🎮 GX ARCADE PROFILE";
+  arcadeHeading.style.marginTop="0";
+  const arcadeLoading=document.createElement("p");
+  arcadeLoading.textContent="Loading arcade stats…";
+  arcadeStats.append(arcadeHeading,arcadeLoading);
+  content.appendChild(arcadeStats);
+
   $x("membersDrawer").classList.remove("show");
   $x("accountDrawer").classList.remove("show");
   $x("chatDrawer").classList.remove("show");
   $x("adminDrawer").classList.remove("show");
 
   $x("memberProfileDrawer").classList.add("show");
+  loadMemberArcadeStats(member,arcadeStats);
+}
+
+async function loadMemberArcadeStats(member,container){
+  const sb=window.gxSupabase;
+  if(!sb){container.lastChild.textContent="Arcade stats are unavailable.";return}
+  const {data,error}=await sb.from("gx_arcade_leaderboard_public")
+    .select("xp,coins,avatar,best_scores")
+    .eq("user_id",member.id).maybeSingle();
+  if(error||!data){container.lastChild.textContent="No arcade stats yet.";return}
+  const xp=Number(data.xp)||0,coins=Number(data.coins)||0,level=1+Math.floor(xp/100);
+  const stats=document.createElement("div");
+  stats.style.cssText="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0";
+  [["LEVEL",level.toLocaleString()],["XP",xp.toLocaleString()],["COINS",coins.toLocaleString()+" 🪙"]].forEach(([label,value])=>{
+    const tile=document.createElement("div");
+    tile.style.cssText="padding:10px 6px;text-align:center;background:#ffffff10;border-radius:10px;min-width:0";
+    const strong=document.createElement("strong");strong.textContent=value;strong.style.display="block";
+    const small=document.createElement("small");small.textContent=label;small.style.opacity=".72";
+    tile.append(strong,small);stats.appendChild(tile);
+  });
+  const avatar=data.avatar||{},appearance=avatar.appearance||{},equipped=avatar.equipped||{};
+  const companion=equipped.companions||"none";
+  const companionIcons={none:"🎮",drone:"🛸",bot:"🤖",ghost:"👻",fox:"🦊",slime:"🟢",dragon:"🐉",admin_cub:"🐻",admin_wisp:"✨",admin_dino:"🦖",cat:"🐱",admin_royaldragon:"🐲",admin_nebulafox:"🦊",admin_chronophoenix:"🔥",corgi:"🐶"};
+  const avatarRow=document.createElement("div");
+  avatarRow.style.cssText="display:flex;align-items:center;gap:12px;margin:12px 0;padding:10px;background:#ffffff0c;border-radius:12px";
+  const avatarBadge=document.createElement("div");
+  const outfitColor=/^#[0-9a-f]{6}$/i.test(appearance.outfitColor||"")?appearance.outfitColor:"#7164a8";
+  avatarBadge.style.cssText="width:58px;height:58px;flex:0 0 58px;border-radius:50%;display:grid;place-items:center;font-size:30px;background:radial-gradient(circle at 35% 30%,#ffffff88,"+outfitColor+")";
+  avatarBadge.textContent=companionIcons[companion]||"🎮";
+  const avatarInfo=document.createElement("div");
+  const avatarTitle=document.createElement("strong");avatarTitle.textContent="ARCADE AVATAR";
+  const avatarDetails=document.createElement("small");avatarDetails.style.display="block";
+  avatarDetails.textContent="Companion: "+companion.replaceAll("_"," ")+" · Outfit: "+(equipped.skins||appearance.outfit||"starter").replaceAll("_"," ");
+  avatarInfo.append(avatarTitle,avatarDetails);avatarRow.append(avatarBadge,avatarInfo);
+  const bestHeading=document.createElement("h4");bestHeading.textContent="GAME PERSONAL BESTS";
+  const best=data.best_scores||{};
+  const bestRows=[["rush","Rooftop Rush"],["snake","Snake Evolution"],["grid","Grid Wars"],["survival","Pulse Survival"],["dungeon","Rift Runner"],["mind","Rune Rush"],["arena","GX Arena"],["drift","Neon Drift"],["beat","Beat Blitz"],["forge","Pixel Forge"]]
+    .filter(([id])=>Number(best[id])>0);
+  const bestList=document.createElement("div");bestList.style.cssText="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px";
+  bestRows.forEach(([id,label])=>{const row=document.createElement("div");row.style.cssText="padding:7px 9px;background:#ffffff0b;border-radius:8px;font-size:12px;display:flex;justify-content:space-between;gap:8px";const l=document.createElement("span");l.textContent=label;const v=document.createElement("b");v.textContent=Number(best[id]).toLocaleString();row.append(l,v);bestList.appendChild(row)});
+  container.replaceChildren(arcadeHeading,stats,avatarRow,bestHeading,bestList);
 }
 
   function renderMembers(members){
