@@ -1404,7 +1404,7 @@ letter-spacing: .35px;
 #gxaCommandOutput{height:180px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#080910;border:1px solid #ffffff18;border-radius:9px;padding:12px;color:#d9d6e4;font:12px/1.6 ui-monospace,monospace;margin:12px 0}
 #gxaCommandLine{display:flex;gap:8px;align-items:center;background:#080910;border:1px solid #73517e;border-radius:9px;padding:8px}
 #gxaCommandLine span{color:#8dffbd;font:bold 13px ui-monospace,monospace}
-#gxaCommandInput{flex:1;min-width:0;background:transparent;border:0;outline:0;color:white;font:13px ui-monospace,monospace}
+#gxaCommandInput{display:block!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;position:static!important;flex:1 1 auto!important;width:100%!important;min-width:0!important;height:38px!important;padding:8px 10px!important;background:#080910!important;border:1px solid #ffffff25!important;border-radius:7px!important;outline:0!important;color:#fff!important;-webkit-text-fill-color:#fff!important;font:14px ui-monospace,monospace!important;caret-color:#8dffbd!important;z-index:2!important}#gxaCommandInput:focus{border-color:#c16be8!important;box-shadow:0 0 0 2px #a855f733!important}
 #gxaCommandSuggestions{display:flex;flex-direction:column;gap:4px;margin-top:7px;max-height:190px;overflow:auto}
 .gxa-command-suggestion{width:100%;text-align:left;background:#211b2d;color:#ddd;border:1px solid #ffffff12;border-radius:7px;padding:8px 10px;font:12px ui-monospace,monospace;cursor:pointer}
 .gxa-command-suggestion.active,.gxa-command-suggestion:hover{background:#463052;border-color:#c16be8;color:#fff}
@@ -1815,7 +1815,7 @@ letter-spacing: .35px;
    <pre id="gxaCommandOutput">GX CONTROL TERMINAL v1.0
 Type /help to view available commands.
 ↑ / ↓ history · Tab autocomplete · Enter run</pre>
-   <div id="gxaCommandLine"><span>&gt;</span><input id="gxaCommandInput" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="/help"></div>
+   <div id="gxaCommandLine"><span>&gt;</span><input id="gxaCommandInput" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type a command, e.g. /help" aria-label="GX admin command" inputmode="text"></div>
    <div id="gxaCommandSuggestions"></div>
    <div class="gxa-command-help">Examples: /give username coins 100 · /mute username 30 spam · /ban username reason</div>
   </div>
@@ -3985,9 +3985,17 @@ async function loadAdminEmailDirectory(){
  let gxAdminConsoleReady=false;
  function setupGXAdminConsole(){
    if(gxAdminConsoleReady)return;
-   gxAdminConsoleReady=true;
    const input=$x("gxaCommandInput"), output=$x("gxaCommandOutput"), suggestions=$x("gxaCommandSuggestions");
    if(!input||!output||!suggestions)return;
+   gxAdminConsoleReady=true;
+   input.disabled=false;
+   input.readOnly=false;
+   input.removeAttribute("disabled");
+   input.removeAttribute("readonly");
+   input.setAttribute("type","text");
+   input.style.pointerEvents="auto";
+   input.style.opacity="1";
+   input.addEventListener("click",()=>input.focus());
    let history=[],historyIndex=0,items=[],active=-1,requestNo=0;
    const print=(value,isError=false)=>{
      const line=document.createElement("div");
@@ -4034,6 +4042,7 @@ async function loadAdminEmailDirectory(){
      else if(e.key==="ArrowUp"&&!items.length&&history.length){e.preventDefault();historyIndex=Math.max(0,historyIndex-1);input.value=history[historyIndex]||"";refreshSuggestions();}
    });
    print("Authenticated as "+(isAdmin?"main admin":"moderator")+".");
+   if($x("adminDrawer")?.classList.contains("show"))requestAnimationFrame(()=>input.focus());
  }
 
  /* ANNOUNCEMENT CREATION */
@@ -4162,7 +4171,7 @@ async function loadAdminEmailDirectory(){
 </script>
   <!-- GX VERSION COUNTER -->
 <div id="gxVersion">
-  GX <span>v5.0</span>
+  GX <span>v5.1</span>
 </div>
 <script src="arcade.js"></script>
 </body>
