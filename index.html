@@ -4172,8 +4172,29 @@ async function loadAdminEmailDirectory(){
 </script>
   <!-- GX VERSION COUNTER -->
 <div id="gxVersion">
-  GX <span>v5.4</span>
+  GX <span>v5.5</span>
 </div>
 <script src="arcade.js"></script>
+<script>
+/* GX v5.5 launcher safety net: open the arcade even if its own click setup fails. */
+(function () {
+  const button = document.getElementById("gxArcadeLaunch");
+  if (!button) return;
+  button.addEventListener("click", function () {
+    let arcade = document.getElementById("gxArcade");
+    if (arcade) {
+      arcade.classList.add("open");
+      arcade.style.zIndex = "2147483000";
+      return;
+    }
+    arcade = document.createElement("section");
+    arcade.id = "gxArcadeLoadError";
+    arcade.style.cssText = "position:fixed;inset:0;z-index:2147483000;background:#090812;color:white;display:grid;place-items:center;padding:24px;font:16px Arial,sans-serif;text-align:center";
+    arcade.innerHTML = '<div style="max-width:520px"><h1>GX ARCADE</h1><p>The arcade files did not finish loading. Refresh GX and try again.</p><button id="gxArcadeRetry" style="padding:12px 20px;border:0;border-radius:9px;font-weight:bold;cursor:pointer">REFRESH GX</button></div>';
+    document.body.appendChild(arcade);
+    document.getElementById("gxArcadeRetry").addEventListener("click", function () { location.reload(); });
+  }, true);
+})();
+</script>
 </body>
 </html>
