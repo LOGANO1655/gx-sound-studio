@@ -2346,6 +2346,7 @@ function showToast(message) {
 
  function setSignedOutUI() {
    currentUser=null;
+   window.gxCurrentUser=null;
    currentProfile=null;
    isAdmin=false;
    isModerator=false;
@@ -2647,13 +2648,16 @@ list.appendChild(card);
      return;
    }
 
-   sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);\n   window.gxSupabase=sb;\n   window.gxCurrentUser=null;
+   sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+   window.gxSupabase=sb;
+   window.gxCurrentUser=null;
 
    const {data:{session},error}=await sb.auth.getSession();
    if(error)authMessage(error.message);
 
    if(session){
      currentUser=session.user;
+     window.gxCurrentUser=currentUser;
      try{await loadProfile();}
      catch(e){authMessage("Account setup issue: "+e.message);}
    }
@@ -2661,6 +2665,7 @@ list.appendChild(card);
    sb.auth.onAuthStateChange((_event,sessionNow)=>{
      if(sessionNow&&(!currentUser||currentUser.id!==sessionNow.user.id)){
        currentUser=sessionNow.user;
+       window.gxCurrentUser=currentUser;
        setTimeout(async()=>{
          try{await loadProfile();}
          catch(e){setSignedOutUI();authMessage("Profile setup issue: "+e.message);}
@@ -3780,7 +3785,9 @@ async function loadAdminEmailDirectory(){
 
       deleteButton.onclick=async()=>{
         const confirmed=confirm(
-          "PERMANENTLY DELETE "+(member.display_name||member.username||"this member")+"?\n\n"+
+          "PERMANENTLY DELETE "+(member.display_name||member.username||"this member")+"?
+
+"+
           "Their account and chat messages will be deleted. This cannot be undone."
         );
 
@@ -3796,7 +3803,9 @@ async function loadAdminEmailDirectory(){
           }
         );
         if(error||data?.error||!data?.success){
-  alert("DELETION FAILED:\n\n"+
+  alert("DELETION FAILED:
+
+"+
     (data?.error||error?.message||JSON.stringify(data)||"Unknown error")
   );
   deleteButton.disabled=false;
