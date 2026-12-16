@@ -281,10 +281,10 @@ function dungeon(g){
  const cv=$("riftCanvas"),hud=$("riftStatus");if(!cv||!hud)return;
  const ctx=cv.getContext("2d");if(!ctx){hud.textContent="RIFT RUNNER CANVAS COULD NOT START IN THIS BROWSER.";return}
  const W=12,H=8,T=60;
- let floor=1,hearts=3,moves=0,relics=0,pos={x:1,y:1},walls=new Set(),gems=[],enemies=[],exit={x:10,y:6},done=false,raf=0,last=0,particles=[],enemyClock=0;
+ let floor=1,hearts=3,moves=0,relics=0,pos={x:1,y:1},playerFrom={x:1,y:1},playerMoveAt=0,walls=new Set(),gems=[],enemies=[],exit={x:10,y:6},done=false,raf=0,last=0,particles=[],enemyClock=0;
  const key=(x,y)=>x+","+y,inside=(x,y)=>x>0&&y>0&&x<W-1&&y<H-1,blocked=(x,y)=>walls.has(key(x,y));
  function build(){
-  pos={x:1,y:1};enemyClock=0;moves=0;relics=0;done=false;particles=[];walls=new Set();
+  pos={x:1,y:1};playerFrom={x:1,y:1};playerMoveAt=performance.now();enemyClock=0;moves=0;relics=0;done=false;particles=[];walls=new Set();
   // A small number of decorative barriers; the main route to every relic stays open.
   [[4,2],[4,3],[7,1],[7,2],[2,5],[3,5],[8,5],[9,3]].forEach(([x,y])=>walls.add(key(x,y)));
   // Explicit corridors keep all three relics and the portal reachable.
@@ -305,13 +305,13 @@ function dungeon(g){
   // Portal is clearly visible, but only activates after all crystals are collected.
   const pulse=.5+.5*Math.sin(now/210);ctx.save();ctx.translate(exit.x*T+30,exit.y*T+30);ctx.shadowColor=relics===3?"#facc15":"#94a3b8";ctx.shadowBlur=18+16*pulse;ctx.strokeStyle=relics===3?"#fde68a":"#cbd5e1";ctx.lineWidth=6;ctx.beginPath();ctx.ellipse(0,0,19+3*pulse,25+3*pulse,0,0,Math.PI*2);ctx.stroke();ctx.fillStyle=relics===3?"#facc1544":"#64748b44";ctx.fill();ctx.restore();ctx.fillStyle="#fde68a";ctx.font="bold 11px system-ui";ctx.textAlign="center";ctx.fillText("PORTAL",exit.x*T+30,exit.y*T+49);
   enemies.forEach((e,n)=>{const q=Math.min(1,(now-(e.moveAt||0))/360),smooth=q*q*(3-2*q),x=((e.fx??e.x)+(e.x-(e.fx??e.x))*smooth)*T+30,y=((e.fy??e.y)+(e.y-(e.fy??e.y))*smooth)*T+30+Math.sin(now/135+e.phase)*5;ctx.save();ctx.translate(x,y);ctx.shadowColor="#fb416f";ctx.shadowBlur=24;ctx.fillStyle="#e11d65";ctx.beginPath();ctx.arc(0,0,18,0,Math.PI*2);ctx.fill();ctx.fillStyle="#fff1f2";ctx.beginPath();ctx.arc(-6,-4,4,0,Math.PI*2);ctx.arc(6,-4,4,0,Math.PI*2);ctx.fill();ctx.fillStyle="#4c0519";ctx.fillRect(-6,7,12,3);ctx.restore();ctx.fillStyle="#fda4af";ctx.font="bold 10px system-ui";ctx.textAlign="center";ctx.fillText("WRAITH",x,y+29)});
-  drawGXAvatar(ctx,pos.x*T+30,pos.y*T+30+Math.sin(now/110)*2,.95);
+  const pt=Math.min(1,(now-playerMoveAt)/165),pq=pt*pt*(3-2*pt),px=(playerFrom.x+(pos.x-playerFrom.x)*pq)*T+30,py=(playerFrom.y+(pos.y-playerFrom.y)*pq)*T+30+Math.sin(now/115)*2;drawGXAvatar(ctx,px,py,.95);
   particles.forEach(p=>{ctx.globalAlpha=Math.max(0,p.life/p.max);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,3,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1});
  }
  function enemyTurn(){enemies.forEach(e=>{const options=[[1,0],[-1,0],[0,1],[0,-1]].map(([dx,dy])=>({x:e.x+dx,y:e.y+dy})).filter(p=>inside(p.x,p.y)&&!blocked(p.x,p.y)&&!enemies.some(o=>o!==e&&o.x===p.x&&o.y===p.y)&&!(p.x===pos.x&&p.y===pos.y));options.sort((a,b)=>(Math.abs(a.x-pos.x)+Math.abs(a.y-pos.y))-(Math.abs(b.x-pos.x)+Math.abs(b.y-pos.y)));if(options.length&&Math.random()<.9){const n=options[0];e.fx=e.x;e.fy=e.y;e.x=n.x;e.y=n.y;e.moveAt=performance.now()}})}function attack(){if(done)return;const e=enemies.find(e=>Math.abs(e.x-pos.x)+Math.abs(e.y-pos.y)<=1);if(!e){status("NO WRAITH IN RANGE · MOVE NEXT TO ONE");gxAudio.fx("click");return}e.hp=(e.hp||2)-1;gxAudio.fx("hit");burst(e.x*T+30,e.y*T+30,e.hp<=0?"#facc15":"#fb7185");if(e.hp<=0){enemies=enemies.filter(x=>x!==e);gxAudio.fx("win");status("WRAITH DEFEATED · "+enemies.length+" LEFT")}else status("WRAITH HIT · "+e.hp+" HP LEFT");draw(performance.now())}function move(dx,dy){
   if(done)return;const nx=pos.x+dx,ny=pos.y+dy;if(!inside(nx,ny)||blocked(nx,ny))return;
   const enemy=enemies.find(e=>e.x===nx&&e.y===ny);if(enemy){status("WRAITH BLOCKS THE WAY · MOVE NEXT TO IT AND ATTACK");gxAudio.fx("click");return}
-  pos={x:nx,y:ny};moves++;
+  playerFrom={...pos};pos={x:nx,y:ny};playerMoveAt=performance.now();moves++;
   const gi=gems.findIndex(p=>p.x===nx&&p.y===ny);if(gi>=0){const got=gems.splice(gi,1)[0];relics++;gxAudio.fx("collect");burst(nx*T+30,ny*T+30,"#e879f9");status("RELIC "+got.id+" COLLECTED · "+relics+" / 3")}
   if(nx===exit.x&&ny===exit.y){if(relics<3){status("PORTAL SEALED · FIND THE "+(3-relics)+" REMAINING RELIC"+(3-relics===1?"":"S"));}else if(floor===3){done=true;gxAudio.fx("win");award("dungeon",300+hearts*60+Math.max(0,180-moves));status("YOU ESCAPED THE RIFT · SCORE SAVED")}else{floor++;build();status("FLOOR "+floor+" · NEW RELICS HAVE APPEARED");return}}
   if(!done)enemyTurn();if(hearts<=0){done=true;status("RUN OVER · PRESS NEW RUN")}else if(gems.length===0&&relics===3)status("ALL RELICS FOUND · ENTER THE GOLD PORTAL");draw(performance.now());
