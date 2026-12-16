@@ -64,7 +64,7 @@ function renderOnlineSnake(room,players,sb,user,refresh){
  }
  async function step(){if(closed||room.status!=="playing")return;const {data,error}=await sb.rpc("gx_arcade_snake_move",{p_room_id:room.id,p_direction:direction});if(error){$("onlineSnakeScores").textContent=error.message;return}if(data?.reason==="too_fast")return;lastDirection=direction;if(data?.alive===false){clearInterval(timer);$("onlineSnakeScores").textContent="You're out! Final score: "+(data.score||0)+" · Waiting for the match to finish.";}}
  window.addEventListener("keydown",key);$("onlineSnakeExit").onclick=()=>{closed=true;clearInterval(timer);window.removeEventListener("keydown",key);refresh()};
- draw();timer=setInterval(step,130);return ()=>{closed=true;clearInterval(timer);window.removeEventListener("keydown",key)};
+ draw();timer=setInterval(step,130);const stop=()=>{closed=true;clearInterval(timer);window.removeEventListener("keydown",key)};stop.update=(nextRoom,nextPlayers)=>{room=nextRoom;players=nextPlayers;draw()};return stop;
 }
 async function onlineLobby(){
  const sb=window.gxSupabase;if(!sb){alert("GX account connection is still loading.");return}
@@ -74,7 +74,7 @@ async function onlineLobby(){
  const status=t=>$("roomStatus").textContent=t;
  async function refresh(){
   if(!room)return;
-  const {data:r,error:re}=await sb.from("gx_arcade_rooms").select("id,code,is_public,mode,status,host_id,max_players").eq("id",room.id).single();
+  const {data:r,error:re}=await sb.from("gx_arcade_rooms").select("id,code,is_public,mode,status,host_id,max_players,snake_food").eq("id",room.id).single();
   if(re){status(re.message);return}
   const {data:p,error:pe}=await sb.from("gx_arcade_room_players").select("user_id,display_name,ready,team,score,alive,snake_body,snake_direction").eq("room_id",room.id).order("joined_at");
   if(pe){status(pe.message);return}
