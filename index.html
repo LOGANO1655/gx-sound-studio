@@ -2375,6 +2375,7 @@ function showToast(message) {
    currentProfile=null;
    isAdmin=false;
    isModerator=false;
+   window.gxIsAdmin=false;
    currentRoom=null;
    availableRooms=[];
 
@@ -2531,6 +2532,7 @@ $x("profileInterests").value=data.interests||"";
 
    isAdmin=!adminResult.error&&adminResult.data===true;
    isModerator=!moderatorResult.error&&moderatorResult.data===true;
+   window.gxIsAdmin=isAdmin;
 
    setSignedInUI(data);
    await loadCloudSettings();
@@ -4172,9 +4174,9 @@ async function loadAdminEmailDirectory(){
 </script>
   <!-- GX VERSION COUNTER -->
 <div id="gxVersion">
-  GX <span>v6.7</span>
+  GX <span>v6.8</span>
 </div>
-<script src="arcade.js?v=6.7"></script>
+<script src="arcade.js?v=6.8"></script>
 <script>
 /* GX v5.5 launcher safety net: open the arcade even if its own click setup fails. */
 (function () {
