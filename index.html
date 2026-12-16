@@ -1396,6 +1396,20 @@ letter-spacing: .35px;
   font-size: 11px;
   color: #aaa;
 }
+
+/* GX ADMIN COMMAND TERMINAL */
+#gxaCommandConsole{background:linear-gradient(145deg,#11101b,#171323);border:1px solid #5a426d;border-radius:14px;padding:15px;margin:16px 0;box-shadow:0 12px 35px #0007}
+#gxaCommandConsole .gxa-terminal-title{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:900;letter-spacing:1.5px;color:#f4d7ff}
+#gxaCommandConsole .gxa-terminal-status{font-size:10px;color:#8dffbd;letter-spacing:1px}
+#gxaCommandOutput{height:180px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#080910;border:1px solid #ffffff18;border-radius:9px;padding:12px;color:#d9d6e4;font:12px/1.6 ui-monospace,monospace;margin:12px 0}
+#gxaCommandLine{display:flex;gap:8px;align-items:center;background:#080910;border:1px solid #73517e;border-radius:9px;padding:8px}
+#gxaCommandLine span{color:#8dffbd;font:bold 13px ui-monospace,monospace}
+#gxaCommandInput{flex:1;min-width:0;background:transparent;border:0;outline:0;color:white;font:13px ui-monospace,monospace}
+#gxaCommandSuggestions{display:flex;flex-direction:column;gap:4px;margin-top:7px;max-height:190px;overflow:auto}
+.gxa-command-suggestion{width:100%;text-align:left;background:#211b2d;color:#ddd;border:1px solid #ffffff12;border-radius:7px;padding:8px 10px;font:12px ui-monospace,monospace;cursor:pointer}
+.gxa-command-suggestion.active,.gxa-command-suggestion:hover{background:#463052;border-color:#c16be8;color:#fff}
+.gxa-command-help{font-size:10px;color:#9e99aa;line-height:1.5;margin-top:8px}
+
 </style>
  <link rel="icon" type="image/png" sizes="192x192" href="./gx-icon-192.png">
 <link rel="apple-touch-icon" href="./gx-icon-512.png">
@@ -1795,6 +1809,16 @@ letter-spacing: .35px;
   <h3>CHAT REPORTS</h3>
   <div id="adminReports" class="extra-muted">Loading...</div>
  </div>
+  <div class="section" id="gxaCommandConsole">
+   <div class="gxa-terminal-title"><span>GX ADMIN TERMINAL</span><span class="gxa-terminal-status">● SECURE SESSION</span></div>
+   <div class="extra-muted">Minecraft-style commands. Suggestions are filtered by your permissions.</div>
+   <pre id="gxaCommandOutput">GX CONTROL TERMINAL v1.0
+Type /help to view available commands.
+↑ / ↓ history · Tab autocomplete · Enter run</pre>
+   <div id="gxaCommandLine"><span>&gt;</span><input id="gxaCommandInput" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="/help"></div>
+   <div id="gxaCommandSuggestions"></div>
+   <div class="gxa-command-help">Examples: /give username coins 100 · /mute username 30 spam · /ban username reason</div>
+  </div>
 </div>
 
 <!-- TV GLITCH OVERLAY -->
@@ -3823,6 +3847,7 @@ async function loadAdminEmailDirectory(){
 
  async function loadAdminPanel(){
    if(!isAdmin&&!isModerator)return;
+   setupGXAdminConsole();
 
    const [members,messages,reports]=await Promise.all([
      sb.from("profiles")
@@ -3955,6 +3980,62 @@ async function loadAdminEmailDirectory(){
    }
  }
 
+
+ /* GX ADMIN COMMAND TERMINAL */
+ let gxAdminConsoleReady=false;
+ function setupGXAdminConsole(){
+   if(gxAdminConsoleReady)return;
+   gxAdminConsoleReady=true;
+   const input=$x("gxaCommandInput"), output=$x("gxaCommandOutput"), suggestions=$x("gxaCommandSuggestions");
+   if(!input||!output||!suggestions)return;
+   let history=[],historyIndex=0,items=[],active=-1,requestNo=0;
+   const print=(value,isError=false)=>{
+     const line=document.createElement("div");
+     line.textContent=(isError?"✖ ":"› ")+String(value||"");
+     line.style.color=isError?"#ff8ea3":"#d9d6e4";
+     output.append(line);output.scrollTop=output.scrollHeight;
+   };
+   const showSuggestions=list=>{
+     items=list||[];active=items.length?0:-1;suggestions.innerHTML="";
+     items.forEach((item,index)=>{
+       const b=document.createElement("button");b.type="button";b.className="gxa-command-suggestion"+(index===active?" active":"");
+       b.textContent=item.label||item.value;b.onclick=()=>applySuggestion(index);suggestions.append(b);
+     });
+   };
+   const applySuggestion=index=>{
+     const item=items[index];if(!item)return;
+     const raw=input.value;
+     if(String(item.value).startsWith("/"))input.value=item.value+" ";
+     else{const split=raw.lastIndexOf(" ");input.value=raw.slice(0,split+1)+item.value+" ";}
+     input.focus();refreshSuggestions();
+   };
+   const refreshSuggestions=async()=>{
+     const seq=++requestNo;
+     if(!input.value.trim()){showSuggestions([]);return;}
+     const {data,error}=await sb.functions.invoke("gx-admin-command",{body:{action:"suggest",input:input.value}});
+     if(seq!==requestNo)return;
+     if(error||data?.error){showSuggestions([]);return;}
+     showSuggestions(data?.suggestions||[]);
+   };
+   const run=async()=>{
+     const command=input.value.trim();if(!command)return;
+     history.push(command);historyIndex=history.length;print(command);input.value="";showSuggestions([]);
+     const {data,error}=await sb.functions.invoke("gx-admin-command",{body:{action:"execute",command}});
+     if(error||data?.error){print(data?.error||error?.message||"Command failed.",true);return;}
+     print(data?.message||"Command completed.");
+     if(command.toLowerCase().startsWith("/announce")||command.toLowerCase().startsWith("/broadcast"))loadAnnouncements();
+   };
+   input.addEventListener("input",refreshSuggestions);
+   input.addEventListener("keydown",e=>{
+     if(e.key==="ArrowDown"&&items.length){e.preventDefault();active=(active+1)%items.length;[...suggestions.children].forEach((b,i)=>b.classList.toggle("active",i===active));}
+     else if(e.key==="ArrowUp"&&items.length){e.preventDefault();active=(active-1+items.length)%items.length;[...suggestions.children].forEach((b,i)=>b.classList.toggle("active",i===active));}
+     else if(e.key==="Tab"&&items.length){e.preventDefault();applySuggestion(active>=0?active:0);}
+     else if(e.key==="Enter"){e.preventDefault();if(items.length&&active>=0&&!input.value.trim().endsWith(" "))applySuggestion(active);else run();}
+     else if(e.key==="ArrowUp"&&!items.length&&history.length){e.preventDefault();historyIndex=Math.max(0,historyIndex-1);input.value=history[historyIndex]||"";refreshSuggestions();}
+   });
+   print("Authenticated as "+(isAdmin?"main admin":"moderator")+".");
+ }
+
  /* ANNOUNCEMENT CREATION */
 
  $x("postAnnouncement").onclick=async()=>{
@@ -4081,7 +4162,7 @@ async function loadAdminEmailDirectory(){
 </script>
   <!-- GX VERSION COUNTER -->
 <div id="gxVersion">
-  GX <span>v4.0</span>
+  GX <span>v4.1</span>
 </div>
 <script src="arcade.js"></script>
 </body>
