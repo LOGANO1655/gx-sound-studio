@@ -53,7 +53,7 @@ function arena(g){open(g,'<p class="gxamut">Wait for GO, then click as quickly a
 async function onlineLobby(){
  const sb=window.gxSupabase;if(!sb){alert("GX account connection is still loading.");return}
  const {data:{user}}=await sb.auth.getUser();if(!user){alert("Sign in to GX before using online rooms.");return}
- open(["snake","🐍","SNAKE EVOLUTION"],'<h3>ONLINE MULTIPLAYER</h3><p class="gxamut">Public matchmaking or private six-character room codes. Up to 12 players.</p><label for="roomMode">GAME MODE</label><select id="roomMode" class="gxabtn"><option value="classic_battle">Classic Battle</option><option value="coin_rush">Coin Rush</option><option value="team_survival">Team Survival</option></select><div class="gxa-actions"><button class="gxabtn gxaprimary" id="roomPublic">QUICK JOIN PUBLIC</button><button class="gxabtn" id="roomPrivate">CREATE PRIVATE ROOM</button></div><div class="gxa-actions"><input id="roomCodeInput" maxlength="6" placeholder="ROOM CODE" style="padding:10px;width:150px;text-transform:uppercase"><button class="gxabtn" id="roomJoin">JOIN CODE</button></div><div id="roomStatus" class="gxascore"></div><div id="roomLobby"></div>');
+ open(["snake","🐍","SNAKE EVOLUTION"],'<h3>ONLINE MULTIPLAYER</h3><p class="gxamut">Public matchmaking or private six-character room codes. Up to 12 players.</p><label for="roomMode">PRIVATE ROOM GAME MODE</label><select id="roomMode" class="gxabtn"><option value="classic_battle">Classic Battle</option><option value="coin_rush">Coin Rush</option><option value="team_survival">Team Survival</option></select><div class="gxa-actions"><button class="gxabtn gxaprimary" id="roomPublic">QUICK JOIN PUBLIC</button><button class="gxabtn" id="roomPrivate">CREATE PRIVATE ROOM</button></div><div class="gxa-actions"><input id="roomCodeInput" maxlength="6" placeholder="ROOM CODE" style="padding:10px;width:150px;text-transform:uppercase"><button class="gxabtn" id="roomJoin">JOIN CODE</button></div><div id="roomStatus" class="gxascore"></div><div id="roomLobby"></div>');
  let room=null,channel=null;
  const status=t=>$("roomStatus").textContent=t;
  async function refresh(){
@@ -69,7 +69,7 @@ async function onlineLobby(){
   if(r.status==="playing")status("MATCH STARTED — lobby is ready. Real-time competitive Snake gameplay still needs its authoritative game server.");
  }
  async function joinRpc(name,args){status("Connecting…");const {data,error}=await sb.rpc(name,args);if(error){status(error.message);return}room=data?.[0];if(!room){status("No room was returned.");return}if(channel)sb.removeChannel(channel);channel=sb.channel("gx-arcade-room-"+room.id).on("postgres_changes",{event:"*",schema:"public",table:"gx_arcade_room_players",filter:"room_id=eq."+room.id},refresh).on("postgres_changes",{event:"*",schema:"public",table:"gx_arcade_rooms",filter:"id=eq."+room.id},refresh).subscribe();status("Room connected.");refresh()}
- $("roomPublic").onclick=()=>joinRpc("gx_arcade_join_public_room",{p_mode:$("roomMode").value});
+ $("roomPublic").onclick=()=>joinRpc("gx_arcade_join_public_room",{});
  $("roomPrivate").onclick=()=>joinRpc("gx_arcade_create_room",{p_is_public:false,p_mode:$("roomMode").value});
  $("roomJoin").onclick=()=>joinRpc("gx_arcade_join_room",{p_code:$("roomCodeInput").value.trim().toUpperCase()});
 }
