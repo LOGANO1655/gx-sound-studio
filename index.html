@@ -2346,6 +2346,7 @@ function showToast(message) {
 
  function setSignedOutUI() {
    currentUser=null;
+   window.gxCurrentUser=null;
    currentProfile=null;
    isAdmin=false;
    isModerator=false;
@@ -2648,12 +2649,15 @@ list.appendChild(card);
    }
 
    sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+   window.gxSupabase=sb;
+   window.gxCurrentUser=null;
 
    const {data:{session},error}=await sb.auth.getSession();
    if(error)authMessage(error.message);
 
    if(session){
      currentUser=session.user;
+     window.gxCurrentUser=currentUser;
      try{await loadProfile();}
      catch(e){authMessage("Account setup issue: "+e.message);}
    }
@@ -2661,6 +2665,7 @@ list.appendChild(card);
    sb.auth.onAuthStateChange((_event,sessionNow)=>{
      if(sessionNow&&(!currentUser||currentUser.id!==sessionNow.user.id)){
        currentUser=sessionNow.user;
+       window.gxCurrentUser=currentUser;
        setTimeout(async()=>{
          try{await loadProfile();}
          catch(e){setSignedOutUI();authMessage("Profile setup issue: "+e.message);}
@@ -4078,5 +4083,6 @@ async function loadAdminEmailDirectory(){
 <div id="gxVersion">
   GX <span>v3.3</span>
 </div>
+<script src="arcade.js"></script>
 </body>
 </html>
