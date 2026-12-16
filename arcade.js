@@ -170,7 +170,7 @@ function dungeon(g){
  const key=(x,y)=>x+","+y,inside=(x,y)=>x>0&&y>0&&x<W-1&&y<H-1,blocked=(x,y)=>walls.has(key(x,y));
  function build(){
   pos={x:1,y:1};moves=0;relics=0;done=false;particles=[];walls=new Set();
-  for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){if(Math.random()<.16&&!(x<4&&y<4)&&!(x>8&&y>4))walls.add(key(x,y))}
+  [[4,1],[4,2],[4,4],[7,2],[7,3],[2,5],[3,5],[9,3],[9,4]].forEach(([x,y])=>walls.add(key(x,y)))
   [[1,1],[2,1],[3,1],[3,2],[3,3],[4,3],[5,3],[6,3],[6,4],[7,4],[8,4],[8,5],[9,5],[10,5],[10,6]].forEach(([x,y])=>walls.delete(key(x,y)));
   gems=[];while(gems.length<3){const p={x:1+Math.random()*10|0,y:1+Math.random()*6|0};if(!blocked(p.x,p.y)&&!(p.x===1&&p.y===1)&&!(p.x===10&&p.y===6)&&!gems.some(q=>q.x===p.x&&q.y===p.y))gems.push(p)}
   enemies=[];while(enemies.length<floor+1){const p={x:5+Math.random()*5|0,y:1+Math.random()*5|0};if(!blocked(p.x,p.y)&&!(p.x===10&&p.y===6)&&!gems.some(q=>q.x===p.x&&q.y===p.y)&&!enemies.some(q=>q.x===p.x&&q.y===p.y))enemies.push(p)}
