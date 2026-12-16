@@ -281,16 +281,16 @@ function dungeon(g){
  const cv=$("riftCanvas"),hud=$("riftStatus");if(!cv||!hud)return;
  const ctx=cv.getContext("2d");if(!ctx){hud.textContent="RIFT RUNNER CANVAS COULD NOT START IN THIS BROWSER.";return}
  const W=12,H=8,T=60;
- let floor=1,hearts=3,moves=0,relics=0,pos={x:1,y:1},walls=new Set(),gems=[],enemies=[],exit={x:10,y:6},done=false,raf=0,last=0,particles=[];
+ let floor=1,hearts=3,moves=0,relics=0,pos={x:1,y:1},walls=new Set(),gems=[],enemies=[],exit={x:10,y:6},done=false,raf=0,last=0,particles=[],enemyClock=0;
  const key=(x,y)=>x+","+y,inside=(x,y)=>x>0&&y>0&&x<W-1&&y<H-1,blocked=(x,y)=>walls.has(key(x,y));
  function build(){
-  pos={x:1,y:1};moves=0;relics=0;done=false;particles=[];walls=new Set();
+  pos={x:1,y:1};enemyClock=0;moves=0;relics=0;done=false;particles=[];walls=new Set();
   // A small number of decorative barriers; the main route to every relic stays open.
   [[4,2],[4,3],[7,1],[7,2],[2,5],[3,5],[8,5],[9,3]].forEach(([x,y])=>walls.add(key(x,y)));
   // Explicit corridors keep all three relics and the portal reachable.
   [[2,1],[3,1],[3,2],[3,3],[4,1],[5,1],[5,2],[5,3],[6,1],[6,2],[6,3],[7,3],[8,3],[8,4],[8,6],[9,5],[9,6],[10,5],[10,6]].forEach(([x,y])=>walls.delete(key(x,y)));
   gems=[{x:3,y:1,id:1},{x:6,y:3,id:2},{x:10,y:5,id:3}];
-  enemies=[{x:5,y:2,phase:0},{x:8,y:4,phase:1},{x:10,y:2,phase:2}].slice(0,Math.min(3,floor+1));
+  enemies=[{x:5,y:2,fx:5,fy:2,moveAt:0,phase:0,hp:2},{x:8,y:4,fx:8,fy:4,moveAt:0,phase:1,hp:2},{x:10,y:2,fx:10,fy:2,moveAt:0,phase:2,hp:2}].slice(0,Math.min(3,floor+1));
   status("THREE RELICS ARE GLOWING ON THE MAP · FIND THEM!");
   draw(performance.now());
  }
@@ -304,14 +304,11 @@ function dungeon(g){
   gems.forEach((p,n)=>{const bob=Math.sin(now/180+n)*4,x=p.x*T+30,y=p.y*T+30+bob;ctx.save();ctx.translate(x,y);ctx.shadowColor="#d8b4fe";ctx.shadowBlur=28;ctx.fillStyle="#f0abfc";ctx.beginPath();ctx.moveTo(0,-19);ctx.lineTo(14,0);ctx.lineTo(0,19);ctx.lineTo(-14,0);ctx.closePath();ctx.fill();ctx.shadowBlur=0;ctx.fillStyle="#4c1d95";ctx.font="bold 14px system-ui";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(String(p.id),0,1);ctx.restore();ctx.fillStyle="#f5d0fe";ctx.font="bold 11px system-ui";ctx.textAlign="center";ctx.fillText("RELIC",x,y+27)});
   // Portal is clearly visible, but only activates after all crystals are collected.
   const pulse=.5+.5*Math.sin(now/210);ctx.save();ctx.translate(exit.x*T+30,exit.y*T+30);ctx.shadowColor=relics===3?"#facc15":"#94a3b8";ctx.shadowBlur=18+16*pulse;ctx.strokeStyle=relics===3?"#fde68a":"#cbd5e1";ctx.lineWidth=6;ctx.beginPath();ctx.ellipse(0,0,19+3*pulse,25+3*pulse,0,0,Math.PI*2);ctx.stroke();ctx.fillStyle=relics===3?"#facc1544":"#64748b44";ctx.fill();ctx.restore();ctx.fillStyle="#fde68a";ctx.font="bold 11px system-ui";ctx.textAlign="center";ctx.fillText("PORTAL",exit.x*T+30,exit.y*T+49);
-  enemies.forEach((e,n)=>{const bob=Math.sin(now/145+e.phase)*4,x=e.x*T+30,y=e.y*T+30+bob;ctx.save();ctx.translate(x,y);ctx.shadowColor="#fb416f";ctx.shadowBlur=24;ctx.fillStyle="#e11d65";ctx.beginPath();ctx.arc(0,0,18,0,Math.PI*2);ctx.fill();ctx.fillStyle="#fff1f2";ctx.beginPath();ctx.arc(-6,-4,4,0,Math.PI*2);ctx.arc(6,-4,4,0,Math.PI*2);ctx.fill();ctx.fillStyle="#4c0519";ctx.fillRect(-6,7,12,3);ctx.restore();ctx.fillStyle="#fda4af";ctx.font="bold 10px system-ui";ctx.textAlign="center";ctx.fillText("WRAITH",x,y+29)});
+  enemies.forEach((e,n)=>{const q=Math.min(1,(now-(e.moveAt||0))/360),smooth=q*q*(3-2*q),x=((e.fx??e.x)+(e.x-(e.fx??e.x))*smooth)*T+30,y=((e.fy??e.y)+(e.y-(e.fy??e.y))*smooth)*T+30+Math.sin(now/135+e.phase)*5;ctx.save();ctx.translate(x,y);ctx.shadowColor="#fb416f";ctx.shadowBlur=24;ctx.fillStyle="#e11d65";ctx.beginPath();ctx.arc(0,0,18,0,Math.PI*2);ctx.fill();ctx.fillStyle="#fff1f2";ctx.beginPath();ctx.arc(-6,-4,4,0,Math.PI*2);ctx.arc(6,-4,4,0,Math.PI*2);ctx.fill();ctx.fillStyle="#4c0519";ctx.fillRect(-6,7,12,3);ctx.restore();ctx.fillStyle="#fda4af";ctx.font="bold 10px system-ui";ctx.textAlign="center";ctx.fillText("WRAITH",x,y+29)});
   drawGXAvatar(ctx,pos.x*T+30,pos.y*T+30+Math.sin(now/110)*2,.95);
   particles.forEach(p=>{ctx.globalAlpha=Math.max(0,p.life/p.max);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,3,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1});
  }
- function enemyTurn(){
-  enemies.forEach(e=>{const options=[[1,0],[-1,0],[0,1],[0,-1]].map(([dx,dy])=>({x:e.x+dx,y:e.y+dy})).filter(p=>inside(p.x,p.y)&&!blocked(p.x,p.y)&&!enemies.some(o=>o!==e&&o.x===p.x&&o.y===p.y));options.sort((a,b)=>(Math.abs(a.x-pos.x)+Math.abs(a.y-pos.y))-(Math.abs(b.x-pos.x)+Math.abs(b.y-pos.y)));if(options.length){const next=options[0];if(Math.abs(next.x-pos.x)+Math.abs(next.y-pos.y)<=1){hearts--;burst(pos.x*T+30,pos.y*T+30,"#fb7185");e.x=10;e.y=1;status("A WRAITH CAUGHT UP · HEART LOST")}else if(Math.random()<.75){e.x=next.x;e.y=next.y}}});
- }
- function attack(){if(done)return;const e=enemies.find(e=>Math.abs(e.x-pos.x)+Math.abs(e.y-pos.y)<=1);if(!e){status("NO WRAITH IN RANGE · MOVE NEXT TO ONE");gxAudio.fx("click");return}e.hp=(e.hp||2)-1;gxAudio.fx("hit");burst(e.x*T+30,e.y*T+30,e.hp<=0?"#facc15":"#fb7185");if(e.hp<=0){enemies=enemies.filter(x=>x!==e);gxAudio.fx("win");status("WRAITH DEFEATED · "+enemies.length+" LEFT")}else status("WRAITH HIT · "+e.hp+" HP LEFT");draw(performance.now())}function move(dx,dy){
+ function enemyTurn(){enemies.forEach(e=>{const options=[[1,0],[-1,0],[0,1],[0,-1]].map(([dx,dy])=>({x:e.x+dx,y:e.y+dy})).filter(p=>inside(p.x,p.y)&&!blocked(p.x,p.y)&&!enemies.some(o=>o!==e&&o.x===p.x&&o.y===p.y)&&!(p.x===pos.x&&p.y===pos.y));options.sort((a,b)=>(Math.abs(a.x-pos.x)+Math.abs(a.y-pos.y))-(Math.abs(b.x-pos.x)+Math.abs(b.y-pos.y)));if(options.length&&Math.random()<.9){const n=options[0];e.fx=e.x;e.fy=e.y;e.x=n.x;e.y=n.y;e.moveAt=performance.now()}})}function attack(){if(done)return;const e=enemies.find(e=>Math.abs(e.x-pos.x)+Math.abs(e.y-pos.y)<=1);if(!e){status("NO WRAITH IN RANGE · MOVE NEXT TO ONE");gxAudio.fx("click");return}e.hp=(e.hp||2)-1;gxAudio.fx("hit");burst(e.x*T+30,e.y*T+30,e.hp<=0?"#facc15":"#fb7185");if(e.hp<=0){enemies=enemies.filter(x=>x!==e);gxAudio.fx("win");status("WRAITH DEFEATED · "+enemies.length+" LEFT")}else status("WRAITH HIT · "+e.hp+" HP LEFT");draw(performance.now())}function move(dx,dy){
   if(done)return;const nx=pos.x+dx,ny=pos.y+dy;if(!inside(nx,ny)||blocked(nx,ny))return;
   const enemy=enemies.find(e=>e.x===nx&&e.y===ny);if(enemy){status("WRAITH BLOCKS THE WAY · MOVE NEXT TO IT AND ATTACK");gxAudio.fx("click");return}
   pos={x:nx,y:ny};moves++;
@@ -321,7 +318,7 @@ function dungeon(g){
  }
  const dirs={ArrowUp:[0,-1],w:[0,-1],ArrowDown:[0,1],s:[0,1],ArrowLeft:[-1,0],a:[-1,0],ArrowRight:[1,0],d:[1,0]};
  const keydown=e=>{if(!root.classList.contains("open")||$("gxaGame").hidden)return;if(dirs[e.key]){e.preventDefault();move(...dirs[e.key])}else if(e.code==="Space"){e.preventDefault();attack()}};
- function animate(now){if(!root.classList.contains("open")||!$("riftCanvas"))return;const dt=Math.min(.04,(now-last)/1000||0);last=now;particles.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt});particles=particles.filter(p=>p.life>0);draw(now);raf=requestAnimationFrame(animate)}
+ function animate(now){if(!root.classList.contains("open")||!$("riftCanvas"))return;const dt=Math.min(.04,(now-last)/1000||0);last=now;particles.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt});particles=particles.filter(p=>p.life>0);enemyClock+=dt;if(enemyClock>1.15&&!done){enemyClock=0;enemyTurn()}draw(now);raf=requestAnimationFrame(animate)}
  window.addEventListener("keydown",keydown);$("riftUp").onclick=()=>move(0,-1);$("riftDown").onclick=()=>move(0,1);$("riftLeft").onclick=()=>move(-1,0);$("riftRight").onclick=()=>move(1,0);$("riftAttack").onclick=attack;$("riftRestart").onclick=()=>{floor=1;hearts=3;build()};$("gxaBack").onclick=()=>{cancelAnimationFrame(raf);window.removeEventListener("keydown",keydown);home()};build();last=performance.now();raf=requestAnimationFrame(animate);
 }
 function grid(g){
