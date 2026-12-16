@@ -3233,50 +3233,17 @@ async function searchInviteUsers(query){
     return;
   }
 
-  // Match either the public display name OR the @username.
-  // Run separate safe queries, then merge duplicate profiles.
-  const searchTerm = query.replace(/[\\%_]/g, "\\  const {data,error} = await sb
-    .from("profiles")
-    .select("username,display_name")
-    .ilike("username",query+"%")
-    .limit(6);
-
-  if(error || !data?.length){
-    box.style.display = "none";
-    box.innerHTML = "";
-    return;
-  }
-
-  box.innerHTML = "";
-
-  data.forEach(profile=>{
-    const option = document.createElement("div");
-    option.className = "mention-option";
-
-    const username = document.createElement("strong");
-    username.textContent = "@"+(profile.display_name || profile.username);
-
-    const display = document.createElement("span");
-    display.textContent = "";
-    option.append(username,display);
-
-    option.onclick = ()=>{
-      $x("inviteUsername").value = profile.username;
-      box.style.display = "none";
-      box.innerHTML = "";
-    };
-
-    box.append(option);
-  });");
+  // Search both public identity fields so either one finds the same member.
+  const searchTerm = query.replaceAll("%","\\%").replaceAll("_","\\_");
   const [byUsername,byName] = await Promise.all([
     sb.from("profiles")
       .select("username,display_name")
       .ilike("username","%"+searchTerm+"%")
-      .limit(6),
+      .limit(8),
     sb.from("profiles")
       .select("username,display_name")
       .ilike("display_name","%"+searchTerm+"%")
-      .limit(6)
+      .limit(8)
   ]);
 
   if(byUsername.error || byName.error){
@@ -3289,8 +3256,7 @@ async function searchInviteUsers(query){
     ...(byUsername.data||[]),
     ...(byName.data||[])
   ].filter(profile=>profile.username)
-    .map(profile=>[profile.username,profile])).values()]
-    .slice(0,8);
+    .map(profile=>[profile.username,profile])).values()].slice(0,8);
 
   if(!data.length){
     box.style.display = "none";
@@ -3323,7 +3289,6 @@ async function searchInviteUsers(query){
 
   box.style.display = "block";
 }
-
 $x("inviteUsername").addEventListener("input",()=>{
   const query = $x("inviteUsername").value.trim().replace(/^@/,"");
 
