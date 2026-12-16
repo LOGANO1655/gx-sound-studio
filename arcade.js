@@ -50,23 +50,39 @@ function grid(g){open(g,'<p class="gxamut">Place towers on empty squares. Every 
 function survival(g){open(g,'<p class="gxamut">Hit the target before it disappears. Five waves, getting faster.</p><div class="gxascore" id="vs">Hits: 0 / 5</div><div id="vt" style="min-height:130px;display:grid;place-items:center"></div><button class="gxabtn gxaprimary" id="vstart">START WAVES</button>');let hits=0,w=0;function next(){if(++w>5){award("survival",hits*20);$("vt").textContent="WAVES COMPLETE";return}let done=false;$("vt").innerHTML='<button class="gxabtn gxaprimary" style="font-size:28px;padding:25px" id="vh">⚡</button>';let timeout=setTimeout(()=>{if(!done){$("vt").textContent="MISSED";setTimeout(next,400)}},Math.max(450,1600-w*200));$("vh").onclick=()=>{if(done)return;done=true;clearTimeout(timeout);hits++;$("vs").textContent="Hits: "+hits+" / 5";setTimeout(next,300)}}$("vstart").onclick=()=>{hits=0;w=0;next()}}
 function arena(g){open(g,'<p class="gxamut">Wait for GO, then click as quickly as possible.</p><div class="gxascore" id="as">Ready?</div><button class="gxabtn gxaprimary" id="ab">BEGIN TRIAL</button>');let t;function begin(){clearTimeout(t);$("as").textContent="WAIT...";$("ab").disabled=true;t=setTimeout(()=>{$("as").textContent="GO!";let start=performance.now();$("ab").disabled=false;$("ab").textContent="CLICK!";$("ab").onclick=()=>{let ms=Math.round(performance.now()-start);$("as").textContent="Reaction time: "+ms+" ms";award("arena",Math.max(1,1000-ms));$("ab").textContent="TRY AGAIN";$("ab").onclick=begin}},800+Math.random()*2200)}$("ab").onclick=begin}
 
+function renderOnlineSnake(room,players,sb,user,refresh){
+ const host=$("roomLobby");if(!host)return;
+ host.innerHTML='<h3>🐍 LIVE SNAKE MATCH</h3><p class="gxamut">Move with WASD or arrow keys. Other players update live.</p><canvas id="onlineSnakeCanvas" class="gxacanvas" width="600" height="600" style="max-width:100%"></canvas><div id="onlineSnakeScores" class="gxascore"></div><button class="gxabtn" id="onlineSnakeExit">BACK TO LOBBY</button>';
+ const canvas=$("onlineSnakeCanvas"),ctx=canvas.getContext("2d");let direction="right",lastDirection="right",timer=null,closed=false;
+ const colors=["#a855f7","#22d3ee","#f97316","#84cc16","#ec4899","#facc15","#60a5fa","#fb7185","#34d399","#c084fc","#fda4af","#38bdf8"];
+ function key(e){const m={ArrowUp:"up",w:"up",ArrowDown:"down",s:"down",ArrowLeft:"left",a:"left",ArrowRight:"right",d:"right"};const d=m[e.key];if(!d)return;e.preventDefault();if((lastDirection==="up"&&d==="down")||(lastDirection==="down"&&d==="up")||(lastDirection==="left"&&d==="right")||(lastDirection==="right"&&d==="left"))return;direction=d}
+ function draw(){
+  if(closed)return;ctx.fillStyle="#090912";ctx.fillRect(0,0,600,600);ctx.strokeStyle="#17172a";for(let n=0;n<=20;n++){ctx.beginPath();ctx.moveTo(n*30,0);ctx.lineTo(n*30,600);ctx.moveTo(0,n*30);ctx.lineTo(600,n*30);ctx.stroke()}
+  const food=room.snake_food||{x:10,y:10};ctx.fillStyle="#fb315b";ctx.fillRect(food.x*30+5,food.y*30+5,20,20);
+  players.forEach((p,i)=>{const body=p.snake_body||[];ctx.fillStyle=colors[i%colors.length];body.forEach((part,j)=>ctx.fillRect(part.x*30+(j?3:1),part.y*30+(j?3:1),30-(j?6:2),30-(j?6:2)))});
+  $("onlineSnakeScores").innerHTML=players.map((p,i)=>'<p>'+String(p.display_name).replace(/[&<>"]/g,"")+' — '+p.score+' points'+(p.alive?"":" · OUT")+(p.user_id===user.id?" (YOU)":"")+'</p>').join("");
+ }
+ async function step(){if(closed||room.status!=="playing")return;const {data,error}=await sb.rpc("gx_arcade_snake_move",{p_room_id:room.id,p_direction:direction});if(error){$("onlineSnakeScores").textContent=error.message;return}if(data?.reason==="too_fast")return;lastDirection=direction;if(data?.alive===false){clearInterval(timer);$("onlineSnakeScores").textContent="You're out! Final score: "+(data.score||0)+" · Waiting for the match to finish.";}}
+ window.addEventListener("keydown",key);$("onlineSnakeExit").onclick=()=>{closed=true;clearInterval(timer);window.removeEventListener("keydown",key);refresh()};
+ draw();timer=setInterval(step,130);return ()=>{closed=true;clearInterval(timer);window.removeEventListener("keydown",key)};
+}
 async function onlineLobby(){
  const sb=window.gxSupabase;if(!sb){alert("GX account connection is still loading.");return}
  const {data:{user}}=await sb.auth.getUser();if(!user){alert("Sign in to GX before using online rooms.");return}
  open(["snake","🐍","SNAKE EVOLUTION"],'<h3>ONLINE MULTIPLAYER</h3><p class="gxamut">Public matchmaking or private six-character room codes. Up to 12 players.</p><label for="roomMode">PRIVATE ROOM GAME MODE</label><select id="roomMode" class="gxabtn"><option value="classic_battle">Classic Battle</option><option value="coin_rush">Coin Rush</option><option value="team_survival">Team Survival</option></select><div class="gxa-actions"><button class="gxabtn gxaprimary" id="roomPublic">QUICK JOIN PUBLIC</button><button class="gxabtn" id="roomPrivate">CREATE PRIVATE ROOM</button></div><div class="gxa-actions"><input id="roomCodeInput" maxlength="6" placeholder="ROOM CODE" style="padding:10px;width:150px;text-transform:uppercase"><button class="gxabtn" id="roomJoin">JOIN CODE</button></div><div id="roomStatus" class="gxascore"></div><div id="roomLobby"></div>');
- let room=null,channel=null;
+ let room=null,channel=null,stopOnlineGame=null;
  const status=t=>$("roomStatus").textContent=t;
  async function refresh(){
   if(!room)return;
   const {data:r,error:re}=await sb.from("gx_arcade_rooms").select("id,code,is_public,mode,status,host_id,max_players").eq("id",room.id).single();
   if(re){status(re.message);return}
-  const {data:p,error:pe}=await sb.from("gx_arcade_room_players").select("user_id,display_name,ready,team,score,alive").eq("room_id",room.id).order("joined_at");
+  const {data:p,error:pe}=await sb.from("gx_arcade_room_players").select("user_id,display_name,ready,team,score,alive,snake_body,snake_direction").eq("room_id",room.id).order("joined_at");
   if(pe){status(pe.message);return}
   $("roomLobby").innerHTML='<p>Room <b>'+r.code+'</b> · '+(r.is_public?"PUBLIC":"PRIVATE")+' · '+r.mode+' · '+p.length+'/'+r.max_players+' players</p>'+p.map(x=>'<p>'+x.display_name.replace(/[&<>"]/g,"")+' — '+(x.ready?"READY":"NOT READY")+(x.user_id===user.id?" (YOU)":"")+'</p>').join("")+'<div class="gxa-actions"><button class="gxabtn" id="roomReady">TOGGLE READY</button><button class="gxabtn gxaprimary" id="roomStart">HOST: START MATCH</button><button class="gxabtn" id="roomLeave">LEAVE ROOM</button></div>';
   $("roomReady").onclick=async()=>{const me=p.find(x=>x.user_id===user.id);const {error}=await sb.rpc("gx_arcade_set_ready",{p_room_id:room.id,p_ready:!me?.ready});status(error?.message||"Ready status updated.");refresh()};
-  $("roomStart").onclick=async()=>{const {error}=await sb.rpc("gx_arcade_start_room",{p_room_id:room.id});status(error?.message||"Match started!");refresh()};
-  $("roomLeave").onclick=async()=>{await sb.rpc("gx_arcade_leave_room",{p_room_id:room.id});room=null;if(channel)sb.removeChannel(channel);$("roomLobby").innerHTML="";status("You left the room.")};
-  if(r.status==="playing")status("MATCH STARTED — lobby is ready. Real-time competitive Snake gameplay still needs its authoritative game server.");
+  $("roomStart").onclick=async()=>{const {error}=await sb.rpc("gx_arcade_snake_start",{p_room_id:room.id});status(error?.message||"Match started!");refresh()};
+  $("roomLeave").onclick=async()=>{await sb.rpc("gx_arcade_leave_room",{p_room_id:room.id});room=null;if(stopOnlineGame){stopOnlineGame();stopOnlineGame=null}if(channel)sb.removeChannel(channel);$("roomLobby").innerHTML="";status("You left the room.")};
+  
  }
  async function joinRpc(name,args){status("Connecting…");const {data,error}=await sb.rpc(name,args);if(error){status(error.message);return}room=data?.[0];if(!room){status("No room was returned.");return}if(channel)sb.removeChannel(channel);channel=sb.channel("gx-arcade-room-"+room.id).on("postgres_changes",{event:"*",schema:"public",table:"gx_arcade_room_players",filter:"room_id=eq."+room.id},refresh).on("postgres_changes",{event:"*",schema:"public",table:"gx_arcade_rooms",filter:"id=eq."+room.id},refresh).subscribe();status("Room connected.");refresh()}
  $("roomPublic").onclick=()=>joinRpc("gx_arcade_join_public_room",{});
