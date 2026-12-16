@@ -3233,7 +3233,9 @@ async function searchInviteUsers(query){
     return;
   }
 
-  const {data,error} = await sb
+  // Match either the public display name OR the @username.
+  // Run separate safe queries, then merge duplicate profiles.
+  const searchTerm = query.replace(/[\\%_]/g, "\\  const {data,error} = await sb
     .from("profiles")
     .select("username,display_name")
     .ilike("username",query+"%")
@@ -3257,6 +3259,58 @@ async function searchInviteUsers(query){
     const display = document.createElement("span");
     display.textContent = "";
     option.append(username,display);
+
+    option.onclick = ()=>{
+      $x("inviteUsername").value = profile.username;
+      box.style.display = "none";
+      box.innerHTML = "";
+    };
+
+    box.append(option);
+  });");
+  const [byUsername,byName] = await Promise.all([
+    sb.from("profiles")
+      .select("username,display_name")
+      .ilike("username","%"+searchTerm+"%")
+      .limit(6),
+    sb.from("profiles")
+      .select("username,display_name")
+      .ilike("display_name","%"+searchTerm+"%")
+      .limit(6)
+  ]);
+
+  if(byUsername.error || byName.error){
+    box.style.display = "none";
+    box.innerHTML = "";
+    return;
+  }
+
+  const data = [...new Map([
+    ...(byUsername.data||[]),
+    ...(byName.data||[])
+  ].filter(profile=>profile.username)
+    .map(profile=>[profile.username,profile])).values()]
+    .slice(0,8);
+
+  if(!data.length){
+    box.style.display = "none";
+    box.innerHTML = "";
+    return;
+  }
+
+  box.innerHTML = "";
+
+  data.forEach(profile=>{
+    const option = document.createElement("div");
+    option.className = "mention-option";
+
+    const name = document.createElement("strong");
+    name.textContent = profile.display_name || profile.username;
+
+    const username = document.createElement("span");
+    username.textContent = "  @"+profile.username;
+    username.style.cssText = "display:block;color:#aaa;font-size:12px;margin-top:3px";
+    option.append(name,username);
 
     option.onclick = ()=>{
       $x("inviteUsername").value = profile.username;
@@ -4174,9 +4228,9 @@ async function loadAdminEmailDirectory(){
 </script>
   <!-- GX VERSION COUNTER -->
 <div id="gxVersion">
-  GX <span>v7.4</span>
+  GX <span>v7.5</span>
 </div>
-<script src="arcade.js?v=7.4"></script>
+<script src="arcade.js?v=7.5"></script>
 <script>
 /* GX v5.5 launcher safety net: open the arcade even if its own click setup fails. */
 (function () {
