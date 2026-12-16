@@ -2640,10 +2640,10 @@ async function loadMemberArcadeStats(member,container){
     container.replaceChildren(container.querySelector("h3"),p);
   };
   try{
-    const sb=window.gxSupabase||sbClient||null;
-    if(!sb){showMessage("Arcade stats are temporarily unavailable.");return}
+    const client=window.gxSupabase;
+    if(!client){showMessage("Arcade stats are temporarily unavailable.");return}
     if(!member?.id){showMessage("This member profile is missing its account ID.");return}
-    const request=sb.from("gx_arcade_leaderboard_public")
+    const request=client.from("gx_arcade_leaderboard_public")
       .select("xp,coins,avatar,best_scores")
       .eq("user_id",member.id)
       .maybeSingle();
@@ -4263,9 +4263,9 @@ async function loadAdminEmailDirectory(){
 </script>
   <!-- GX VERSION COUNTER -->
 <div id="gxVersion">
-  GX <span>v7.16</span>
+  GX <span>v7.17</span>
 </div>
-<script src="arcade.js?v=7.16"></script>
+<script src="arcade.js?v=7.17"></script>
 <script src="gx-live-shooters.js?v=1.2"></script>
 <script>
 /* GX v5.5 launcher safety net: open the arcade even if its own click setup fails. */
