@@ -234,7 +234,7 @@ function grid(g){
  $("gxaBack").onclick=()=>{cancelAnimationFrame(raf);home()};status();showSelected();raf=requestAnimationFrame(frame);
 }
 function survival(g){
- open(g,'<p class="gxamut">A pulse appears, then vanishes. Hit it before the timer runs out. Build a streak, earn bonus points, and survive all eight rounds.</p><div class="gxa-hud"><span id="pulseRound">ROUND 0 / 8</span><span id="pulseStreak">STREAK 0×</span><span id="pulseLives">MISSES 0 / 3</span></div><div class="gxascore" id="vs">SCORE 0</div><div id="vt" style="min-height:210px;display:grid;place-items:center;position:relative"></div><div class="gxa-actions" style="justify-content:center"><button class="gxabtn gxaprimary" id="vstart">START PULSE RUN</button></div><p class="gxamut" id="pulseHelp">Wait for the pulse to appear. Don't click early!</p>');
+ open(g,'<p class="gxamut">A pulse appears, then vanishes. Hit it before the timer runs out. Build a streak, earn bonus points, and survive all eight rounds.</p><div class="gxa-hud"><span id="pulseRound">ROUND 0 / 8</span><span id="pulseStreak">STREAK 0×</span><span id="pulseLives">MISSES 0 / 3</span></div><div class="gxascore" id="vs">SCORE 0</div><div id="vt" style="min-height:210px;display:grid;place-items:center;position:relative"></div><div class="gxa-actions" style="justify-content:center"><button class="gxabtn gxaprimary" id="vstart">START PULSE RUN</button></div><p class="gxamut" id="pulseHelp">Wait for the pulse to appear. Do not click early!</p>');
  let hits=0,w=0,streak=0,misses=0,score=0,active=false,timer=null,spawn=null;
  const target=$("vt"),start=$("vstart");
  function stop(){active=false;clearTimeout(timer);clearTimeout(spawn)}
