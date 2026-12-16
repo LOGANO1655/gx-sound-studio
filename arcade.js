@@ -31,7 +31,8 @@ const st=document.createElement("style");st.textContent=css;document.head.append
 const launch=document.createElement("button");launch.id="gxArcadeLaunch";launch.className="small-button";launch.textContent="🎮 GX ARCADE";
 document.querySelector(".search-actions")?.appendChild(launch);
 const root=document.createElement("section");root.id="gxArcade";root.innerHTML='<div class="gxa"><header class="gxahead"><div class="gxatitle">GX <span>ARCADE</span></div><button class="gxabtn" id="gxaClose">✕ CLOSE</button></header><div class="gxastats">LEVEL <b id="gxaLevel">1</b>　 XP <b id="gxaXP">0</b>　 COINS <b id="gxaCoins">0</b></div><p class="gxamut">SEVEN GAMES. ONE ARCADE. Choose a game.</p><div class="gxagrid" id="gxaGrid"></div><div class="gxagame" id="gxaGame" hidden></div></div>';document.body.appendChild(root);
-const $=id=>document.getElementById(id);let save={xp:0,coins:0,best:{}};\nlet cloudTimer=null;
+const $=id=>document.getElementById(id);let save={xp:0,coins:0,best:{}};
+let cloudTimer=null;
 try{save={...save,...JSON.parse(localStorage.getItem("gxArcadeSave:guest")||"{}")}}catch(e){}
 function persist(){localStorage.setItem("gxArcadeSave:"+(window.gxCurrentUser?.id||"guest"),JSON.stringify(save));$("gxaXP").textContent=save.xp;$("gxaCoins").textContent=save.coins;$("gxaLevel").textContent=1+Math.floor(save.xp/100);clearTimeout(cloudTimer);cloudTimer=setTimeout(saveCloud,700)}
 async function saveCloud(){const sb=window.gxSupabase;if(!sb)return;const {data:{user}}=await sb.auth.getUser();if(!user)return;const {error}=await sb.from("gx_arcade_progress").upsert({user_id:user.id,xp:save.xp,coins:save.coins,best_scores:save.best,updated_at:new Date().toISOString()},{onConflict:"user_id"});if(error)console.warn("GX Arcade cloud save:",error.message)}
@@ -71,6 +72,7 @@ async function onlineLobby(){
  $("roomPrivate").onclick=()=>joinRpc("gx_arcade_create_room",{p_is_public:false,p_mode:"classic_battle"});
  $("roomJoin").onclick=()=>joinRpc("gx_arcade_join_room",{p_code:$("roomCodeInput").value.trim().toUpperCase()});
 }
-\nfunction play(id){let g=games.find(x=>x[0]===id);if(id==="snake")snake(g);else if(id==="rush")rush(g);else if(id==="survival")survival(g);else if(id==="dungeon")dungeon(g);else if(id==="grid")grid(g);else if(id==="mind")quiz(g,false);else if(id==="arena")arena(g)}
+
+function play(id){let g=games.find(x=>x[0]===id);if(id==="snake")snake(g);else if(id==="rush")rush(g);else if(id==="survival")survival(g);else if(id==="dungeon")dungeon(g);else if(id==="grid")grid(g);else if(id==="mind")quiz(g,false);else if(id==="arena")arena(g)}
 $("gxaGrid").addEventListener("click",e=>{let b=e.target.closest("[data-game]");if(b)play(b.dataset.game)});launch.onclick=()=>{root.classList.add("open");home();persist();loadCloud()};$("gxaClose").onclick=()=>root.classList.remove("open");document.addEventListener("keydown",e=>{if(e.key==="Escape")root.classList.remove("open")});home();persist();
 })();
