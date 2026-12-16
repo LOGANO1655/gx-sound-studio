@@ -192,7 +192,7 @@ function renderOnlineSnake(room,players,sb,user,refresh){
   if(closed)return;ctx.fillStyle="#090912";ctx.fillRect(0,0,600,600);ctx.strokeStyle="#17172a";for(let n=0;n<=20;n++){ctx.beginPath();ctx.moveTo(n*30,0);ctx.lineTo(n*30,600);ctx.moveTo(0,n*30);ctx.lineTo(600,n*30);ctx.stroke()}
   const food=room.snake_food||{x:10,y:10};ctx.fillStyle="#fb315b";ctx.fillRect(food.x*30+5,food.y*30+5,20,20);
   players.forEach((p,i)=>{const body=p.snake_body||[];ctx.fillStyle=colors[i%colors.length];body.forEach((part,j)=>ctx.fillRect(part.x*30+(j?3:1),part.y*30+(j?3:1),30-(j?6:2),30-(j?6:2)))});
-  $("onlineSnakeScores").innerHTML=players.map((p,i)=>'<p>'+String(p.display_name).replace(/[&<>"]/g,"")+' — '+p.score+' points'+(p.alive?"":" · OUT")+(p.user_id===user.id?" (YOU)":"")+'</p>').join("");
+  $("onlineSnakeScores").innerHTML=players.map((p,i)=>'<p>'+String(p.display_name).replace(/[&<>"]/g,"")+' — '+p.score+' points'+(p.team?" · TEAM "+p.team:"")+(p.alive?"":" · OUT")+(p.user_id===user.id?" (YOU)":"")+'</p>').join("");
  }
  async function step(){if(closed||room.status!=="playing")return;const {data,error}=await sb.rpc("gx_arcade_snake_move",{p_room_id:room.id,p_direction:direction});if(error){$("onlineSnakeScores").textContent=error.message;return}if(data?.reason==="too_fast")return;lastDirection=direction;if(data?.alive===false){clearInterval(timer);if(!rewarded){rewarded=true;award("snake",data.score||0)}$("onlineSnakeScores").textContent="You're out! Final score: "+(data.score||0)+" · Waiting for the match to finish.";}}
  window.addEventListener("keydown",key);$("onlineSnakeExit").onclick=()=>{closed=true;clearInterval(timer);window.removeEventListener("keydown",key);refresh()};
@@ -211,7 +211,7 @@ async function onlineLobby(){
   const {data:p,error:pe}=await sb.from("gx_arcade_room_players").select("user_id,display_name,ready,team,score,alive,snake_body,snake_direction").eq("room_id",room.id).order("joined_at");
   if(pe){status(pe.message);return}
   if(r.status==="playing"){
-   status("MATCH LIVE — loading Snake…");
+   status("MATCH LIVE · "+r.mode.toUpperCase().replaceAll("_"," ")+" — loading Snake…");
    if(stopOnlineGame) stopOnlineGame.update(r,p);
    else stopOnlineGame=renderOnlineSnake(r,p,sb,user,refresh);
    return;
