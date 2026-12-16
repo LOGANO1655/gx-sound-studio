@@ -85,7 +85,7 @@ st.textContent += `
 
 
 `;
-document.head.appendChild(st);
+st.textContent+="\n.gx-avatar-vector{display:block;width:74px;height:88px;flex:0 0 auto;overflow:visible;filter:drop-shadow(0 5px 8px #0008)}.gx-avatar-vector.gx-avatar-size-small{width:46px;height:54px}.gx-avatar-vector.gx-avatar-size-large{width:110px;height:132px}.gx-character-avatar{display:flex;align-items:center;justify-content:center;overflow:visible}\n";document.head.appendChild(st);
 let launch=document.getElementById("gxArcadeLaunch");
 if(!launch){launch=document.createElement("button");launch.id="gxArcadeLaunch";launch.className="small-button";launch.textContent="🎮 GX ARCADE";const actions=document.querySelector(".search-actions");(actions||document.body).appendChild(launch)}
 const root=document.createElement("section");root.id="gxArcade";root.innerHTML='<div class="gxa"><header class="gxahead"><div class="gxatitle">GX <span>ARCADE</span></div><div style="display:flex;gap:8px;align-items:center"><button class="gxabtn" id="gxaMusic">♫ MUSIC ON</button><button class="gxabtn" id="gxaSound">🔊 SFX ON</button><button class="gxabtn" id="gxaFullscreen">⛶ FULLSCREEN</button><button class="gxabtn" id="gxaClose">✕ CLOSE</button></div></header><div class="gxastats">LEVEL <b id="gxaLevel">1</b>　 XP <b id="gxaXP">0</b>　 COINS <b id="gxaCoins">0</b>　<button class="gxabtn" id="gxaLeaderboard">🏆 LEADERBOARD</button></div><p class="gxamut">TEN GAMES. ONE ARCADE. Choose your next challenge.</p><div class="gxagrid" id="gxaGrid"></div><div class="gxagame" id="gxaGame" hidden></div></div>';document.body.appendChild(root);
@@ -433,7 +433,7 @@ function drift(g){
   for(let i=0;i<9;i++){const y=(i*82+roadOffset*1.15)%(H+30)-20;ctx.fillStyle=i%2?"#fb7185":"#a78bfa";ctx.fillRect(145,y,13,28);ctx.fillRect(682,y,13,28)}
   obstacles.forEach(o=>car(laneX[o.lane],o.y,o.color,false));
   const px=laneX[0]+(laneX[1]-laneX[0])*lane;
-  if(invulnerable<=0||Math.floor(now/90)%2===0)car(px,485,characterPreview().skin[4],true);
+  if(invulnerable<=0||Math.floor(now/90)%2===0)car(px,485,characterPreview().look.outfitColor,true);
   particles.forEach(p=>{ctx.globalAlpha=Math.max(0,p.life/.5);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,4,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1});
   ctx.fillStyle="#080b16dd";ctx.fillRect(18,18,190,62);ctx.fillStyle="#67e8f9";ctx.font="900 13px sans-serif";ctx.fillText("GX MOTORSPORT",31,42);ctx.fillStyle="#fff";ctx.font="bold 21px sans-serif";ctx.fillText(Math.floor(150+score*.45)+" KM/H",31,67);
   if(flash>0){ctx.fillStyle="#fb315b";ctx.globalAlpha=flash;ctx.fillRect(0,0,W,H);ctx.globalAlpha=1}ctx.restore();
