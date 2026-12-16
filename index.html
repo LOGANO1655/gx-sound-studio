@@ -2652,7 +2652,7 @@ async function loadMemberArcadeStats(member,container){
     if(error){showMessage("Could not load arcade stats: "+error.message);return}
     if(!data){showMessage("No arcade stats yet.");return}
     const arcadeHeading=container.querySelector("h3");
-    const xp=Number(data.xp)||0,coins=Number(data.coins)||0,level=1+Math.floor(xp/100);
+    const xp=Number(data.xp)||0,coins=Number(data.coins)||0,level=Math.min(100,1+Math.floor(xp/100));
     const stats=document.createElement("div");
     stats.style.cssText="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0";
     [["LEVEL",level.toLocaleString()],["XP",xp.toLocaleString()],["COINS",coins.toLocaleString()+" 🪙"]].forEach(([label,value])=>{
@@ -4263,9 +4263,9 @@ async function loadAdminEmailDirectory(){
 </script>
   <!-- GX VERSION COUNTER -->
 <div id="gxVersion">
-  GX <span>v7.18</span>
+  GX <span>v7.19</span>
 </div>
-<script src="arcade.js?v=7.18"></script>
+<script src="arcade.js?v=7.19"></script>
 <script src="gx-live-shooters.js?v=1.2"></script>
 <script>
 /* GX v5.5 launcher safety net: open the arcade even if its own click setup fails. */
