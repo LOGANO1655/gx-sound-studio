@@ -2647,7 +2647,7 @@ list.appendChild(card);
      return;
    }
 
-   sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+   sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);\n   window.gxSupabase=sb;\n   window.gxCurrentUser=null;
 
    const {data:{session},error}=await sb.auth.getSession();
    if(error)authMessage(error.message);
