@@ -1818,7 +1818,7 @@ Type /help to view available commands.
 ↑ / ↓ history · Tab autocomplete · Enter run</pre>
    <div id="gxaCommandLine"><span>&gt;</span><input id="gxaCommandInput" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type a command, e.g. /help" aria-label="GX admin command" inputmode="text"></div>
    <div id="gxaCommandSuggestions"></div>
-   <div class="gxa-command-help">Examples: /give username coins 100 · /mute username 30 spam · /ban username reason</div>
+   <div class="gxa-command-help">Examples: /give username coins 100 · /mute username 30 spam · /invincibility username on/off</div>
   </div>
 </div>
 
@@ -2354,6 +2354,7 @@ function showToast(message) {
 
  function setSignedInUI(profile) {
    currentProfile=profile;
+   window.gxSetupInvincibilityListener?.();
    const name=profile?.display_name||profile?.username||"GX Member";
 
    $x("welcomeTitle").textContent="WELCOME TO "+name.toUpperCase()+" GX";
@@ -4193,9 +4194,9 @@ async function loadAdminEmailDirectory(){
 </script>
   <!-- GX VERSION COUNTER -->
 <div id="gxVersion">
-  GX <span>v7.10</span>
+  GX <span>v7.11</span>
 </div>
-<script src="arcade.js?v=7.10"></script>
+<script src="arcade.js?v=7.11"></script>
 <script src="gx-live-shooters.js?v=1.1"></script>
 <script>
 /* GX v5.5 launcher safety net: open the arcade even if its own click setup fails. */
