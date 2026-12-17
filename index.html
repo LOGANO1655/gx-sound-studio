@@ -1627,11 +1627,11 @@ body.wallpaper{animation:gxWallpaperFloat 38s ease-in-out infinite}
 #notificationsButton span{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;margin-left:4px;border-radius:20px;background:#ff315b;color:#fff;font-size:10px;font-weight:900}
 .gx-notification-list{display:grid;gap:9px;margin-top:14px}.gx-notification-item{width:100%;text-align:left;padding:13px;border:1px solid rgba(255,255,255,.13);border-radius:12px;background:rgba(255,255,255,.055);color:#fff;cursor:pointer}.gx-notification-item:hover{border-color:var(--accent);background:rgba(255,255,255,.1)}.gx-notification-item strong{display:block;margin-bottom:4px}.gx-notification-item small{display:block;color:#bdb7cc;margin-top:5px}.gx-notification-item.unread{border-left:3px solid var(--accent)}
 </style>
-<link rel="stylesheet" href="gx-ui.css?v=11.0">
+<link rel="stylesheet" href="gx-ui.css?v=12.0">
  <link rel="icon" type="image/png" sizes="192x192" href="./gx-icon-192.png">
 <link rel="apple-touch-icon" href="./gx-icon-512.png">
 <link rel="manifest" href="./manifest.json">
-<meta name="theme-color" content="#080812">
+<meta name="theme-color" content="#0b0a08">
 </head>
 
 <body class="bg-golden">
@@ -1842,7 +1842,7 @@ body.wallpaper{animation:gxWallpaperFloat 38s ease-in-out infinite}
    <option value="bg-space">DEEP SPACE</option>
    <option value="bg-city">CYBER CITY</option>
   </select>
-  <div class="switch-row" style="margin:12px 0"><label for="gxAccentChoice">INTERFACE ACCENT COLOR</label><select id="gxAccentChoice"><option value="default">DEFAULT GX</option><option value="gold">GOLD ACCENTS</option></select></div>
+  <div class="switch-row" style="margin:12px 0"><label for="gxAccentChoice">INTERFACE ACCENT COLOR</label><select id="gxAccentChoice"><option value="gold">GOLD GX THEME</option></select></div>
   <small>UPLOAD A CUSTOM LOGAN GX WALLPAPER</small>
   <input type="file" id="wallFile" accept="image/*">
  </div>
@@ -4655,7 +4655,7 @@ async function loadAdminEmailDirectory(){
  const el=id=>document.getElementById(id);
  function tick(){const d=new Date();el("gx8Clock").textContent=d.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",second:"2-digit"});el("gx8Date").textContent=d.toLocaleDateString([],{weekday:"long",month:"long",day:"numeric",year:"numeric"}).toUpperCase()}
  tick();setInterval(tick,1000);
- const accent=el("gxAccentChoice");if(accent){const saved=localStorage.getItem("gx8-accent")||"default";accent.value=saved;document.body.classList.toggle("gx-gold-accents",saved==="gold");accent.addEventListener("change",()=>{const value=accent.value;document.body.classList.toggle("gx-gold-accents",value==="gold");try{localStorage.setItem("gx8-accent",value)}catch(e){}})}
+ const accent=el("gxAccentChoice");if(accent){const saved="gold";accent.value=saved;document.body.classList.add("gx-gold-accents");try{localStorage.setItem("gx8-accent","gold")}catch(e){}accent.addEventListener("change",()=>{document.body.classList.add("gx-gold-accents");try{localStorage.setItem("gx8-accent","gold")}catch(e){}})}
  const read=(k,b)=>{try{return JSON.parse(localStorage.getItem(k))||b}catch(e){return b}};
  const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
  const base=[["GOOGLE","SEARCH THE WEB","G","https://www.google.com/"],["YOUTUBE","VIDEOS & MUSIC","▶","https://www.youtube.com/"],["CLASSROOM","YOUR CLASSES","▦","https://classroom.google.com/"],["DRIVE","YOUR FILES","◈","https://drive.google.com/"],["WEATHER","LOCAL FORECAST","☼","https://weather.com/"],["EXPLORE","DISCOVER SOMETHING","✧","https://www.wikipedia.org/"]];
@@ -4671,9 +4671,9 @@ async function loadAdminEmailDirectory(){
 </script>
   <!-- GX VERSION COUNTER -->
 <div id="gxVersion">
-  GX <span>v11.0</span>
+  GX <span>v12.0</span>
 </div>
-<script src="arcade.js?v=11.0"></script>
+<script src="arcade.js?v=12.0"></script>
 <script src="gx-expansion.js?v=10.0"></script>
 <script src="gx-live-shooters.js?v=1.2"></script>
 <script>
