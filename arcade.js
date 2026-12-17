@@ -418,7 +418,7 @@ function grid(g){
  function place(px,py){const x=Math.floor(px/S),y=Math.floor(py/S),key=x+","+y;if(x<0||y<0||x>=W||y>=H||road.has(key))return;
   const old=towers.find(t=>t.x===x&&t.y===y);if(old){selected=old;showSelected();status();return}
   if(cash<specs[selectedType].cost){$("ghelp").textContent="Not enough credits for that tower.";return}
-  cash-=specs[selectedType].cost;towers.push({x,y,type:selectedType,level:1,last:0});selected=towers[towers.length-1];showSelected();status();
+  cash-=specs[selectedType].cost;towers.push({x,y,type:selectedType,level:1,last:0});selected=towers[towers.length-1];showSelected();status();draw();
  }
  function showSelected(){if(!selected){$("ghelp").textContent="Choose a tower and place it beside the road.";return}const q=specs[selected.type];$("ghelp").textContent=q.name+" Tower · Level "+selected.level+" · Range "+Math.round(q.range*(1+(selected.level-1)*.13))+" · Damage "+Math.round(q.damage*(1+(selected.level-1)*.55))+" · Upgrade cost "+(55*selected.level)+" credits."}
  function draw(){
@@ -440,14 +440,14 @@ function grid(g){
    if(spawnLeft===0&&enemies.length===0&&wave>0){running=false;cash+=35+wave*5;$("gwave").disabled=false;$("gwave").textContent="START WAVE "+(wave+1);$("ghelp").textContent="Wave cleared! Bonus credits awarded. Prepare your defenses."}
    status();
   }
-  draw();raf=requestAnimationFrame(frame);
+  draw();if(running&&!ended)raf=requestAnimationFrame(frame);else raf=0;
  }
- $("gtowers").onclick=e=>{const b=e.target.closest("[data-type]");if(!b)return;selectedType=b.dataset.type;$("gtowers").querySelectorAll("button").forEach(x=>x.classList.toggle("gxaprimary",x===b));selected=null;showSelected();status()};
+ $("gtowers").onclick=e=>{const b=e.target.closest("[data-type]");if(!b)return;selectedType=b.dataset.type;$("gtowers").querySelectorAll("button").forEach(x=>x.classList.toggle("gxaprimary",x===b));selected=null;showSelected();status();draw()};
  cv.onclick=e=>{const r=cv.getBoundingClientRect();place((e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height)};
- $("gupgrade").onclick=()=>{if(!selected)return;const cost=55*selected.level;if(cash<cost){$("ghelp").textContent="Need "+cost+" credits to upgrade.";return}cash-=cost;selected.level++;showSelected();status()};
- $("gsell").onclick=()=>{if(!selected)return;cash+=Math.floor(specs[selected.type].cost*.55);towers.splice(towers.indexOf(selected),1);selected=null;showSelected();status()};
- $("greset").onclick=()=>{cash=180;lives=15;wave=0;kills=0;running=false;ended=false;spawnLeft=0;spawnClock=0;selected=null;towers.length=0;enemies.length=0;shots.length=0;$("gwave").disabled=false;$("gwave").textContent="START WAVE 1";$("greset").textContent="NEW DEFENSE";$("ghelp").textContent="Choose from eight tower types and build a new defense.";status();showSelected()};$("gwave").onclick=()=>{if(running||ended)return;wave++;spawnLeft=7+wave*3;spawnClock=1000;running=true;$("gwave").disabled=true;$("gwave").textContent="WAVE "+wave+" IN PROGRESS";$("ghelp").textContent="Wave "+wave+" incoming! Watch the road and upgrade towers between waves."};
- $("gxaBack").onclick=()=>{cancelAnimationFrame(raf);home()};status();showSelected();raf=requestAnimationFrame(frame);
+ $("gupgrade").onclick=()=>{if(!selected)return;const cost=55*selected.level;if(cash<cost){$("ghelp").textContent="Need "+cost+" credits to upgrade.";return}cash-=cost;selected.level++;showSelected();status();draw()};
+ $("gsell").onclick=()=>{if(!selected)return;cash+=Math.floor(specs[selected.type].cost*.55);towers.splice(towers.indexOf(selected),1);selected=null;showSelected();status();draw()};
+ $("greset").onclick=()=>{cash=180;lives=15;wave=0;kills=0;running=false;ended=false;spawnLeft=0;spawnClock=0;selected=null;towers.length=0;enemies.length=0;shots.length=0;$("gwave").disabled=false;$("gwave").textContent="START WAVE 1";$("greset").textContent="NEW DEFENSE";$("ghelp").textContent="Choose from eight tower types and build a new defense.";status();showSelected();draw()};$("gwave").onclick=()=>{if(running||ended)return;wave++;spawnLeft=7+wave*3;spawnClock=1000;running=true;$("gwave").disabled=true;$("gwave").textContent="WAVE "+wave+" IN PROGRESS";$("ghelp").textContent="Wave "+wave+" incoming! Watch the road and upgrade towers between waves.";if(!raf)raf=requestAnimationFrame(frame)};
+ $("gxaBack").onclick=()=>{cancelAnimationFrame(raf);home()};status();showSelected();draw();
 }
 function survival(g){
  open(g,'<div class="gx-mode-hero"><span>⚡ ENDLESS REACTION MODE</span><p class="gxamut">Catch every pulse before it fades. Each streak speeds things up and shifts the target. You have three misses—how long can you last?</p></div><div class="gx-mode-hud"><span id="pulseRound">LEVEL 1</span><span id="pulseStreak">STREAK 0×</span><span id="pulseLives">SHIELDS 3</span><span id="vs">SCORE 0</span></div><div id="vt" class="gx-pulse-stage"><div class="gx-pulse-idle">READY WHEN YOU ARE</div></div><div class="gxa-actions" style="justify-content:center"><button class="gxabtn gxaprimary" id="vstart">START SURVIVAL</button></div><p class="gxamut" id="pulseHelp">Tap the pulse as soon as it appears. Miss three and the run ends.</p>');
