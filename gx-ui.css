@@ -1,0 +1,159 @@
+/* GX 11.0 — UI clarity and responsive polish. Additive overrides only. */
+:root{
+  --gx-ui-surface:rgba(15,16,25,.88);
+  --gx-ui-surface-strong:rgba(20,21,32,.96);
+  --gx-ui-line:color-mix(in srgb,var(--accent) 28%,transparent);
+  --gx-ui-text:#f7f4ff;
+  --gx-ui-muted:#b8b5c5;
+  --gx-ui-radius:18px;
+}
+html{scroll-behavior:smooth}
+body{color:var(--gx-ui-text)}
+button,a,input,select,textarea{ -webkit-tap-highlight-color:transparent }
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{
+  outline:3px solid color-mix(in srgb,var(--accent) 78%,white);
+  outline-offset:3px;
+}
+.header{
+  background:linear-gradient(110deg,rgba(8,9,16,.97),rgba(18,15,28,.95));
+  border-bottom-color:var(--gx-ui-line);
+  box-shadow:0 8px 28px #0005;
+}
+.brand-name{letter-spacing:1.7px}
+.header-button,.small-button,.new-tab{
+  min-height:40px;
+  font-weight:800;
+  letter-spacing:.35px;
+  transition:background .16s ease,border-color .16s ease,transform .16s ease;
+}
+.header-button:hover,.small-button:hover,.new-tab:hover{
+  border-color:var(--accent);
+  background:color-mix(in srgb,var(--accent) 15%,#1b1925);
+}
+.header-button:active,.small-button:active,.new-tab:active{transform:translateY(1px)}
+main{padding:clamp(16px,3vw,34px) clamp(14px,5vw,5%) 42px}
+.search-area{
+  max-width:900px;
+  margin:clamp(28px,6vh,72px) auto 30px;
+}
+.welcome{margin-bottom:22px}
+.welcome h1{
+  letter-spacing:clamp(1px,.35vw,5px);
+  line-height:1.08;
+  text-wrap:balance;
+}
+.welcome p{line-height:1.6;letter-spacing:2px}
+.search-form{
+  gap:10px;
+  padding:8px;
+  border-radius:18px;
+  background:linear-gradient(145deg,rgba(24,23,36,.98),rgba(12,13,21,.97));
+  border:1px solid color-mix(in srgb,var(--accent) 30%,#ffffff22);
+  box-shadow:0 18px 50px #0007, inset 0 1px #ffffff0c;
+  transition:border-color .18s ease,box-shadow .18s ease;
+}
+.search-form:focus-within{
+  border-color:var(--accent);
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 16%,transparent),0 18px 50px #0007;
+}
+.search-form input{padding:14px 16px;min-height:48px}
+.search-form input::placeholder{color:#aaa6b8}
+.search-form button{
+  min-width:112px;
+  min-height:48px;
+  padding:0 22px;
+  background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 68%,#7c3aed));
+  box-shadow:0 5px 16px color-mix(in srgb,var(--accent) 25%,transparent);
+  transition:filter .16s ease,transform .16s ease;
+}
+.search-form button:hover{filter:brightness(1.12);transform:translateY(-1px)}
+.search-actions{justify-content:center;flex-wrap:wrap;gap:10px;margin-top:14px}
+.small-button{padding:10px 15px;border-radius:11px;background:rgba(25,24,37,.92)}
+#gxArcadeLaunch{border-color:#facc1566}
+#gxUniverseLaunch{border-color:#a78bfa66}
+.gx8-dashboard{
+  max-width:1120px;
+  margin:26px auto 34px;
+  padding:clamp(16px,2.5vw,26px);
+  border-radius:24px;
+  background:linear-gradient(145deg,rgba(20,18,31,.97),rgba(9,10,17,.97));
+  box-shadow:0 24px 65px #0007,inset 0 1px #ffffff12;
+}
+.gx8-topline{align-items:center;gap:18px;padding-bottom:18px}
+.gx8-kicker{font-size:11px;letter-spacing:2.5px}
+.gx8-topline h2{line-height:1.12;text-wrap:balance}
+.gx8-topline p{font-size:11px;line-height:1.5;letter-spacing:1.3px}
+.gx8-clock{min-width:150px;border-radius:15px}
+.gx8-section-head{margin:20px 0 13px}
+.gx8-section-head>span{font-size:12px;letter-spacing:1.5px}
+.gx8-section-head button,.gx8-briefing button{
+  min-height:40px;
+  padding:9px 13px;
+  border-radius:10px;
+  font-size:11px;
+}
+.gx8-portals{gap:12px}
+.gx8-portal{
+  min-height:116px;
+  padding:15px;
+  border-radius:16px;
+  background:linear-gradient(145deg,rgba(44,34,19,.82),rgba(13,13,19,.96));
+  transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease,background .16s ease;
+}
+.gx8-portal:hover{transform:translateY(-3px)}
+.gx8-portal:focus-visible{outline-offset:3px}
+.gx8-portal b{font-size:12px;letter-spacing:.8px}
+.gx8-portal small{font-size:9px;line-height:1.4;letter-spacing:.7px}
+.gx8-portal>span{width:34px;height:34px;font-size:19px}
+.gx8-lower{gap:14px;margin-top:16px}
+.gx8-panel{border-radius:16px;padding:0 15px 15px}
+.gx8-recent{gap:8px}
+.gx8-recent button{min-height:36px;border-radius:9px;font-size:11px}
+.gx8-briefing p{font-size:12px;line-height:1.6}
+.gx8-footnote{font-size:9px;letter-spacing:1.5px}
+.tabbar{background:rgba(13,13,22,.97)}
+.tab{min-height:38px}
+.result{border-radius:15px}
+@media(max-width:850px){
+  .header{gap:10px;padding:0 14px}
+  .header-right{gap:6px}
+  .header-button{padding:9px 10px;font-size:11px}
+  .gx8-portals{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:600px){
+  .header{height:auto;min-height:66px;flex-wrap:wrap;padding:10px 12px}
+  .brand{min-width:0}
+  .brand-name{font-size:18px}
+  .brand-sub{font-size:8px;letter-spacing:1.8px}
+  .header-line,.header-status{display:none}
+  .header-right{width:100%;justify-content:space-between;margin:0;gap:6px}
+  .header-button{flex:1;min-width:0;min-height:38px;padding:8px 5px;font-size:10px}
+  .menu-button{flex:0 0 42px}
+  .tabbar{padding:0 10px}
+  main{height:calc(100vh - 152px);padding:12px 12px 30px}
+  .search-area{margin:25px auto 22px}
+  .welcome{margin-bottom:17px}
+  .welcome h1{font-size:clamp(24px,7vw,36px)}
+  .welcome p{font-size:10px;letter-spacing:1.5px}
+  .search-form{gap:5px;padding:6px;border-radius:14px}
+  .search-form input{padding:11px 9px;font-size:14px}
+  .search-form button{min-width:82px;padding:0 12px;font-size:12px}
+  .search-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .search-actions .small-button{width:100%;min-height:42px;padding:9px 7px;font-size:10px}
+  .gx8-dashboard{margin:18px 0 26px;padding:15px 12px;border-radius:18px}
+  .gx8-topline{align-items:flex-start}
+  .gx8-topline h2{font-size:21px}
+  .gx8-topline p{font-size:9px}
+  .gx8-clock{min-width:105px;padding:8px}
+  .gx8-clock #gx8Clock{font-size:21px}
+  .gx8-clock #gx8Date{font-size:7px;letter-spacing:.5px}
+  .gx8-section-head{align-items:center}
+  .gx8-section-head>span{font-size:10px;letter-spacing:1px}
+  .gx8-section-head button{font-size:9px;padding:8px}
+  .gx8-portals{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .gx8-portal{min-height:104px;padding:11px}
+  .gx8-lower{grid-template-columns:1fr;gap:10px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
