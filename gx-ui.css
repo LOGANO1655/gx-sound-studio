@@ -366,3 +366,257 @@ html body #gxArcade button.gxabtn:disabled{
   transform:none!important;
   box-shadow:none!important;
 }
+
+
+/* ============================================================
+   GX 12.0 — THE GOLDEN STANDARD
+   One shared gold-on-obsidian design language across GX.
+   ============================================================ */
+:root{
+  --accent:#e8b94f;
+  --accent2:#fff0b2;
+  --panel:#19150d;
+  --glass:rgba(16,14,10,.94);
+  --gx-gold:#e8b94f;
+  --gx-gold-bright:#ffe6a0;
+  --gx-gold-deep:#9b6b18;
+  --gx-gold-line:rgba(232,185,79,.34);
+  --gx-gold-soft:rgba(232,185,79,.12);
+  --gx-obsidian:#0b0a08;
+  --gx-surface:#15130f;
+  --gx-surface-raised:#211c12;
+  --gx-text:#fffaf0;
+  --gx-muted:#c3b99f;
+}
+html{color-scheme:dark}
+body{
+  color:var(--gx-text);
+  background-color:var(--gx-obsidian);
+  accent-color:var(--gx-gold);
+}
+body.bg-golden{
+  background:
+    radial-gradient(ellipse at 50% -15%,rgba(255,218,125,.2),transparent 48%),
+    radial-gradient(ellipse at 8% 80%,rgba(160,105,24,.14),transparent 38%),
+    radial-gradient(ellipse at 92% 72%,rgba(232,185,79,.11),transparent 34%),
+    linear-gradient(145deg,#090806 0%,#171209 48%,#080706 100%)!important;
+}
+::selection{background:rgba(232,185,79,.35);color:#fff9e8}
+.header,.tabbar{
+  background:linear-gradient(105deg,rgba(9,8,6,.98),rgba(27,21,11,.97))!important;
+  border-color:var(--gx-gold-line)!important;
+}
+.brand-name,.welcome h1,#gxVersion{
+  color:var(--gx-gold-bright);
+  text-shadow:0 0 14px rgba(232,185,79,.3);
+}
+.brand-icon{
+  color:#241805!important;
+  background:linear-gradient(145deg,#fff0b2 0%,#e8b94f 42%,#9b6b18 100%)!important;
+  box-shadow:0 0 22px rgba(232,185,79,.32)!important;
+}
+.header-status span{color:#f4d58a!important}
+.header-button,.small-button,.close,.test-signal,.new-tab,
+.auth-tabs button,.gx8-section-head button,.gx8-briefing button,
+.gx8-recent button,.header-right button{
+  color:#f9e7b5;
+  background:linear-gradient(145deg,#211b10,#14110b)!important;
+  border-color:rgba(232,185,79,.32)!important;
+}
+.header-button:hover,.small-button:hover,.close:hover,.test-signal:hover,
+.new-tab:hover,.auth-tabs button:hover,.gx8-section-head button:hover,
+.gx8-briefing button:hover,.gx8-recent button:hover{
+  color:#fff4d3!important;
+  background:linear-gradient(145deg,#4a3514,#211809)!important;
+  border-color:#f1cb70!important;
+  box-shadow:0 7px 22px rgba(232,185,79,.15),inset 0 1px rgba(255,244,211,.1)!important;
+}
+.tab{
+  color:#c4b99f!important;
+  background:rgba(28,23,14,.88)!important;
+}
+.tab.active{
+  color:#fff1c8!important;
+  background:linear-gradient(180deg,rgba(95,67,22,.48),rgba(34,26,13,.98))!important;
+  border-color:rgba(232,185,79,.58)!important;
+  box-shadow:inset 0 -2px #e8b94f!important;
+}
+.tab-close:hover{color:#ffe6a0!important;background:rgba(232,185,79,.14)!important}
+.search-form{
+  background:linear-gradient(145deg,rgba(29,23,13,.98),rgba(12,10,7,.98))!important;
+  border-color:rgba(232,185,79,.5)!important;
+  box-shadow:0 18px 55px #000b,0 0 30px rgba(232,185,79,.09)!important;
+}
+.search-form:focus-within{
+  border-color:#f4d58a!important;
+  box-shadow:0 0 0 3px rgba(232,185,79,.16),0 18px 55px #000b!important;
+}
+.search-form input{color:#fff8e8!important}
+.search-form input::placeholder{color:#b8aa8d!important}
+.search-form button,.auth-primary,.extra-button,
+.gxabtn.gxaprimary,.gxexp-actions .gxaprimary{
+  color:#241805!important;
+  background:linear-gradient(135deg,#fff0b2 0%,#e8b94f 43%,#b77c20 100%)!important;
+  border:1px solid rgba(255,235,176,.72)!important;
+  box-shadow:0 7px 22px rgba(232,185,79,.2),inset 0 1px rgba(255,255,255,.4)!important;
+  font-weight:900!important;
+}
+.search-form button:hover,.auth-primary:hover,.extra-button:hover,
+.gxabtn.gxaprimary:hover,.gxexp-actions .gxaprimary:hover{
+  filter:brightness(1.1)!important;
+  box-shadow:0 10px 28px rgba(232,185,79,.28),inset 0 1px rgba(255,255,255,.5)!important;
+}
+.gx8-dashboard{
+  background:linear-gradient(145deg,rgba(29,23,13,.97),rgba(10,9,7,.98))!important;
+  border:1px solid rgba(232,185,79,.34)!important;
+  box-shadow:0 25px 75px #0009,0 0 42px rgba(232,185,79,.08),inset 0 1px rgba(255,239,190,.07)!important;
+}
+.gx8-kicker,.gx8-section-head>span{color:#f1d58f!important}
+.gx8-clock{
+  background:linear-gradient(145deg,#342710,#171208)!important;
+  border:1px solid rgba(232,185,79,.38)!important;
+  box-shadow:inset 0 1px rgba(255,239,190,.08),0 8px 22px #0006!important;
+}
+.gx8-clock #gx8Clock{color:#ffe6a0!important}
+.gx8-portal{
+  background:linear-gradient(145deg,rgba(62,45,17,.82),rgba(17,14,9,.98))!important;
+  border-color:rgba(232,185,79,.27)!important;
+}
+.gx8-portal:hover{
+  border-color:#e8b94f!important;
+  box-shadow:0 12px 28px #0008,0 0 22px rgba(232,185,79,.14)!important;
+}
+.gx8-portal>span{color:#ffe6a0!important}
+.gx8-panel,.result,.admin-card,.chat-messages{
+  background:linear-gradient(145deg,rgba(28,23,14,.96),rgba(13,11,8,.97))!important;
+  border-color:rgba(232,185,79,.19)!important;
+}
+.result a{color:#ffe3a0!important}
+.result-url{color:#d4b66f!important}
+.drawer,.extra-drawer,.auth-card{
+  color:#fff8e8!important;
+  background:linear-gradient(145deg,rgba(31,25,15,.985),rgba(12,10,8,.99))!important;
+  border-color:rgba(232,185,79,.4)!important;
+  box-shadow:0 25px 90px #000e,0 0 30px rgba(232,185,79,.08)!important;
+}
+.drawer-head,.extra-head{border-color:rgba(232,185,79,.18)!important}
+.drawer-head h2,.extra-head h2,.section h3{color:#ffe6a0!important}
+.section{border-top-color:rgba(232,185,79,.16)!important}
+.section small,.extra-muted,.auth-note{color:#c4b99f!important}
+input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),
+select,textarea,.extra-input,.extra-select,.auth-field input{
+  color:#fff8e8!important;
+  background:#100e09!important;
+  border-color:rgba(232,185,79,.25)!important;
+}
+input:focus,select:focus,textarea:focus,
+.extra-input:focus,.extra-select:focus,.auth-field input:focus{
+  border-color:#e8b94f!important;
+  box-shadow:0 0 0 3px rgba(232,185,79,.15)!important;
+}
+input[type=range]{accent-color:#e8b94f!important}
+input[type=file]{color:#d8c69c!important}
+.switch input:checked+.slider{background:#c99732!important;box-shadow:0 0 0 3px rgba(232,185,79,.13)!important}
+.switch .slider{border:1px solid rgba(232,185,79,.2)!important}
+.auth-tabs button.active{
+  color:#241805!important;
+  background:linear-gradient(135deg,#fff0b2,#d9a83e)!important;
+  border-color:#f4d58a!important;
+}
+.announcement,#announcementBanner{
+  color:#fff0c2!important;
+  background:linear-gradient(135deg,#30230e,#171108)!important;
+  border-color:#d9a83e!important;
+  box-shadow:0 0 28px rgba(232,185,79,.13)!important;
+}
+#chatDrawer,#chatDrawer.chat-fullscreen{
+  color:#fff8e8!important;
+  background:linear-gradient(145deg,rgba(24,20,12,.985),rgba(8,8,7,.99))!important;
+  border-color:rgba(232,185,79,.32)!important;
+}
+#chatMessages .chat-msg{
+  background:linear-gradient(145deg,#2a2418,#1a160f)!important;
+  border-color:rgba(232,185,79,.18)!important;
+}
+#chatMessages .chat-msg.own{
+  color:#fff4d4!important;
+  background:linear-gradient(145deg,#5b4218,#34250e)!important;
+  border-color:rgba(232,185,79,.52)!important;
+}
+#chatMessages .chat-meta{color:#d8c28d!important}
+#chatMessages .chat-body{color:#fff8e8!important}
+.toast,#chaosMessage{
+  color:#fff2ce!important;
+  background:#21190d!important;
+  border-color:#d9a83e!important;
+  box-shadow:0 8px 28px #0009,0 0 20px rgba(232,185,79,.12)!important;
+}
+.gx-gold-accents .header-button,.gx-gold-accents .small-button,
+.gx-gold-accents .extra-button{border-color:#e8b94f!important;color:#ffe6a0!important}
+#gxArcade{
+  --accent:#e8b94f;
+  --accent2:#fff0b2;
+  color:#fff8e8;
+}
+#gxArcade .gxabtn,#gxArcade .gx-game-toolbar .gxabtn,
+#gxArcade .gxexp-actions .gxabtn{
+  color:#f9e7b5!important;
+  background:linear-gradient(145deg,#282113,#151109)!important;
+  border:1px solid rgba(232,185,79,.34)!important;
+  box-shadow:inset 0 1px rgba(255,239,190,.06)!important;
+}
+#gxArcade .gxabtn:hover,#gxArcade .gx-game-toolbar .gxabtn:hover,
+#gxArcade .gxexp-actions .gxabtn:hover{
+  color:#fff3d0!important;
+  background:linear-gradient(145deg,#4b3615,#241a0a)!important;
+  border-color:#f1cb70!important;
+  box-shadow:0 7px 22px rgba(232,185,79,.14)!important;
+}
+#gxArcade .gxabtn.gxaprimary,#gxArcade .gxexp-actions .gxabtn.gxaprimary{
+  color:#241805!important;
+  background:linear-gradient(135deg,#fff0b2,#e8b94f 48%,#a86f19)!important;
+  border-color:#f1d58f!important;
+}
+#gxArcade .gxacard:before{background:linear-gradient(90deg,#9b6b18,#fff0b2,#e8b94f)!important}
+#gxArcade .gxacard:hover{border-color:rgba(232,185,79,.75)!important}
+#gxArcade .gx-progress-track i{background:linear-gradient(90deg,#fff0b2,#e8b94f,#9b6b18)!important}
+#gxArcade .gx-achievement.unlocked{
+  border-color:rgba(232,185,79,.6)!important;
+  background:linear-gradient(120deg,#33270f,#17130c)!important;
+}
+#gxArcade .gx-exp-status,#gxArcade .gxexp-status{color:#f0cf7a!important}
+#gxArcade .gxexp-tile{
+  color:#fff0c2!important;
+  background:linear-gradient(145deg,#30240f,#17120a)!important;
+  border-color:rgba(232,185,79,.34)!important;
+}
+#gxArcade .gxexp-tile:hover{
+  border-color:#f1cb70!important;
+  box-shadow:0 10px 26px rgba(232,185,79,.14)!important;
+}
+#gxArcade .gx-home-hero{
+  border-color:#f1cb70!important;
+  box-shadow:0 22px 60px #0009,inset 0 0 35px rgba(255,245,210,.28)!important;
+}
+#gxArcade .gx-home-exit{
+  background:#211707!important;
+  border-color:#e8b94f!important;
+  color:#ffe6a0!important;
+}
+#gxArcade .gxs-panel,#gxArcade .gxs-overlay-card{
+  background:linear-gradient(145deg,#211b10,#100e09)!important;
+  border-color:rgba(232,185,79,.3)!important;
+}
+#gxArcade .gxs-touch{
+  color:#ffe6a0!important;
+  background:linear-gradient(145deg,#30240f,#17120a)!important;
+  border-color:rgba(232,185,79,.38)!important;
+}
+#gxArcade .gxs-touch:active{background:#9b6b18!important;color:#fff!important}
+@media(max-width:600px){
+  .header-right .header-button{color:#ffe6a0}
+  .gx8-dashboard{border-radius:18px}
+}
+@media(prefers-reduced-motion:reduce){
+  .header-button,.small-button,.close,.new-tab,.gxabtn,.gxexp-tile{transition:none!important}
+}
