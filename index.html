@@ -2652,10 +2652,10 @@ async function loadMemberArcadeStats(member,container){
     if(error){showMessage("Could not load arcade stats: "+error.message);return}
     if(!data){showMessage("No arcade stats yet.");return}
     const arcadeHeading=container.querySelector("h3");
-    const xp=Number(data.xp)||0,coins=Number(data.coins)||0,level=Math.min(100,1+Math.floor(xp/100));
+    const xp=Number(data.xp)||0,coins=Number(data.coins)||0,level=Math.min(100,1+Math.floor(xp/100)),isGXOwner=String(member.username||"").toLowerCase()==="logano1655";
     const stats=document.createElement("div");
     stats.style.cssText="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0";
-    [["LEVEL",level>=100?"MAX":level.toLocaleString()],["XP",xp.toLocaleString()],["COINS",coins.toLocaleString()+" 🪙"]].forEach(([label,value])=>{
+    [["LEVEL",isGXOwner?"MAX":level>=100?"MAX":level.toLocaleString()],["XP",isGXOwner?"∞":xp.toLocaleString()],["COINS",isGXOwner?"∞":coins.toLocaleString()+" 🪙"]].forEach(([label,value])=>{
       const tile=document.createElement("div");
       tile.style.cssText="padding:10px 6px;text-align:center;background:#ffffff10;border-radius:10px;min-width:0";
       const strong=document.createElement("strong");strong.textContent=value;strong.style.display="block";
@@ -4264,9 +4264,9 @@ async function loadAdminEmailDirectory(){
 </script>
   <!-- GX VERSION COUNTER -->
 <div id="gxVersion">
-  GX <span>v7.24</span>
+  GX <span>v7.25</span>
 </div>
-<script src="arcade.js?v=7.24"></script>
+<script src="arcade.js?v=7.25"></script>
 <script src="gx-live-shooters.js?v=1.2"></script>
 <script>
 /* GX v5.5 launcher safety net: open the arcade even if its own click setup fails. */
