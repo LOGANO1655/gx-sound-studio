@@ -321,6 +321,10 @@ function dungeon(g){
   [[4,2],[4,3],[7,1],[7,2],[2,5],[3,5],[8,5],[9,3]].forEach(([x,y])=>walls.add(key(x,y)));
   // Explicit corridors keep all three relics and the portal reachable.
   [[2,1],[3,1],[3,2],[3,3],[4,1],[5,1],[5,2],[5,3],[6,1],[6,2],[6,3],[7,3],[8,3],[8,4],[8,6],[9,5],[9,6],[10,5],[10,6]].forEach(([x,y])=>walls.delete(key(x,y)));
+  if(floor>=2)[[2,2],[6,5],[7,5]].forEach(([x,y])=>walls.add(key(x,y)));
+  if(floor>=3)[[2,4],[6,4],[9,4]].forEach(([x,y])=>walls.add(key(x,y)));
+  if(floor>=4)[[4,4],[5,4],[7,4]].forEach(([x,y])=>walls.add(key(x,y)));
+  if(floor>=5)[[1,4],[3,4],[5,6]].forEach(([x,y])=>walls.add(key(x,y)));
   gems=[{x:3,y:1,id:1},{x:6,y:3,id:2},{x:10,y:5,id:3}];
   enemies=[{x:5,y:2,fx:5,fy:2,moveAt:0,phase:0,hp:2+Math.floor(floor/2)},{x:8,y:4,fx:8,fy:4,moveAt:0,phase:1,hp:2+Math.floor(floor/2)},{x:10,y:2,fx:10,fy:2,moveAt:0,phase:2,hp:2+Math.floor(floor/2)},{x:2,y:3,fx:2,fy:3,moveAt:0,phase:3,hp:3+Math.floor(floor/2)},{x:9,y:2,fx:9,fy:2,moveAt:0,phase:4,hp:3+Math.floor(floor/2)}].slice(0,Math.min(5,floor+1));
   status("THREE RELICS ARE GLOWING ON THE MAP · FIND THEM!");
@@ -330,8 +334,9 @@ function dungeon(g){
  function burst(x,y,color){for(let n=0;n<15;n++){const ang=Math.random()*Math.PI*2,v=30+Math.random()*95;particles.push({x,y,vx:Math.cos(ang)*v,vy:Math.sin(ang)*v,life:.8,max:.8,color})}}
  function draw(now=0){
   ctx.clearRect(0,0,720,480);
-  const bg=ctx.createLinearGradient(0,0,720,480);bg.addColorStop(0,"#17264b");bg.addColorStop(1,"#080d20");ctx.fillStyle=bg;ctx.fillRect(0,0,720,480);
-  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const px=x*T,py=y*T;ctx.fillStyle=(x+y)%2?"#1c2b4c":"#223354";ctx.fillRect(px+2,py+2,T-4,T-4);ctx.strokeStyle="#9cb8e033";ctx.strokeRect(px+4,py+4,T-8,T-8);if(blocked(x,y)){ctx.fillStyle="#465575";ctx.fillRect(px+6,py+6,48,48);ctx.fillStyle="#7186aa";ctx.fillRect(px+10,py+10,40,7);ctx.fillStyle="#293752";ctx.fillRect(px+10,py+20,40,30);}}
+  const themes=[["#17264b","#080d20","#1c2b4c","#223354","#465575","#7186aa"],["#123a48","#071824","#16404b","#1c4a55","#3b6570","#80aab2"],["#38214e","#100b25","#392451","#462b61","#72508a","#b08acb"],["#49301d","#160f0a","#49331f","#594027","#806044","#c49a69"],["#4b172e","#160817","#4b1a37","#5b2143","#823458","#e879a6"]];
+  const pal=themes[Math.min(4,floor-1)],bg=ctx.createLinearGradient(0,0,720,480);bg.addColorStop(0,pal[0]);bg.addColorStop(1,pal[1]);ctx.fillStyle=bg;ctx.fillRect(0,0,720,480);
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const px=x*T,py=y*T;ctx.fillStyle=(x+y)%2?pal[2]:pal[3];ctx.fillRect(px+2,py+2,T-4,T-4);ctx.strokeStyle="#dbeafe22";ctx.strokeRect(px+4,py+4,T-8,T-8);if(blocked(x,y)){ctx.fillStyle=pal[4];ctx.fillRect(px+6,py+6,48,48);ctx.fillStyle=pal[5];ctx.fillRect(px+10,py+10,40,7);ctx.fillStyle=pal[1];ctx.fillRect(px+10,py+20,40,30);}}
   // Numbered, high-contrast relic markers make objectives unmistakable.
   gems.forEach((p,n)=>{const bob=Math.sin(now/180+n)*4,x=p.x*T+30,y=p.y*T+30+bob;ctx.save();ctx.translate(x,y);ctx.shadowColor="#d8b4fe";ctx.shadowBlur=28;ctx.fillStyle="#f0abfc";ctx.beginPath();ctx.moveTo(0,-19);ctx.lineTo(14,0);ctx.lineTo(0,19);ctx.lineTo(-14,0);ctx.closePath();ctx.fill();ctx.shadowBlur=0;ctx.fillStyle="#4c1d95";ctx.font="bold 14px system-ui";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(String(p.id),0,1);ctx.restore();ctx.fillStyle="#f5d0fe";ctx.font="bold 11px system-ui";ctx.textAlign="center";ctx.fillText("RELIC",x,y+27)});
   // Portal is clearly visible, but only activates after all crystals are collected.
