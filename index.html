@@ -203,7 +203,16 @@ main.gx-search-mode #gx8Dashboard,
 main.gx-search-mode #announcementBanner {
   display: none !important;
 }
-main.gx-search-mode .results {
+main.gx-search-mode #gxAiOverview{max-width:850px;margin:18px auto 14px;padding:18px 20px;border:1px solid rgba(232,185,79,.42);border-radius:15px;background:linear-gradient(135deg,rgba(38,29,12,.96),rgba(13,13,17,.97));box-shadow:0 12px 34px #0007;color:#fff4d5}
+#gxAiOverview[hidden]{display:none!important}
+.gx-ai-label{display:flex;align-items:center;gap:9px;color:#ffe4a0;font-size:11px;font-weight:900;letter-spacing:1.5px;margin-bottom:10px}
+.gx-ai-spark{font-size:17px;filter:drop-shadow(0 0 7px #facc15)}
+.gx-ai-summary{font-size:14px;line-height:1.65;color:#f2ead8;white-space:pre-wrap}
+.gx-ai-sources{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.gx-ai-sources a{font-size:10px;color:#a9d7ff;text-decoration:none;border:1px solid #ffffff24;border-radius:20px;padding:5px 9px}
+.gx-ai-sources a:hover{border-color:#e8b94f}
+.gx-ai-error{font-size:12px;color:#d9c9a5;line-height:1.5}
+.results {
   margin: 8px auto 24px;
   padding-bottom: 30px;
 }
@@ -1854,6 +1863,7 @@ body.wallpaper{animation:gxWallpaperFloat 38s ease-in-out infinite}
 <div class="gx8-lower"><section class="gx8-panel"><div class="gx8-section-head"><span>RECENT SEARCHES</span><small>ON THIS DEVICE</small></div><div id="gx8Recent" class="gx8-recent"><span>YOUR RECENT SEARCHES WILL APPEAR HERE.</span></div></section><section class="gx8-panel gx8-briefing"><div class="gx8-section-head"><span>REALM STATUS</span><small><i></i> SYSTEM ONLINE</small></div><strong>THE GATEWAY IS OPEN.</strong><p>Launch a portal, pick up where you left off, or search for something new.</p><button type="button" id="gx8EditLayout">↕ REARRANGE PORTALS</button></section></div>
 <div class="gx8-footnote">GX HOMEPORTAL <span>•</span> GOLDEN REALM EDITION <span>•</span> V8.0</div></section>
  <div id="announcementBanner" class="announcement" hidden></div>
+  <section id="gxAiOverview" hidden aria-live="polite"></section>
   <div class="results" id="results">
   <div class="status">LOGAN GX IS READY. SEARCH SOMETHING.</div>
  </div>
@@ -2191,30 +2201,84 @@ $("searchForm").onsubmit=async e=>{
  tab.results=[];
  renderTabs();
 
- $("results").innerHTML='<div class="status">LOGAN GX IS SEARCHING...</div>';
+ const overview=$("gxAiOverview");
+ overview.hidden=false;
+ overview.innerHTML='<div class="gx-ai-label"><span class="gx-ai-spark">✦</span> GX AI OVERVIEW</div><div class="gx-ai-error">Gathering search results…</div>';
+ $("results").innerHTML='<div class="status">GX IS SEARCHING THE WEB…</div>';
 
- try {
-  const url="https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch="+
-   encodeURIComponent(query)+"&format=json&origin=*&srlimit=10";
-  const response=await fetch(url);
-  if(!response.ok) throw new Error("Search unavailable");
-  const data=await response.json();
-
-  const originalTab=tabs.find(t=>t.id===tabId);
-  if(!originalTab)return;
-
-  originalTab.results=data.query.search.map(item=>({
-   title:item.title,
-   snippet:item.snippet.replace(/<[^>]*>/g,""),
-   url:"https://en.wikipedia.org/wiki/"+encodeURIComponent(item.title.replace(/ /g,"_"))
-  }));
-
-  if(tabs[activeTab].id===tabId) {
-   displayResults(originalTab.results);
+ let searchResults=[];
+ let signedIn=false;
+ try{
+  const client=window.gxSupabase;
+  if(client){
+   const sessionResult=await client.auth.getSession();
+   signedIn=!!sessionResult?.data?.session?.access_token;
+   if(signedIn){
+    const result=await client.functions.invoke("web-search",{body:{q:query}});
+    if(!result.error&&Array.isArray(result.data?.results)){
+     searchResults=result.data.results.map(r=>({title:r.title,snippet:r.description||"",url:r.url}));
+    }
+   }
   }
- } catch(error) {
-  if(tabs[activeTab].id===tabId) {
-   $("results").innerHTML='<div class="status">SEARCH FAILED. TRY AGAIN OR USE GOOGLE.</div>';
+ }catch(error){console.warn("GX web search unavailable",error);}
+
+ if(!searchResults.length){
+  try{
+   const url="https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch="+encodeURIComponent(query)+"&format=json&origin=*&srlimit=8";
+   const response=await fetch(url);
+   if(!response.ok)throw new Error("Search unavailable");
+   const data=await response.json();
+   searchResults=(data.query?.search||[]).map(item=>({
+    title:item.title,
+    snippet:item.snippet.replace(/<[^>]*>/g,""),
+    url:"https://en.wikipedia.org/wiki/"+encodeURIComponent(item.title.replace(/ /g,"_"))
+   }));
+  }catch(error){
+   const originalTab=tabs.find(t=>t.id===tabId);
+   if(originalTab)originalTab.results=[];
+   if(tabs[activeTab]?.id===tabId){
+    overview.innerHTML='<div class="gx-ai-label"><span class="gx-ai-spark">✦</span> GX AI OVERVIEW</div><div class="gx-ai-error">Search is temporarily unavailable. Please try again.</div>';
+    $("results").innerHTML='<div class="status">SEARCH FAILED. TRY AGAIN.</div>';
+   }
+   return;
+  }
+ }
+
+ const originalTab=tabs.find(t=>t.id===tabId);
+ if(!originalTab)return;
+ originalTab.results=searchResults;
+ if(tabs[activeTab]?.id===tabId)displayResults(originalTab.results);
+
+ if(!signedIn||!window.gxSupabase){
+  if(tabs[activeTab]?.id===tabId){
+   overview.innerHTML='<div class="gx-ai-label"><span class="gx-ai-spark">✦</span> GX AI OVERVIEW</div><div class="gx-ai-error">Sign in to GX to generate an AI Overview. Your search results are still available below.</div>';
+  }
+  return;
+ }
+
+ overview.innerHTML='<div class="gx-ai-label"><span class="gx-ai-spark">✦</span> GX AI OVERVIEW</div><div class="gx-ai-error">Creating your overview…</div>';
+ try{
+  const result=await window.gxSupabase.functions.invoke("gx-ai-overview",{
+   body:{query,results:originalTab.results}
+  });
+  if(result.error||result.data?.error)throw new Error(result.data?.error||result.error?.message||"AI Overview unavailable");
+  if(tabs[activeTab]?.id!==tabId)return;
+  overview.innerHTML="";
+  const label=document.createElement("div");label.className="gx-ai-label";
+  const spark=document.createElement("span");spark.className="gx-ai-spark";spark.textContent="✦";
+  label.append(spark,document.createTextNode("GX AI OVERVIEW"));
+  const summary=document.createElement("div");summary.className="gx-ai-summary";summary.textContent=result.data.summary;
+  overview.append(label,summary);
+  const sources=document.createElement("div");sources.className="gx-ai-sources";
+  (result.data.sources||[]).slice(0,5).forEach((source,index)=>{
+   const a=document.createElement("a");a.href=source.url;a.target="_blank";a.rel="noopener noreferrer";
+   a.textContent="SOURCE "+(index+1);a.title=source.title;sources.append(a);
+  });
+  if(sources.childElementCount)overview.append(sources);
+ }catch(error){
+  if(tabs[activeTab]?.id===tabId){
+   overview.innerHTML='<div class="gx-ai-label"><span class="gx-ai-spark">✦</span> GX AI OVERVIEW</div><div class="gx-ai-error"></div>';
+   overview.querySelector(".gx-ai-error").textContent=error.message||"AI Overview is temporarily unavailable.";
   }
  }
 };
@@ -2236,7 +2300,7 @@ function displayResults(items) {
   link.textContent=item.title;
   const source=document.createElement("div");
   source.className="result-url";
-  source.textContent="WIKIPEDIA";
+  try{source.textContent=new URL(item.url).hostname.replace(/^www\./,"").toUpperCase()}catch(e){source.textContent="WEB RESULT"}
   const desc=document.createElement("p");
   desc.textContent=item.snippet;
   card.append(link,source,desc);
