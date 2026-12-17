@@ -280,7 +280,7 @@ function snake(g){
  $("snakeShop").onclick=()=>{clearInterval(timer);window.removeEventListener("keydown",key);snakeShop(g)};window.addEventListener("keydown",key);$("sstart").onclick=start;$("onlineRooms").onclick=()=>{clearInterval(timer);window.removeEventListener("keydown",key);onlineLobby()};$("gxaBack").onclick=()=>{clearInterval(timer);window.removeEventListener("keydown",key);home()};draw();
 }
 function rush(g){
- open(g,'<p class="gxamut">Sprint across the rooftops, jump over security drones and barriers, and scoop up energy orbs. The city gets faster the longer you survive. Press SPACE / ↑ or tap JUMP.</p><div class="gxa-hud"><span id="rushDistance">DISTANCE 0</span><span id="rushOrbs">ORBS 0</span><span id="rushSpeed">SPEED 1×</span></div><canvas class="gxacanvas" id="rc" width="640" height="300" style="width:min(100%,720px);touch-action:manipulation"></canvas><div class="gxascore" id="rs">READY TO RUN?</div><div class="gxa-actions" style="justify-content:center"><button class="gxabtn gxaprimary" id="rstart">START RUN</button><button class="gxabtn" id="rjump">JUMP ✦</button></div>');
+ open(g,'<div class="gx-mode-hero"><span>🌆 ROOFTOP RUSH · NEON DISTRICT</span><p class="gxamut">Dash across a glowing skyline, dodge security drones, and collect energy orbs. The city speeds up as your run continues. Press SPACE / ↑ or tap JUMP.</p></div><div class="gx-mode-hud"><span id="rushDistance">DISTANCE 0</span><span id="rushOrbs">ORBS 0</span><span id="rushSpeed">SPEED 1×</span></div><canvas class="gxacanvas" id="rc" width="640" height="300" style="width:min(100%,720px);touch-action:manipulation"></canvas><div class="gxascore" id="rs">READY TO RUN?</div><div class="gxa-actions" style="justify-content:center"><button class="gxabtn gxaprimary" id="rstart">START RUN</button><button class="gxabtn" id="rjump">JUMP ✦</button></div>');
  const c=$("rc"),x=c.getContext("2d"),W=c.width,H=c.height,ground=238;
  let distance=0,orbs=0,y=ground-48,vy=0,obstacles=[],coins=[],particles=[],running=false,last=0,spawn=0,coinClock=0,raf=0,speed=260,score=0,shieldCharges=0,extraLives=0,magnetUntil=0;
  const jump=()=>{if(running&&y>=ground-49){vy=-660;gxAudio.fx("jump")}};
@@ -309,11 +309,11 @@ function rush(g){
  window.addEventListener("keydown",key);$("gxaBack").onclick=()=>{running=false;cancelAnimationFrame(raf);window.removeEventListener("keydown",key);home()};draw(0);
 }
 function dungeon(g){
- open(g,'<p class="gxamut">Collect the three bright relic crystals, dodge the moving Rift Wraiths, then reach the golden portal. Use WASD / arrow keys or the on-screen controls.</p><div class="gxa-hud"><span id="riftFloor">FLOOR 1 / 3</span><span id="riftRelics">RELICS 0 / 3</span><span id="riftHearts">♥ ♥ ♥</span><span id="riftMoves">MOVES 0</span></div><canvas id="riftCanvas" class="gxacanvas" width="720" height="480" aria-label="Rift Runner dungeon map" style="width:min(100%,900px);height:auto;aspect-ratio:3/2;touch-action:manipulation"></canvas><div class="gxascore" id="riftStatus">COLLECT THE THREE GLOWING RELICS</div><div class="gxa-actions" style="justify-content:center"><button class="gxabtn" id="riftUp">↑</button><button class="gxabtn" id="riftLeft">←</button><button class="gxabtn" id="riftDown">↓</button><button class="gxabtn" id="riftRight">→</button><button class="gxabtn" id="riftAttack">⚔ ATTACK WRAITH</button><button class="gxabtn gxaprimary" id="riftRestart">NEW RUN</button></div>');
+ open(g,'<div class="gx-mode-hero"><span>🗝️ RIFT RUNNER · THE SHATTERED REALM</span><p class="gxamut">Explore five shifting dungeon floors, collect three relics on each floor, defeat Rift Wraiths, and escape through the golden portal. Use WASD / arrow keys or the on-screen controls.</p></div><div class="gx-mode-hud"><span id="riftFloor">FLOOR 1 / 5</span><span id="riftRelics">RELICS 0 / 3</span><span id="riftHearts">♥ ♥ ♥</span><span id="riftMoves">MOVES 0</span></div><canvas id="riftCanvas" class="gxacanvas" width="720" height="480" aria-label="Rift Runner dungeon map" style="width:min(100%,900px);height:auto;aspect-ratio:3/2;touch-action:manipulation"></canvas><div class="gxascore" id="riftStatus">COLLECT THE THREE GLOWING RELICS</div><div class="gxa-actions" style="justify-content:center"><button class="gxabtn" id="riftUp">↑</button><button class="gxabtn" id="riftLeft">←</button><button class="gxabtn" id="riftDown">↓</button><button class="gxabtn" id="riftRight">→</button><button class="gxabtn" id="riftAttack">⚔ ATTACK WRAITH</button><button class="gxabtn gxaprimary" id="riftRestart">NEW RUN</button></div>');
  const cv=$("riftCanvas"),hud=$("riftStatus");if(!cv||!hud)return;
  const ctx=cv.getContext("2d");if(!ctx){hud.textContent="RIFT RUNNER CANVAS COULD NOT START IN THIS BROWSER.";return}
  const W=12,H=8,T=60;
- let floor=1,hearts=3,moves=0,relics=0,pos={x:1,y:1},playerFrom={x:1,y:1},playerMoveAt=0,walls=new Set(),gems=[],enemies=[],exit={x:10,y:6},done=false,raf=0,last=0,particles=[],enemyClock=0;
+ let floor=1,hearts=3,moves=0,relics=0,pos={x:1,y:1},playerFrom={x:1,y:1},playerMoveAt=0,walls=new Set(),gems=[],enemies=[],exit={x:10,y:6},done=false,raf=0,last=0,particles=[],enemyClock=0;const floorNames=["THE OUTER VAULT","THE CRYSTAL CATACOMBS","THE WRAITH GALLERY","THE SUNKEN KEEP","THE RIFT HEART"];
  const key=(x,y)=>x+","+y,inside=(x,y)=>x>0&&y>0&&x<W-1&&y<H-1,blocked=(x,y)=>walls.has(key(x,y));
  function build(){
   pos={x:1,y:1};playerFrom={x:1,y:1};playerMoveAt=performance.now();enemyClock=0;moves=0;relics=0;done=false;particles=[];walls=new Set();
@@ -322,11 +322,11 @@ function dungeon(g){
   // Explicit corridors keep all three relics and the portal reachable.
   [[2,1],[3,1],[3,2],[3,3],[4,1],[5,1],[5,2],[5,3],[6,1],[6,2],[6,3],[7,3],[8,3],[8,4],[8,6],[9,5],[9,6],[10,5],[10,6]].forEach(([x,y])=>walls.delete(key(x,y)));
   gems=[{x:3,y:1,id:1},{x:6,y:3,id:2},{x:10,y:5,id:3}];
-  enemies=[{x:5,y:2,fx:5,fy:2,moveAt:0,phase:0,hp:2},{x:8,y:4,fx:8,fy:4,moveAt:0,phase:1,hp:2},{x:10,y:2,fx:10,fy:2,moveAt:0,phase:2,hp:2}].slice(0,Math.min(3,floor+1));
+  enemies=[{x:5,y:2,fx:5,fy:2,moveAt:0,phase:0,hp:2+Math.floor(floor/2)},{x:8,y:4,fx:8,fy:4,moveAt:0,phase:1,hp:2+Math.floor(floor/2)},{x:10,y:2,fx:10,fy:2,moveAt:0,phase:2,hp:2+Math.floor(floor/2)},{x:2,y:3,fx:2,fy:3,moveAt:0,phase:3,hp:3+Math.floor(floor/2)},{x:9,y:2,fx:9,fy:2,moveAt:0,phase:4,hp:3+Math.floor(floor/2)}].slice(0,Math.min(5,floor+1));
   status("THREE RELICS ARE GLOWING ON THE MAP · FIND THEM!");
   draw(performance.now());
  }
- function status(msg){$("riftFloor").textContent="FLOOR "+floor+" / 3";$("riftRelics").textContent="RELICS "+relics+" / 3";$("riftHearts").textContent="♥ ".repeat(hearts)||"NO HEARTS";$("riftMoves").textContent="MOVES "+moves;hud.textContent=msg}
+ function status(msg){$("riftFloor").textContent="FLOOR "+floor+" / 5 · "+floorNames[floor-1];$("riftRelics").textContent="RELICS "+relics+" / 3";$("riftHearts").textContent="♥ ".repeat(hearts)||"NO HEARTS";$("riftMoves").textContent="MOVES "+moves;hud.textContent=msg}
  function burst(x,y,color){for(let n=0;n<15;n++){const ang=Math.random()*Math.PI*2,v=30+Math.random()*95;particles.push({x,y,vx:Math.cos(ang)*v,vy:Math.sin(ang)*v,life:.8,max:.8,color})}}
  function draw(now=0){
   ctx.clearRect(0,0,720,480);
@@ -345,7 +345,7 @@ function dungeon(g){
   const enemy=enemies.find(e=>e.x===nx&&e.y===ny);if(enemy){status("WRAITH BLOCKS THE WAY · MOVE NEXT TO IT AND ATTACK");gxAudio.fx("click");return}
   playerFrom={...pos};pos={x:nx,y:ny};playerMoveAt=performance.now();moves++;
   const gi=gems.findIndex(p=>p.x===nx&&p.y===ny);if(gi>=0){const got=gems.splice(gi,1)[0];relics++;gxAudio.fx("collect");burst(nx*T+30,ny*T+30,"#e879f9");status("RELIC "+got.id+" COLLECTED · "+relics+" / 3")}
-  if(nx===exit.x&&ny===exit.y){if(relics<3){status("PORTAL SEALED · FIND THE "+(3-relics)+" REMAINING RELIC"+(3-relics===1?"":"S"));}else if(floor===3){done=true;gxAudio.fx("win");award("dungeon",300+hearts*60+Math.max(0,180-moves));status("YOU ESCAPED THE RIFT · SCORE SAVED")}else{floor++;build();status("FLOOR "+floor+" · NEW RELICS HAVE APPEARED");return}}
+  if(nx===exit.x&&ny===exit.y){if(relics<3){status("PORTAL SEALED · FIND THE "+(3-relics)+" REMAINING RELIC"+(3-relics===1?"":"S"));}else if(floor===5){done=true;gxAudio.fx("win");award("dungeon",650+hearts*90+Math.max(0,260-moves));status("THE RIFT HEART IS SEALED · YOU ESCAPED ALL FIVE FLOORS! SCORE SAVED")}else{floor++;build();status(floorNames[floor-1]+" · FLOOR "+floor+" OF 5 · NEW RELICS HAVE APPEARED");return}}
   if(!done)enemyTurn();if(hearts<=0){done=true;status("RUN OVER · PRESS NEW RUN")}else if(gems.length===0&&relics===3)status("ALL RELICS FOUND · ENTER THE GOLD PORTAL");draw(performance.now());
  }
  const dirs={ArrowUp:[0,-1],w:[0,-1],ArrowDown:[0,1],s:[0,1],ArrowLeft:[-1,0],a:[-1,0],ArrowRight:[1,0],d:[1,0]};
@@ -485,7 +485,7 @@ async function onlineLobby(){
 
 
 function drift(g){
- open(g,'<p class="gxamut">Top-down neon highway racing. Switch between three lanes with ← / → or A / D. Watch the traffic gaps and survive as long as you can.</p><canvas id="driftCanvas" class="gxacanvas" width="840" height="600" style="width:min(100%,1000px);touch-action:manipulation"></canvas><div class="gxascore" id="driftScore">SPEED 0 · DISTANCE 0 · ♥ ♥ ♥</div><div class="gxa-actions" style="justify-content:center"><button class="gxabtn" id="driftLeft">← LEFT</button><button class="gxabtn" id="driftRight">RIGHT →</button><button class="gxabtn gxaprimary" id="driftStart">START ENGINE</button></div>');
+ open(g,'<div class="gx-mode-hero"><span>🏁 NEON DRIFT · NIGHT CIRCUIT</span><p class="gxamut">Race through a glowing midnight city. Switch lanes with ← / → or A / D, dodge traffic, and grab power-ups to keep your run alive.</p></div><div class="gx-mode-hud"><span>3-LANE CIRCUIT</span><span>POWER-UP HUNT</span><span>SURVIVE THE TRAFFIC</span></div><canvas id="driftCanvas" class="gxacanvas" width="840" height="600" style="width:min(100%,1000px);touch-action:manipulation"></canvas><div class="gxascore" id="driftScore">SPEED 0 · DISTANCE 0 · ♥ ♥ ♥</div><div class="gxa-actions" style="justify-content:center"><button class="gxabtn" id="driftLeft">← LEFT</button><button class="gxabtn" id="driftRight">RIGHT →</button><button class="gxabtn gxaprimary" id="driftStart">START ENGINE</button></div>');
  const cv=$("driftCanvas"),ctx=cv.getContext("2d"),W=840,H=600;
  let lane=1,targetLane=1,obstacles=[],score=0,lives=3,running=false,last=0,raf=0,spawn=0,roadOffset=0,shake=0,flash=0,particles=[],invulnerable=0,lastTrafficLane=-1,waveNo=0,pickups=[],pickupClock=0,shieldCharges=0,magnetUntil=0;
  const laneX=[270,420,570],colors=["#fb315b","#a855f7","#22d3ee","#facc15"];
