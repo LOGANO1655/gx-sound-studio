@@ -4906,7 +4906,7 @@ async function loadAdminEmailDirectory(){
 
   const bookmarkPanel=document.createElement("section");
   bookmarkPanel.id="gxBookmarksPanel";
-  bookmarkPanel.innerHTML='<div class="gxgb-head"><strong>GX BOOKMARKS</strong><button type="button" id="gxBookmarksClose">✕</button></div><p class="gxgb-note">Your saved pages stay on this device. Use Export for Chrome to create a bookmarks file that Chrome can import.</p><button type="button" class="gxgb-action" id="gxExportBookmarks">⇩ EXPORT FOR CHROME</button><div id="gxBookmarkList" style="margin-top:12px"></div>';
+  bookmarkPanel.innerHTML='<div class="gxgb-head"><strong>GX BOOKMARKS</strong><button type="button" id="gxBookmarksClose">✕</button></div><p class="gxgb-note">Your saved pages stay on this device. Import a Chrome bookmarks HTML file or export GX bookmarks for Chrome.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="gxgb-action" id="gxImportBookmarks">⇧ IMPORT FROM CHROME</button><button type="button" class="gxgb-action" id="gxExportBookmarks">⇩ EXPORT FOR CHROME</button></div><input id="gxBookmarkImportFile" type="file" accept=".html,text/html" hidden><div id="gxBookmarkList" style="margin-top:12px"></div>';
   document.body.append(bookmarkPanel);
 
   function activeTabObject(){return typeof tabs!=="undefined"&&Array.isArray(tabs)?tabs[activeTab]:null}
@@ -4979,6 +4979,44 @@ async function loadAdminEmailDirectory(){
       row.append(label,open,remove);host.append(row);
     });
   }
+  $("gxImportBookmarks").addEventListener("click",()=> $("gxBookmarkImportFile").click());
+  $("gxBookmarkImportFile").addEventListener("change",async e=>{
+    const file=e.target.files&&e.target.files[0];if(!file)return;
+    try{
+      const html=await file.text();
+      const doc=new DOMParser().parseFromString(html,"text/html");
+      const imported=[];
+      function walk(dl,folder){
+        [...dl.children].forEach(node=>{
+          if(node.tagName==="DT"){
+            const heading=node.querySelector(":scope > H3");
+            const anchor=node.querySelector(":scope > A");
+            const nested=node.querySelector(":scope > DL");
+            if(heading&&nested)walk(nested,[...folder,heading.textContent.trim()]);
+            else if(anchor){
+              const url=anchor.getAttribute("HREF")||"";
+              if(/^https?:\/\//i.test(url)){
+                const title=anchor.textContent.trim()||url;
+                imported.push({title:folder.length?folder.join(" / ")+" · "+title:title,url,createdAt:Date.now()});
+              }
+            }else if(nested)walk(nested,folder);
+          }
+        });
+      }
+      const root=doc.querySelector("DL");
+      if(!root)throw new Error("This file does not look like a Chrome bookmarks export.");
+      walk(root,[]);
+      const seen=new Set(bookmarks.map(b=>b.url));
+      const fresh=imported.filter(b=>!seen.has(b.url)&&seen.add(b.url));
+      if(!fresh.length){showToast(imported.length?"Those bookmarks are already in GX.":"No web bookmarks were found in that file.");return;}
+      const additions=fresh.map((b,n)=>({...b,id:"bookmark-import-"+Date.now().toString(36)+"-"+n}));
+      if(!write("gx-bookmarks",[...additions,...bookmarks]))throw new Error("GX could not save the imported bookmarks. Browser storage may be full.");
+      bookmarks=[...additions,...bookmarks];
+      renderBookmarks();
+      showToast("Imported "+fresh.length+" bookmark"+(fresh.length===1?"":"s")+" into GX!");
+    }catch(err){alert("Could not import bookmarks: "+err.message);}
+    finally{e.target.value="";}
+  });
   $("gxExportBookmarks").addEventListener("click",()=>{
     const escapeHtml=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
     const entries=bookmarks.map(b=>'<DT><A HREF="'+escapeHtml(b.url)+'">'+escapeHtml(b.title)+'</A>');
