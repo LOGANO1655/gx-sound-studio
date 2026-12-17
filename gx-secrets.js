@@ -1,8 +1,10 @@
-/* GX hidden easter eggs — deliberately undisclosed, lightweight, and optional. */
+/* GX hidden easter eggs — lightweight, subtle, and never block normal controls. */
 (function(){
  "use strict";
  const found=new Set();
- let logoClicks=0,versionClicks=0,clockClicks=0,arcadeClicks=0,logoTimer=0,versionTimer=0,clockTimer=0,arcadeTimer=0,typed="";
+ const counts={logo:0,version:0,clock:0,arcade:0,brandSub:0,arcadeTitle:0,date:0};
+ const timers={};
+ let typed="";
  function reveal(key,message){
   if(found.has(key))return;
   found.add(key);
@@ -17,23 +19,39 @@
   clearTimeout(toast._gxHide);
   toast._gxHide=setTimeout(()=>{toast.style.opacity="0";toast.style.transform="translate(-50%,18px)"},3200);
  }
- function count(which,max,delay,key,message){
-  const state=which==="logo"?{get:()=>logoClicks,set:v=>logoClicks=v,t:()=>logoTimer,st:v=>logoTimer=v}:which==="version"?{get:()=>versionClicks,set:v=>versionClicks=v,t:()=>versionTimer,st:v=>versionTimer=v}:which==="clock"?{get:()=>clockClicks,set:v=>clockClicks=v,t:()=>clockTimer,st:v=>clockTimer=v}:{get:()=>arcadeClicks,set:v=>arcadeClicks=v,t:()=>arcadeTimer,st:v=>arcadeTimer=v};
-  state.set(state.get()+1);clearTimeout(state.t());state.st(setTimeout(()=>state.set(0),delay));
-  if(state.get()>=max){state.set(0);reveal(key,message)}
+ function count(id,max,delay,key,message){
+  counts[id]=(counts[id]||0)+1;clearTimeout(timers[id]);
+  timers[id]=setTimeout(()=>counts[id]=0,delay);
+  if(counts[id]>=max){counts[id]=0;reveal(key,message)}
  }
  document.addEventListener("click",e=>{
   if(e.target.closest(".brand-name,.brand-icon"))count("logo",7,6500,"logo","LOGANO WAS HERE");
   if(e.target.closest("#gxVersion"))count("version",12,9000,"version","YOU FOUND THE VERSION VAULT");
   if(e.target.closest("#gx8Clock"))count("clock",6,5000,"clock","TIME IS A FLAT ROOFTOP");
   if(e.target.closest("#gxArcadeLaunch"))count("arcade",9,8000,"arcade","THE ARCADE KNOWS YOUR NAME");
+  if(e.target.closest(".brand-sub"))count("brandSub",5,5000,"brand-sub","THE FINE PRINT ISN'T SO FINE");
+  if(e.target.closest("#gx8Date"))count("date",8,6500,"date","CALENDAR OF QUESTIONABLE EVENTS");
+  if(e.target.closest("#gxArcade .gxahead h1,#gxArcade .gx-home-hero"))count("arcadeTitle",6,6000,"arcade-title","WELCOME TO THE SECRET LEVEL");
  });
  document.addEventListener("keydown",e=>{
   const tag=(e.target&&e.target.tagName||"").toLowerCase();
   if(tag==="input"||tag==="textarea"||e.target?.isContentEditable)return;
   if(e.key.length!==1||!/[a-z]/i.test(e.key))return;
-  typed=(typed+e.key.toLowerCase()).slice(-6);
-  if(typed==="logano"){typed="";reveal("sequence","THE LOGANO PROTOCOL IS REAL")}
+  typed=(typed+e.key.toLowerCase()).slice(-10);
+  if(typed.endsWith("logano")){typed="";reveal("sequence-logano","THE LOGANO PROTOCOL IS REAL")}
+  if(typed.endsWith("orion")){typed="";reveal("sequence-orion","ORION LEFT A NOTE")}
  });
+ document.addEventListener("keydown",e=>{
+  if(e.key!=="Enter")return;
+  const q=document.getElementById("searchInput");
+  if(q&&q.value.trim().toLowerCase()==="the golden toaster")reveal("search-toaster","THE TOASTER HAS BEEN EXPECTING YOU");
+  if(q&&q.value.trim().toLowerCase()==="where is logano")reveal("search-logano","LOCATION: LEGENDARY");
+ });
+ let logoHold;
+ document.addEventListener("pointerdown",e=>{
+  if(e.target.closest(".brand-name,.brand-icon"))logoHold=setTimeout(()=>reveal("logo-hold","THE GOLDEN BRAND SEAL"),2600);
+ });
+ document.addEventListener("pointerup",()=>clearTimeout(logoHold));
+ document.addEventListener("pointercancel",()=>clearTimeout(logoHold));
  window.gxRevealSecret=(key,message)=>reveal(String(key),String(message));
 })();
