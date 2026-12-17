@@ -1313,6 +1313,15 @@ letter-spacing: .35px;
 .welcome-controls button {
   min-width: 110px;
 }
+.welcome-action-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.welcome-action-row button{flex:1;min-width:130px}
+#welcomeSoundToggle{min-width:105px}
+.welcome-controls{align-items:center;flex-wrap:wrap}
+.welcome-spotlight{animation:gxTourPulse 1.6s ease-in-out infinite;outline:3px solid #c084fc!important;outline-offset:5px!important;box-shadow:0 0 0 7px #c084fc22,0 0 28px #a855f7bb!important}
+@keyframes gxTourPulse{0%,100%{filter:brightness(1);box-shadow:0 0 0 5px #c084fc22,0 0 18px #a855f777}50%{filter:brightness(1.22);box-shadow:0 0 0 10px #c084fc33,0 0 34px #a855f7cc}}
+@media(prefers-reduced-motion:reduce){.welcome-spotlight{animation:none!important}}
+@media(max-width:600px){.welcome-controls{gap:8px}.welcome-controls button{min-width:92px}.welcome-action-row{flex-direction:column}}
+
 .welcome-controls #welcomeSkip {
   min-width: 95px;
   margin-left: auto;
@@ -1685,11 +1694,16 @@ body.wallpaper{animation:gxWallpaperFloat 38s ease-in-out infinite}
       <p>Your space. Your identity. Your community.</p>
       <p>Let's take a tour of everything you can do here.</p>
     </div>
+    <div id="welcomeActionRow" class="welcome-action-row" style="display:none;">
+      <button class="extra-button" id="welcomeInstallButton" type="button" style="display:none;">＋ INSTALL GX</button>
+      <button class="extra-button" id="welcomeShareButton" type="button" style="display:none;">↗ SHARE GX</button>
+    </div>
 
     <div class="welcome-controls">
       <button class="extra-button" id="welcomeBack" disabled>
         BACK
       </button>
+      <button class="close" id="welcomeSoundToggle" type="button" aria-pressed="true">♫ SOUND ON</button>
 
       <button class="extra-button" id="welcomeNext">
         NEXT
@@ -2628,59 +2642,50 @@ function showToast(message) {
    if(chatChannel){sb.removeChannel(chatChannel);chatChannel=null;}
    if(gxNotificationChannel){sb.removeChannel(gxNotificationChannel);gxNotificationChannel=null;}
  }
-// GX FIRST-TIME WELCOME TOUR
+// GX INTERACTIVE FIRST-TIME TOUR
 const welcomePages=[
-  {
-    title:"WELCOME TO GX.",
-    text:"Your space. Your identity. Your community.",
-    detail:"This quick tour will show you around GX. You can skip it at any time and explore on your own.",
-    target:null
-  },
-  {
-    title:"SEARCH THE WEB",
-    text:"Find things without leaving GX.",
-    detail:"Type what you are looking for in the search bar. Results appear right here on your GX homepage.",
-    target:"searchForm"
-  },
-  {
-    title:"YOUR HOMEPORTAL",
-    text:"Your favorite sites, all in one place.",
-    detail:"Use the Quick Access Portals to open popular websites. You can add your own portals and rearrange or remove them.",
-    target:"gx8Portals"
-  },
-  {
-    title:"GX ARCADE & UNIVERSE",
-    text:"Take a break and explore.",
-    detail:"Open GX Arcade to play the games, or jump into GX Universe for more experiences. Your games are part of GX, not a separate website you need to find.",
-    target:["gxArcadeLaunch","gxUniverseLaunch"]
-  },
-  {
-    title:"COMMUNITY CHAT",
-    text:"Meet and talk with other GX members.",
-    detail:"Open Chat to join rooms, send messages, and use mentions. Keep conversations friendly and follow the community rules.",
-    target:"chatButton"
-  },
-  {
-    title:"MEMBERS & NOTIFICATIONS",
-    text:"Stay connected.",
-    detail:"Browse the Members directory to discover people on GX. Notifications help you catch up on activity and new chat messages.",
-    target:["membersButton","notificationsButton"]
-  },
-  {
-    title:"MAKE GX YOURS",
-    text:"Customize your experience.",
-    detail:"Open Account to edit your profile and notification preferences. Use the menu and settings to personalize GX with backgrounds, sounds, and other options.",
-    target:["accountButton","menuButton"]
-  },
-  {
-    title:"YOU'RE READY!",
-    text:"Welcome to the GX community.",
-    detail:"That's the tour! You can explore everything at your own pace. You can replay this tour any time from Account Settings.",
-    target:null
-  }
+  {title:"WELCOME TO GX.",text:"Your space. Your identity. Your community.",detail:"Let's take a quick guided tour. The glowing highlights show you exactly where each feature lives. Use BACK and NEXT to move around, or skip whenever you're ready.",target:null},
+  {title:"THE TOP BAR",text:"Your main GX controls.",detail:"ACCOUNT opens your profile and preferences. MEMBERS opens the member directory. CHAT opens your rooms and conversations. NOTIFICATIONS shows recent activity. ADMIN is only available to moderators and admins. The ☰ menu opens the Control Center. The X buttons close panels.",target:["accountButton","membersButton","chatButton","notificationsButton","adminButton","menuButton"]},
+  {title:"SEARCH THE WEB",text:"Search without leaving GX.",detail:"Type in the search box and press SEARCH (or Enter) to show results on the page. GOOGLE SEARCH opens the same query in Google in a new tab. The + button creates a new GX tab; click a tab to switch, or its × to close it.",target:["searchForm","googleButton","tabs","newTab"]},
+  {title:"YOUR HOMEPORTAL",text:"Your shortcuts to the web.",detail:"Quick Access Portals open useful websites. Choose ＋ ADD PORTAL to add a shortcut of your own. The clock and date are displayed in your command center.",target:["gx8Portals","gx8AddPortal","gx8Dashboard"]},
+  {title:"GX ARCADE & UNIVERSE",text:"Your games and extra experiences.",detail:"GX ARCADE opens the game collection. GX UNIVERSE opens the expanded GX experience. You can return to the main GX page whenever you want.",target:["gxArcadeLaunch","gxUniverseLaunch"]},
+  {title:"THE CONTROL CENTER",text:"Change how GX looks and sounds.",detail:"Open the ☰ menu to choose a background and accent color, upload a wallpaper, control ambient music and volume, or upload your own track. The Chaos Engine has an on/off switch, intensity setting, automatic NO SIGNAL events, and a test button. Close the panel with its X.",target:["menuButton","drawer"]},
+  {title:"YOUR ACCOUNT",text:"Make your profile yours.",detail:"Edit your display name, custom status, bio, and interests. Save Profile keeps your changes. Enable Device Notifications asks your browser for permission to show alerts. Test Welcome Tour lets you replay this guide. Sign Out exits your account.",target:["accountButton","accountDrawer"]},
+  {title:"COMMUNITY CHAT",text:"Talk with other GX members.",detail:"Choose a room from the room selector, read messages, and send a message with SEND. FULLSCREEN expands the chat view; the X closes it. Room settings let you create private rooms, rename rooms, and invite members. Some room-management tools are permission-based.",target:["chatButton","chatRoom","chatMessages","chatForm","toggleChatFullscreen"]},
+  {title:"MEMBERS & NOTIFICATIONS",text:"Keep up with the community.",detail:"MEMBERS lets you search the directory and open member profiles. NOTIFICATIONS opens your activity center; use REFRESH ACTIVITY to check again. Clicking a notification can take you to the related chat or activity.",target:["membersButton","notificationsButton","refreshNotifications"]},
+  {title:"SAVE GX AS AN APP",text:"Put GX on your Chromebook or phone.",detail:"On a Chromebook or computer using Chrome: open the ⋮ menu and look under Cast, save and share → Install page as app. You may also see an install icon at the right of the address bar. On Android Chrome, use ⋮ → Install app or Add to Home screen. On iPhone/iPad, open GX in Safari, tap Share, choose Add to Home Screen, then Add. The wording can vary by browser.",target:null,action:"app"},
+  {title:"SHARE GX WITH SOMEONE",text:"Send them the GX website link.",detail:"Tap SHARE GX below. If your device supports sharing, choose a person or app. Otherwise GX copies the website address so you can paste it into a message. They'll still need to create their own GX account to use member features.",target:null,action:"share"},
+  {title:"YOU'RE READY!",text:"Welcome to the GX community.",detail:"That's the tour! You can replay it any time from Account Settings → TEST WELCOME TOUR. Have fun exploring GX.",target:null}
 ];
 let welcomePageIndex=0;
 let welcomePreviewMode=false;
+let gxTourAudioContext=null;
+let gxTourSoundEnabled=true;
+try{gxTourSoundEnabled=localStorage.getItem("gxTourSound")!=="off"}catch(e){}
+
+function gxTourSound(kind="click"){
+  if(!gxTourSoundEnabled)return;
+  try{
+    const AudioCtx=window.AudioContext||window.webkitAudioContext;
+    if(!AudioCtx)return;
+    if(!gxTourAudioContext)gxTourAudioContext=new AudioCtx();
+    const audio=gxTourAudioContext;
+    if(audio.state==="suspended")audio.resume();
+    const notes=kind==="welcome"?[440,660,880]:kind==="finish"?[523,659,784,1047]:kind==="back"?[420,340]:[520,740];
+    const now=audio.currentTime;
+    notes.forEach((hz,i)=>{
+      const osc=audio.createOscillator();
+      const gain=audio.createGain();
+      osc.type="sine";
+      osc.frequency.setValueAtTime(hz,now+i*.075);
+      gain.gain.setValueAtTime(.0001,now+i*.075);
+      gain.gain.exponentialRampToValueAtTime(.045,now+i*.075+.018);
+      gain.gain.exponentialRampToValueAtTime(.0001,now+i*.075+.16);
+      osc.connect(gain);gain.connect(audio.destination);
+      osc.start(now+i*.075);osc.stop(now+i*.075+.18);
+    });
+  }catch(e){}
+}
 
 function renderWelcomePage(){
   const page=welcomePages[welcomePageIndex];
@@ -2693,12 +2698,17 @@ function renderWelcomePage(){
   $x("welcomeProgressBar").style.width=`${((welcomePageIndex+1)/welcomePages.length)*100}%`;
   $x("welcomeBack").disabled=welcomePageIndex===0;
   $x("welcomeNext").textContent=welcomePageIndex===welcomePages.length-1?"FINISH TOUR":"NEXT";
-
+  const actionRow=$x("welcomeActionRow");
+  actionRow.style.display=page.action?"flex":"none";
+  $x("welcomeInstallButton").style.display=page.action==="app"?"inline-flex":"none";
+  $x("welcomeShareButton").style.display=page.action==="share"?"inline-flex":"none";
   document.querySelectorAll(".welcome-spotlight").forEach(el=>el.classList.remove("welcome-spotlight"));
   const targets=page.target?(Array.isArray(page.target)?page.target:[page.target]):[];
   const found=targets.map(id=>$x(id)).filter(Boolean);
   $x("welcomeSpotlightOverlay").classList.toggle("active",found.length>0);
   found.forEach(el=>el.classList.add("welcome-spotlight"));
+  $x("welcomeSoundToggle").textContent=gxTourSoundEnabled?"♫ SOUND ON":"♫ SOUND OFF";
+  $x("welcomeSoundToggle").setAttribute("aria-pressed",String(gxTourSoundEnabled));
 }
 
 function closeWelcomeTour(){
@@ -2713,40 +2723,59 @@ function closeWelcomeTour(){
 async function finishWelcomeTour(){
   const wasPreview=welcomePreviewMode;
   if(!wasPreview){
-    if(!sb||!currentUser){
-      showToast("Please sign in to save your tour progress.");
-      return;
-    }
-    const {error}=await sb.from("profiles")
-      .update({onboarding_completed:true})
-      .eq("id",currentUser.id);
-    if(error){
-      showToast("Could not save tour completion: "+error.message);
-      return;
-    }
+    if(!sb||!currentUser){showToast("Please sign in to save your tour progress.");return;}
+    const {error}=await sb.from("profiles").update({onboarding_completed:true}).eq("id",currentUser.id);
+    if(error){showToast("Could not save tour completion: "+error.message);return;}
     if(currentProfile)currentProfile.onboarding_completed=true;
   }
+  gxTourSound("finish");
   closeWelcomeTour();
   showToast(wasPreview?"Tour preview closed.":"Welcome to GX!");
 }
 
 $x("welcomeNext").onclick=async()=>{
-  if(welcomePageIndex<welcomePages.length-1){
-    welcomePageIndex++;
-    renderWelcomePage();
-  }else{
-    await finishWelcomeTour();
-  }
+  gxTourSound(welcomePageIndex===welcomePages.length-1?"finish":"click");
+  if(welcomePageIndex<welcomePages.length-1){welcomePageIndex++;renderWelcomePage();}
+  else await finishWelcomeTour();
 };
-
 $x("welcomeBack").onclick=()=>{
-  if(welcomePageIndex>0){
-    welcomePageIndex--;
-    renderWelcomePage();
-  }
+  if(welcomePageIndex>0){gxTourSound("back");welcomePageIndex--;renderWelcomePage();}
+};
+$x("welcomeSkip").onclick=()=>{gxTourSound("back");finishWelcomeTour();};
+$x("welcomeSoundToggle").onclick=()=>{
+  gxTourSoundEnabled=!gxTourSoundEnabled;
+  try{localStorage.setItem("gxTourSound",gxTourSoundEnabled?"on":"off")}catch(e){}
+  renderWelcomePage();
+  if(gxTourSoundEnabled)gxTourSound("click");
 };
 
-$x("welcomeSkip").onclick=finishWelcomeTour;
+let gxDeferredInstallPrompt=null;
+window.addEventListener("beforeinstallprompt",event=>{
+  event.preventDefault();
+  gxDeferredInstallPrompt=event;
+});
+$x("welcomeInstallButton").onclick=async()=>{
+  gxTourSound("click");
+  if(gxDeferredInstallPrompt){
+    gxDeferredInstallPrompt.prompt();
+    const choice=await gxDeferredInstallPrompt.userChoice;
+    gxDeferredInstallPrompt=null;
+    showToast(choice?.outcome==="accepted"?"GX app installation started!":"You can install GX later from your browser menu.");
+    return;
+  }
+  showToast("Open your browser menu and choose Install page as app or Add to Home screen. See the instructions on this tour page.");
+};
+$x("welcomeShareButton").onclick=async()=>{
+  gxTourSound("click");
+  const shareData={title:"GX",text:"Check out GX!",url:window.location.href};
+  try{
+    if(navigator.share){await navigator.share(shareData);}
+    else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(window.location.href);showToast("GX link copied. Paste it into a message!");}
+    else{window.prompt("Copy this GX link:",window.location.href);}
+  }catch(error){
+    if(error?.name!=="AbortError")showToast("Sharing wasn't available. You can copy the GX address from your browser bar.");
+  }
+};
 
 renderWelcomePage();
 $x("testWelcomeButton").onclick=()=>{
@@ -2754,6 +2783,7 @@ $x("testWelcomeButton").onclick=()=>{
   welcomePageIndex=0;
   renderWelcomePage();
   $x("welcomeOverlay").classList.add("show");
+  gxTourSound("welcome");
 };
 
  async function loadProfile() {
