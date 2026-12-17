@@ -620,3 +620,6 @@ input[type=file]{color:#d8c69c!important}
 @media(prefers-reduced-motion:reduce){
   .header-button,.small-button,.close,.new-tab,.gxabtn,.gxexp-tile{transition:none!important}
 }
+
+/* Gold is the single shared GX interface accent, including user-synced settings. */
+:root{--accent:#e8b94f!important;--accent2:#fff0b2!important}
