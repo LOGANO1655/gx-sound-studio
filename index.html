@@ -4782,6 +4782,7 @@ async function loadAdminEmailDirectory(){
   document.getElementById("gxHome").addEventListener("click",()=>{view.classList.remove("open");document.querySelector("main").style.display="";address.value="";});
   document.getElementById("gxExternal").addEventListener("click",()=>{const h=state();if(h.index>=0)window.open(h.items[h.index].url,"_blank","noopener,noreferrer");});
   document.addEventListener("click",e=>{
+    if(e.target.closest("#googleButton")){e.preventDefault();e.stopImmediatePropagation();const q=document.getElementById("searchInput").value.trim();if(q)navigate("https://www.google.com/search?q="+encodeURIComponent(q),false);return;}
     const link=e.target.closest("a[href]");
     if(!link||e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
     const href=link.href;
