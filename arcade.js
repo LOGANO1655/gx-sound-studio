@@ -220,7 +220,7 @@ function gxOpenUniverseMap(){
   status.innerHTML='<b>'+names[id]+'</b><p>This destination is mapped in GX, but its full interactive area is not connected yet.</p><small>It will be opened here when that feature is implemented.</small>';
  });
 }
-function home(){root.classList.add("gx-home-active");setFocusMode(true);gxAudio.setScene("menu");gxEnsureDailyQuests();$("gxaGame").hidden=true;$("gxaGrid").hidden=false;$("gxaGrid").innerHTML='<div class="gx-home-nav"><button class="gxabtn gx-home-exit" onclick="document.getElementById(\'gxArcade\').classList.remove(\'open\')">↩ BACK TO GX</button></div><section class="gx-home-hero"><div class="gx-home-kicker">GX ARCADE · GOLDEN EDITION</div><h1>PLAY BIG. <span>GO GOLD.</span></h1><p>Your games, your character, your crew. Pick a challenge or invite someone to join you.</p><div class="gx-home-stats">LEVEL '+(gxArcadeIsAdmin()?"MAX":(1+Math.floor(save.xp/100)).toLocaleString())+' · '+(gxArcadeIsAdmin()?"∞":save.xp.toLocaleString())+' XP · '+(gxArcadeIsAdmin()?"∞":save.coins.toLocaleString())+' COINS</div><button class="gxabtn gxaprimary" id="gxOpenTrophyRoom" style="margin-top:12px">🏆 OPEN GX TROPHY ROOM</button><button class="gxabtn" id="gxOpenUniverseMap" style="margin:12px 0 0 8px">🗺️ OPEN GX UNIVERSE MAP</button></section>'+gxProgressPanels()+'<article class="gxacard gx-character-home"><div data-card-icon>✨</div><b>GX CHARACTER STUDIO</b><p>New companions, outfits, frames and emotes. Build your GX identity.</p><button class="gxabtn gxaprimary" data-character-open>OPEN CHARACTER STUDIO →</button><small class="gxamut">YOUR ARCADE IDENTITY</small></article>'+games.map(g=>'<article class="gxacard" data-card-game="'+g[0]+'"><div data-card-icon>'+g[1]+'</div><b>'+g[2]+'</b><p>'+g[3]+'</p><div class="gx-game-card-actions"><button class="gxabtn gxaprimary" data-game="'+g[0]+'">PLAY NOW →</button><button class="gxabtn" data-game-leaderboard="'+g[0]+'">🏆 LEADERBOARD</button></div><small class="gxamut">PERSONAL BEST · '+(save.best[g[0]]||0)+'</small></article>').join("")+'<section class="gx-invite-panel"><div><b>INVITE A PLAYER</b><small>Send a game invite to a GX username. They will see it on their arcade home screen.</small></div><input id="gxInviteUsername" maxlength="32" placeholder="GX username"><select id="gxInviteGame">'+games.map(g=>'<option value="'+g[0]+'">'+g[2]+'</option>').join("")+'</select><button class="gxabtn gxaprimary" id="gxSendInvite">SEND INVITE</button><span id="gxInviteStatus" class="gxamut"></span></section><section class="gx-incoming-invites" id="gxIncomingInvites"><b>GAME INVITATIONS</b><div class="gxamut">Checking for invitations…</div></section>';$("gxSendInvite").onclick=sendGXGameInvite;setupGXInviteSuggestions();$("gxOpenTrophyRoom").onclick=gxTrophyRoom;$("gxOpenUniverseMap").onclick=gxOpenUniverseMap;loadGXInvites();ensureGXInviteChannel();}
+function home(){if(gxPartyRosterChannel){sb&&sb.removeChannel(gxPartyRosterChannel);gxPartyRosterChannel=null}root.classList.add("gx-home-active");setFocusMode(true);gxAudio.setScene("menu");gxEnsureDailyQuests();$("gxaGame").hidden=true;$("gxaGrid").hidden=false;$("gxaGrid").innerHTML='<div class="gx-home-nav"><button class="gxabtn gx-home-exit" onclick="document.getElementById(\'gxArcade\').classList.remove(\'open\')">↩ BACK TO GX</button></div><section class="gx-home-hero"><div class="gx-home-kicker">GX ARCADE · GOLDEN EDITION</div><h1>PLAY BIG. <span>GO GOLD.</span></h1><p>Your games, your character, your crew. Pick a challenge or invite someone to join you.</p><div class="gx-home-stats">LEVEL '+(gxArcadeIsAdmin()?"MAX":(1+Math.floor(save.xp/100)).toLocaleString())+' · '+(gxArcadeIsAdmin()?"∞":save.xp.toLocaleString())+' XP · '+(gxArcadeIsAdmin()?"∞":save.coins.toLocaleString())+' COINS</div><button class="gxabtn gxaprimary" id="gxOpenTrophyRoom" style="margin-top:12px">🏆 OPEN GX TROPHY ROOM</button><button class="gxabtn" id="gxOpenUniverseMap" style="margin:12px 0 0 8px">🗺️ OPEN GX UNIVERSE MAP</button></section>'+gxProgressPanels()+'<article class="gxacard gx-character-home"><div data-card-icon>✨</div><b>GX CHARACTER STUDIO</b><p>New companions, outfits, frames and emotes. Build your GX identity.</p><button class="gxabtn gxaprimary" data-character-open>OPEN CHARACTER STUDIO →</button><small class="gxamut">YOUR ARCADE IDENTITY</small></article>'+games.map(g=>'<article class="gxacard" data-card-game="'+g[0]+'"><div data-card-icon>'+g[1]+'</div><b>'+g[2]+'</b><p>'+g[3]+'</p><div class="gx-game-card-actions"><button class="gxabtn gxaprimary" data-game="'+g[0]+'">PLAY NOW →</button><button class="gxabtn" data-game-leaderboard="'+g[0]+'">🏆 LEADERBOARD</button></div><small class="gxamut">PERSONAL BEST · '+(save.best[g[0]]||0)+'</small></article>').join("")+'<section class="gx-invite-panel"><div><b>INVITE A PLAYER</b><small>Send a game invite to a GX username. They will see it on their arcade home screen.</small></div><input id="gxInviteUsername" maxlength="32" placeholder="GX username"><select id="gxInviteGame">'+games.map(g=>'<option value="'+g[0]+'">'+g[2]+'</option>').join("")+'</select><button class="gxabtn gxaprimary" id="gxSendInvite">SEND INVITE</button><span id="gxInviteStatus" class="gxamut"></span></section><section class="gx-incoming-invites" id="gxIncomingInvites"><b>GAME INVITATIONS</b><div class="gxamut">Checking for invitations…</div></section><section class="gx-party-panel" style="grid-column:1/-1;background:linear-gradient(135deg,#211a36,#11101d);border:1px solid #a855f766;border-radius:18px;padding:20px;margin-top:8px"><div style="font-size:18px;font-weight:950">🎉 GX PARTY SYSTEM</div><p class="gxamut">Create a party lobby, invite your crew, and choose a game together.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="gxPartyName" maxlength="32" placeholder="Name your party" style="flex:1;min-width:160px;padding:12px;border-radius:9px;background:#0e0c18;color:white;border:1px solid #59466e"><select id="gxPartyGame" style="padding:12px;border-radius:9px;background:#0e0c18;color:white;border:1px solid #59466e">'+games.map(g=>'<option value="'+g[0]+'">'+g[2]+'</option>').join("")+'</select><button class="gxabtn gxaprimary" id="gxCreateParty">CREATE PARTY</button></div><div id="gxPartyStatus" class="gxamut" style="margin-top:8px"></div><div id="gxPartyInvites" style="margin-top:14px"></div><div id="gxMyParties" style="margin-top:14px"></div></section>';$("gxSendInvite").onclick=sendGXGameInvite;setupGXInviteSuggestions();$("gxOpenTrophyRoom").onclick=gxTrophyRoom;$("gxOpenUniverseMap").onclick=gxOpenUniverseMap;loadGXInvites();ensureGXInviteChannel();setupGXPartyUI();loadGXPartyData();}
 
 window.gxArcadeHome=home;
 let gxInviteChannel=null,gxInviteUserId=null,gxInviteCooldownUntil=0;
@@ -246,9 +246,83 @@ async function loadGXInvites(){
  box.querySelectorAll("[data-accept]").forEach(b=>b.onclick=async()=>{const card=b.closest("[data-invite]"),id=b.dataset.accept,game=card.dataset.game;const {error}=await sb.rpc("respond_gx_game_invite",{p_invite_id:id,p_status:"accepted"});if(error){showToast("Could not accept invitation: "+error.message);return}play(game)});
  box.querySelectorAll("[data-decline]").forEach(b=>b.onclick=async()=>{const {error}=await sb.rpc("respond_gx_game_invite",{p_invite_id:b.dataset.decline,p_status:"declined"});if(error)showToast(error.message);else loadGXInvites()});
 }
+
+let gxPartyRosterChannel=null;
+const gxPartyEsc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function setupGXPartyUI(){
+ const btn=$("gxCreateParty");if(!btn||btn.dataset.ready)return;btn.dataset.ready="1";
+ btn.onclick=async()=>{
+  const sb=window.gxSupabase,u=window.gxCurrentUser,status=$("gxPartyStatus"),name=$("gxPartyName")?.value.trim(),game=$("gxPartyGame")?.value;
+  if(!sb||!u){status.textContent="Sign in to create a party.";return}
+  btn.disabled=true;status.textContent="Creating your party…";
+  const {data,error}=await sb.rpc("create_gx_party",{p_name:name,p_game_id:game});
+  btn.disabled=false;
+  if(error){status.textContent=error.message;return}
+  $("gxPartyName").value="";status.textContent="Party created! Invite your crew.";
+  await loadGXPartyData();renderGXPartyLobby(data);
+ };
+}
+async function loadGXPartyData(){
+ const sb=window.gxSupabase,u=window.gxCurrentUser,inviteBox=$("gxPartyInvites"),mineBox=$("gxMyParties");
+ if(!sb||!u)return;
+ if(inviteBox){
+  const {data,error}=await sb.rpc("get_gx_party_invites");
+  if(error){inviteBox.textContent="Party invitations are temporarily unavailable.";return}
+  inviteBox.innerHTML="<b>PARTY INVITATIONS</b>";
+  if(!data?.length)inviteBox.innerHTML+="<div class='gxamut'>No party invitations right now.</div>";
+  (data||[]).forEach(inv=>{
+   const card=document.createElement("div");card.style.cssText="margin-top:8px;padding:12px;border:1px solid #51405e;border-radius:10px";
+   const info=document.createElement("span");info.textContent=inv.inviter_name+" invited you to "+inv.party_name+" ("+(games.find(g=>g[0]===inv.game_id)?.[2]||"GX game")+")";
+   const accept=document.createElement("button");accept.className="gxabtn gxaprimary";accept.textContent="JOIN PARTY";accept.onclick=async()=>{const r=await sb.rpc("respond_gx_party_invite",{p_invite_id:inv.invite_id,p_status:"accepted"});if(r.error){showToast(r.error.message);return}renderGXPartyLobby(r.data);loadGXPartyData()};
+   const decline=document.createElement("button");decline.className="gxabtn";decline.textContent="DECLINE";decline.onclick=async()=>{const r=await sb.rpc("respond_gx_party_invite",{p_invite_id:inv.invite_id,p_status:"declined"});if(r.error)showToast(r.error.message);else loadGXPartyData()};
+   card.append(info,document.createTextNode(" "),accept,decline);inviteBox.append(card);
+  });
+ }
+ if(mineBox){
+  const m=await sb.from("gx_party_members").select("party_id,role").eq("user_id",u.id);
+  if(m.error){mineBox.textContent="Your parties could not be loaded.";return}
+  const ids=(m.data||[]).map(x=>x.party_id);
+  if(!ids.length){mineBox.innerHTML="<b>YOUR PARTIES</b><div class='gxamut'>You haven't joined a party yet.</div>";return}
+  const p=await sb.from("gx_parties").select("id,name,game_id,host_id").in("id",ids);
+  mineBox.innerHTML="<b>YOUR PARTIES</b>";
+  (p.data||[]).forEach(item=>{const b=document.createElement("button");b.className="gxabtn";b.style.margin="7px 7px 0 0";b.textContent="🎉 "+item.name+" · OPEN LOBBY";b.onclick=()=>renderGXPartyLobby(item.id);mineBox.append(b)});
+ }
+}
+function setupGXPartyUsernameSuggestions(input){
+ if(!input||input.dataset.suggestReady)return;input.dataset.suggestReady="1";
+ const box=document.createElement("div");box.style.cssText="display:grid;gap:4px;position:relative;z-index:5";input.insertAdjacentElement("afterend",box);
+ let timer=0,seq=0;input.addEventListener("input",()=>{
+  clearTimeout(timer);const q=input.value.trim().replace(/^@/,"");if(q.length<2){box.replaceChildren();return}
+  timer=setTimeout(async()=>{const n=++seq,{data,error}=await window.gxSupabase.from("profiles").select("username,display_name").or("username.ilike."+q+"%,display_name.ilike."+q+"%").limit(6);if(n!==seq)return;box.replaceChildren();if(error||!data?.length)return;
+   data.forEach(p=>{const b=document.createElement("button");b.type="button";b.className="gxabtn";b.style.textAlign="left";b.textContent=(p.display_name||p.username)+" · @"+p.username;b.onclick=()=>{input.value=p.username;box.replaceChildren()};box.append(b)});
+  },180);
+ });
+}
+async function refreshGXPartyRoster(partyId){
+ const box=$("gxPartyRoster");if(!box)return;
+ const {data,error}=await window.gxSupabase.rpc("get_gx_party_roster",{p_party_id:partyId});if(error)return;
+ box.replaceChildren();(data||[]).forEach(member=>{const row=document.createElement("div");row.style.cssText="padding:10px;border-bottom:1px solid #ffffff18";row.textContent=(member.role==="host"?"👑 ":"👤 ")+(member.display_name||member.username||"GX Member")+" · "+(member.role==="host"?"HOST":"MEMBER");box.append(row)});
+ const count=$("gxPartyRosterCount");if(count)count.textContent="YOUR CREW · "+(data||[]).length+" MEMBER(S)";
+}
+async function renderGXPartyLobby(partyId){
+ const sb=window.gxSupabase,u=window.gxCurrentUser;if(!sb||!u)return;
+ const [party,roster]=await Promise.all([sb.from("gx_parties").select("id,name,game_id,host_id").eq("id",partyId).single(),sb.rpc("get_gx_party_roster",{p_party_id:partyId})]);
+ if(party.error||roster.error){showToast(party.error?.message||roster.error?.message||"Could not load party.");return}
+ const g=games.find(x=>x[0]===party.data.game_id)||games[0];
+ const html='<div style="max-width:900px;margin:auto"><p id="gxPartyRosterCount" class="gxamut">YOUR CREW · '+(roster.data||[]).length+' MEMBER(S)</p><h2 style="font-size:30px">🎉 '+gxPartyEsc(party.data.name)+'</h2><div class="gxacard" style="margin:14px 0"><b>'+g[1]+' '+g[2]+'</b><p>Everyone in this party can see the same lobby and launch the selected game.</p><button class="gxabtn gxaprimary" id="gxPartyLaunchGame">LAUNCH PARTY GAME →</button></div><section class="gxacard"><b>PARTY MEMBERS</b><div id="gxPartyRoster"></div></section><section class="gxacard" style="margin-top:12px"><b>INVITE A PLAYER</b><input id="gxPartyInviteUsername" maxlength="32" placeholder="GX username" style="width:100%;padding:12px;border-radius:9px;background:#0e0c18;color:white;border:1px solid #59466e;margin:10px 0"><button class="gxabtn gxaprimary" id="gxPartySendInvite">SEND PARTY INVITE</button><p id="gxPartyInviteStatus" class="gxamut"></p></section><button class="gxabtn" id="gxPartyBackHome">← BACK TO ARCADE</button></div>';
+ open(["party","🎉","PARTY LOBBY"],html);
+ await refreshGXPartyRoster(partyId);
+ if(gxPartyRosterChannel)sb.removeChannel(gxPartyRosterChannel);
+ gxPartyRosterChannel=sb.channel("gx-party-roster-"+partyId).on("postgres_changes",{event:"*",schema:"public",table:"gx_party_members",filter:"party_id=eq."+partyId},()=>refreshGXPartyRoster(partyId)).subscribe();
+ $("gxPartyLaunchGame").onclick=()=>play(party.data.game_id);
+ $("gxPartyBackHome").onclick=()=>{if(gxPartyRosterChannel){sb.removeChannel(gxPartyRosterChannel);gxPartyRosterChannel=null}home()};
+ const input=$("gxPartyInviteUsername");setupGXPartyUsernameSuggestions(input);
+ $("gxPartySendInvite").onclick=async()=>{const status=$("gxPartyInviteStatus"),btn=$("gxPartySendInvite");btn.disabled=true;const r=await sb.rpc("invite_gx_party",{p_party_id:partyId,p_username:input.value.trim()});btn.disabled=false;if(r.error){status.textContent=r.error.message;return}status.textContent="Party invitation sent!";input.value=""};
+}
+
 function ensureGXInviteChannel(){
  const sb=window.gxSupabase,u=window.gxCurrentUser;if(!sb||!u)return;if(gxInviteChannel&&gxInviteUserId!==u.id){sb.removeChannel(gxInviteChannel);gxInviteChannel=null}if(gxInviteChannel)return;gxInviteUserId=u.id;
- gxInviteChannel=sb.channel("gx-game-invites-"+u.id).on("postgres_changes",{event:"INSERT",schema:"public",table:"gx_game_invites",filter:"invitee_id=eq."+u.id},()=>loadGXInvites()).subscribe();
+ gxInviteChannel=sb.channel("gx-game-invites-"+u.id).on("postgres_changes",{event:"INSERT",schema:"public",table:"gx_game_invites",filter:"invitee_id=eq."+u.id},()=>loadGXInvites()).on("postgres_changes",{event:"INSERT",schema:"public",table:"gx_party_invites",filter:"invitee_id=eq."+u.id},()=>loadGXPartyData()).subscribe();
 }
 function open(g,html){root.classList.remove("gx-home-active");setFocusMode(true);gxAudio.setScene(g[0]);$("gxaGrid").hidden=true;$("gxaGame").hidden=false;$("gxaGame").innerHTML='<div class="gx-game-toolbar"><button class="gxabtn gx-focus-exit" id="gxaBack">← ARCADE</button><button class="gxabtn" id="gxaEndGame" title="End this game and return to the arcade">⏹ END GAME</button><button class="gxabtn" id="gxaFullscreenBtn">⛶ FULLSCREEN</button><label class="gxabtn gx-game-emote-wrap">✨ <select id="gxaGameEmote" class="gx-game-emote-select" aria-label="Choose emote">'+characterPreview().emotes.map(e=>'<option value="'+e[0]+'">'+e[1]+'</option>').join("")+'</select></label><button class="gxabtn" id="gxaExitGX" onclick="document.getElementById(\'gxArcade\').classList.remove(\'open\')">↩ BACK TO GX</button></div><h2>'+g[1]+' '+g[2]+'</h2>'+html;$("gxaBack").onclick=home;$("gxaEndGame").onclick=()=>$("gxaBack")?.click();$("gxaFullscreenBtn").onclick=()=>{const el=document.getElementById("gxArcade");if(!document.fullscreenElement)el.requestFullscreen?.().catch(()=>{});else document.exitFullscreen?.()};$("gxaGameEmote").onchange=e=>{if(e.target.value)useCharacterEmote(e.target.value);};}
 function runeRush(g){
