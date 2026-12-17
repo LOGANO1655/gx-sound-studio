@@ -340,47 +340,8 @@ function runeRush(g){
  replay.onclick=()=>{if(active&&!showing)show()};
  $("gxaBack").onclick=()=>{active=false;clear();home()};
 }
-async function snakeShop(g){
- const sb=window.gxSupabase;
- open(g,'<p class="gxamut">Spend coins earned in GX Arcade to unlock Snake skins and trails. Purchases are checked and charged by Supabase.</p><div class="gxascore" id="shopCoins">Loading balance…</div><div id="shopItems" class="gxagrid"></div><div class="gxascore" id="shopStatus"></div>');
- $("gxaBack").onclick=()=>snake(g);
- if(!sb){$("shopStatus").textContent="Sign in to use the coin shop.";return}
- const {data:{user}}=await sb.auth.getUser();if(!user){$("shopStatus").textContent="Sign in to use the coin shop.";return}
- await sb.from("gx_arcade_inventory").upsert({user_id:user.id},{onConflict:"user_id",ignoreDuplicates:true});
- const [{data:inv},{data:progress}]=await Promise.all([
-  sb.from("gx_arcade_inventory").select("unlocked_skins,unlocked_trails,equipped_skin,equipped_trail").eq("user_id",user.id).single(),
-  sb.from("gx_arcade_progress").select("coins").eq("user_id",user.id).maybeSingle()
- ]);
- if(!inv){$("shopStatus").textContent="Could not load your inventory.";return}
- save.coins=progress?.coins??save.coins;gxApplyAdminProgress();persist();$("shopCoins").textContent="🪙 "+(gxArcadeIsAdmin()?"∞":save.coins.toLocaleString())+" GX COINS";
- const items=[
-  {kind:"skin",id:"violet",name:"Violet",price:0,color:"#a855f7"},
-  {kind:"skin",id:"cyan",name:"Cyber Cyan",price:100,color:"#22d3ee"},
-  {kind:"skin",id:"lime",name:"Neon Lime",price:100,color:"#84cc16"},
-  {kind:"skin",id:"pink",name:"Pulse Pink",price:100,color:"#fb7185"},
-  {kind:"skin",id:"gold",name:"Royal Gold",price:250,color:"#facc15"},
-  {kind:"trail",id:"glow",name:"Glow Trail",price:0,color:"#a855f7"},
-  {kind:"trail",id:"rainbow",name:"Rainbow Trail",price:150,color:"#e879f9"},
-  {kind:"trail",id:"spark",name:"Spark Trail",price:200,color:"#facc15"},
-  {kind:"trail",id:"none",name:"No Trail",price:0,color:"#94a3b8"}
- ];
- $("shopItems").innerHTML=items.map(it=>{
-  const owned=(it.kind==="skin"?inv.unlocked_skins:inv.unlocked_trails).includes(it.id);
-  const equipped=(it.kind==="skin"?inv.equipped_skin:inv.equipped_trail)===it.id;
-  return '<article class="gxacard"><div style="width:38px;height:38px;border-radius:12px;background:'+it.color+';box-shadow:0 0 20px '+it.color+'66"></div><b>'+it.name+'</b><p>'+it.kind.toUpperCase()+' · '+(owned?"UNLOCKED":it.price+" COINS")+'</p><button class="gxabtn '+(equipped?"gxaprimary":"")+'" data-shop-kind="'+it.kind+'" data-shop-id="'+it.id+'" data-shop-owned="'+owned+'">'+(equipped?"EQUIPPED":owned?"EQUIP":"BUY · "+it.price+" COINS")+'</button></article>';
- }).join("");
- $("shopItems").querySelectorAll("[data-shop-id]").forEach(btn=>btn.onclick=async()=>{
-  btn.disabled=true;const kind=btn.dataset.shopKind,item=btn.dataset.shopId,owned=btn.dataset.shopOwned==="true";
-  const result=owned?await sb.rpc("gx_arcade_equip_cosmetic",{p_kind:kind,p_item:item}):kind==="skin"||kind==="trail"?await sb.rpc("gx_arcade_buy_cosmetic",{p_item:item}):{error:{message:"Unknown item"}};
-  if(result.error){$("shopStatus").textContent=result.error.message;btn.disabled=false;return}
-  if(!owned&&result.data?.coins!==undefined)save.coins=result.data.coins;
-  if(owned){$("shopStatus").textContent=item+" equipped. Open Snake to see it.";snakeShop(g)}
-  else{persist();$("shopStatus").textContent=item+" unlocked!";snakeShop(g)}
- });
-}
-
 function snake(g){
- open(g,'<p class="gxamut">A customizable snake arcade: pick your look, trail, mode and apple count. Arrow keys or WASD to steer.</p><div class="gxa-actions" id="snakeSkins"><button class="gxabtn gxaprimary" data-skin="#a855f7">💜 VIOLET</button><button class="gxabtn" data-skin="#22d3ee">💠 CYAN</button><button class="gxabtn" data-skin="#84cc16">🍏 LIME</button><button class="gxabtn" data-skin="#fb7185">🌸 PINK</button><button class="gxabtn" data-skin="#facc15">⭐ GOLD</button></div><div class="gxa-actions"><label>MODE <select id="snakeMode" class="gxabtn"><option value="classic">Classic</option><option value="wrap">Wrap-around</option><option value="rush">Speed Rush</option><option value="zen">Zen (no walls)</option></select></label><label>APPLE COUNT <select id="snakeApples" class="gxabtn"><option value="1">1 apple</option><option value="3">3 apples</option><option value="5">5 apples</option></select></label><label>TRAIL <select id="snakeTrail" class="gxabtn"><option value="glow">Glow</option><option value="rainbow">Rainbow</option><option value="spark">Spark</option><option value="none">None</option></select></label></div><canvas class="gxacanvas" id="sc" width="600" height="600" style="width:min(100%,600px);touch-action:none"></canvas><div class="gxascore" id="ss">Score: 0 · Apples: 0</div><div class="gxa-actions"><button class="gxabtn gxaprimary" id="sstart">START / RESTART</button><button class="gxabtn" id="snakeShop">🛍️ SNAKE COIN SHOP</button><button class="gxabtn" id="onlineRooms">ONLINE MULTIPLAYER</button></div><p class="gxamut">Special apples: 🍎 bonus points · 🍋 speed boost · 💎 extra points. Collect as many as you can.</p>');
+ open(g,'<p class="gxamut">A customizable snake arcade: pick your look, trail, mode and apple count. Arrow keys or WASD to steer.</p><div class="gxa-actions" id="snakeSkins"><button class="gxabtn gxaprimary" data-skin="#a855f7">💜 VIOLET</button><button class="gxabtn" data-skin="#22d3ee">💠 CYAN</button><button class="gxabtn" data-skin="#84cc16">🍏 LIME</button><button class="gxabtn" data-skin="#fb7185">🌸 PINK</button><button class="gxabtn" data-skin="#facc15">⭐ GOLD</button></div><div class="gxa-actions"><label>MODE <select id="snakeMode" class="gxabtn"><option value="classic">Classic</option><option value="wrap">Wrap-around</option><option value="rush">Speed Rush</option><option value="zen">Zen (no walls)</option></select></label><label>APPLE COUNT <select id="snakeApples" class="gxabtn"><option value="1">1 apple</option><option value="3">3 apples</option><option value="5">5 apples</option></select></label><label>TRAIL <select id="snakeTrail" class="gxabtn"><option value="glow">Glow</option><option value="rainbow">Rainbow</option><option value="spark">Spark</option><option value="none">None</option></select></label></div><canvas class="gxacanvas" id="sc" width="600" height="600" style="width:min(100%,600px);touch-action:none"></canvas><div class="gxascore" id="ss">Score: 0 · Apples: 0</div><div class="gxa-actions"><button class="gxabtn gxaprimary" id="sstart">START / RESTART</button><button class="gxabtn" id="onlineRooms">ONLINE MULTIPLAYER</button></div><p class="gxamut">Special apples: 🍎 bonus points · 🍋 speed boost · 💎 extra points. Collect as many as you can.</p>');
  const c=$("sc"),x=c.getContext("2d"),N=30,C=20;const snakeLook=characterPreview();let body=[],dir={x:1,y:0},queued={x:1,y:0},foods=[],score=0,timer=null,dead=true,skin=snakeLook.skin[4],tickMs=115,trail=[],appleCount=1,mode="classic",trailMode=snakeLook.trail[0]==="none"?"none":snakeLook.trail[0]==="rainbow"?"rainbow":"glow",boostUntil=0,turnLock=false,shieldCharges=0,extraLives=0,magnetUntil=0,doubleUntil=0;
  function spawnFood(){let p;do{const r=Math.random();p={x:Math.random()*N|0,y:Math.random()*N|0,type:r<.07?"gold":r<.15?"lemon":r<.21?"magnet":r<.27?"shield":r<.31?"life":r<.36?"double":"normal"}}while(body.some(b=>b.x===p.x&&b.y===p.y)||foods.some(f=>f.x===p.x&&f.y===p.y));foods.push(p)}
  function start(){clearInterval(timer);body=[{x:15,y:15},{x:14,y:15},{x:13,y:15},{x:12,y:15}];dir={x:1,y:0};queued={x:1,y:0};score=0;foods=[];trail=[];appleCount=+$("snakeApples").value;mode=$("snakeMode").value;trailMode=$("snakeTrail").value;tickMs=mode==="rush"?75:mode==="zen"?130:110;boostUntil=0;shieldCharges=0;extraLives=0;magnetUntil=0;doubleUntil=0;dead=false;for(let i=0;i<appleCount;i++)spawnFood();draw();clearInterval(timer);timer=setInterval(tick,tickMs)}
@@ -391,14 +352,14 @@ function snake(g){
   $("ss").textContent="Score: "+score+" · 🛡 "+shieldCharges+" · ❤️ "+extraLives+(magnetUntil>Date.now()?" · 🧲 MAGNET":"")+(doubleUntil>Date.now()?" · ✨ 2×":"");draw();
  }
  function finish(){if(extraLives>0&&!gxArcadeInvincible()){extraLives--;body=[{x:15,y:15},{x:14,y:15},{x:13,y:15},{x:12,y:15}];dir={x:1,y:0};queued={x:1,y:0};$("ss").textContent="❤️ EXTRA LIFE USED · "+extraLives+" LEFT";draw();return}if(gxArcadeInvincible()){body=[{x:15,y:15},{x:14,y:15},{x:13,y:15},{x:12,y:15}];dir={x:1,y:0};queued={x:1,y:0};$("ss").textContent="ADMIN INVINCIBLE · KEEP GOING";draw();return}dead=true;clearInterval(timer);award("snake",score);$("ss").textContent="GAME OVER · SCORE "+score+" · Press restart to play again."}
- function draw(){x.fillStyle="#080b16";x.fillRect(0,0,600,600);x.strokeStyle="#ffffff0b";for(let i=0;i<=N;i++){x.beginPath();x.moveTo(i*C,0);x.lineTo(i*C,600);x.moveTo(0,i*C);x.lineTo(600,i*C);x.stroke()}
+ function draw(){x.fillStyle="#080b16";x.fillRect(0,0,600,600);for(let gy=0;gy<N;gy++)for(let gx=0;gx<N;gx++){x.fillStyle=((gx+gy)%2===0)?"#ffffff08":"#00000008";x.fillRect(gx*C,gy*C,C,C)}x.lineWidth=1;for(let i=0;i<=N;i++){const major=i%5===0;x.strokeStyle=major?"#a78bfa66":"#ffffff26";x.lineWidth=major?1.5:1;x.beginPath();x.moveTo(i*C,0);x.lineTo(i*C,600);x.moveTo(0,i*C);x.lineTo(600,i*C);x.stroke()}x.strokeStyle="#c4b5fd99";x.lineWidth=2;x.strokeRect(1,1,598,598);
   if(trailMode!=="none")trail.forEach((p,i)=>{x.globalAlpha=(p.life/9)*.45;x.fillStyle=trailMode==="rainbow"?"hsl("+((i*25+Date.now()/20)%360)+",90%,65%)":skin;x.beginPath();x.arc(p.x*C+10,p.y*C+10,Math.max(2,8-i*.35),0,Math.PI*2);x.fill()});x.globalAlpha=1;
   foods.forEach(f=>{x.font="23px sans-serif";x.textAlign="center";x.textBaseline="middle";x.fillText(({gold:"💎",lemon:"🍋",magnet:"🧲",shield:"🛡️",life:"❤️",double:"✨"})[f.type]||"🍎",f.x*C+10,f.y*C+10)});
   body.forEach((p,i)=>{if(i===0){drawGXAvatar(x,p.x*C+10,p.y*C+10,.42)}else{x.fillStyle=skin;x.shadowColor=skin;x.shadowBlur=7;x.beginPath();x.roundRect(p.x*C+2,p.y*C+2,16,16,4);x.fill();x.shadowBlur=0}});x.shadowBlur=0;
  }
  function key(e){const m={arrowup:[0,-1],w:[0,-1],arrowdown:[0,1],s:[0,1],arrowleft:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0]},v=m[e.key.toLowerCase()];if(!v||dead)return;e.preventDefault();if(v[0]!==-dir.x||v[1]!==-dir.y)queued={x:v[0],y:v[1]}}
  $("snakeSkins").onclick=e=>{const b=e.target.closest("[data-skin]");if(!b)return;skin=b.dataset.skin;$("snakeSkins").querySelectorAll("button").forEach(q=>q.classList.toggle("gxaprimary",q===b));draw()};
- $("snakeShop").onclick=()=>{clearInterval(timer);window.removeEventListener("keydown",key);snakeShop(g)};window.addEventListener("keydown",key);$("sstart").onclick=start;$("onlineRooms").onclick=()=>{clearInterval(timer);window.removeEventListener("keydown",key);onlineLobby()};$("gxaBack").onclick=()=>{clearInterval(timer);window.removeEventListener("keydown",key);home()};draw();
+ window.addEventListener("keydown",key);$("sstart").onclick=start;$("onlineRooms").onclick=()=>{clearInterval(timer);window.removeEventListener("keydown",key);onlineLobby()};$("gxaBack").onclick=()=>{clearInterval(timer);window.removeEventListener("keydown",key);home()};draw();
 }
 function rush(g){
  open(g,'<div class="gx-mode-hero"><span>🌆 ROOFTOP RUSH · NEON DISTRICT</span><p class="gxamut">Dash across a glowing skyline, dodge security drones, and collect energy orbs. The city speeds up as your run continues. Press SPACE / ↑ or tap JUMP.</p></div><div class="gx-mode-hud"><span id="rushDistance">DISTANCE 0</span><span id="rushOrbs">ORBS 0</span><span id="rushSpeed">SPEED 1×</span></div><canvas class="gxacanvas" id="rc" width="640" height="300" style="width:min(100%,720px);touch-action:manipulation"></canvas><div class="gxascore" id="rs">READY TO RUN?</div><div class="gxa-actions" style="justify-content:center"><button class="gxabtn gxaprimary" id="rstart">START RUN</button><button class="gxabtn" id="rjump">JUMP ✦</button></div>');
