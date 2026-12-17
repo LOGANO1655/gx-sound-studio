@@ -2734,7 +2734,7 @@ async function finishWelcomeTour(){
 }
 
 $x("welcomeNext").onclick=async()=>{
-  gxTourSound(welcomePageIndex===welcomePages.length-1?"finish":"click");
+  gxTourSound("click");
   if(welcomePageIndex<welcomePages.length-1){welcomePageIndex++;renderWelcomePage();}
   else await finishWelcomeTour();
 };
