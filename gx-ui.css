@@ -623,3 +623,71 @@ input[type=file]{color:#d8c69c!important}
 
 /* Gold is the single shared GX interface accent, including user-synced settings. */
 :root{--accent:#e8b94f!important;--accent2:#fff0b2!important}
+
+
+/* GX 12.1 — GOLD TEXT CONTRAST PASS
+   Keep the gold identity, but brighten small/secondary text so it stays readable. */
+body.bg-golden{
+  --gx-muted-readable:#d3c7ad;
+  --gx-gold-readable:#ffe7a6;
+  --gx-gold-strong:#fff2cc;
+}
+body.bg-golden .gx8-topline p,
+body.bg-golden .gx8-clock #gx8Date,
+body.bg-golden .gx8-portal small,
+body.bg-golden .gx8-recent>span,
+body.bg-golden .gx8-briefing p,
+body.bg-golden .gx8-footnote,
+body.bg-golden .gx8-section-head small,
+body.bg-golden .section small,
+body.bg-golden .extra-muted,
+body.bg-golden .auth-note,
+body.bg-golden .chat-meta,
+body.bg-golden .result-url,
+body.bg-golden .status{
+  color:var(--gx-muted-readable)!important;
+  opacity:1!important;
+}
+body.bg-golden .gx8-kicker,
+body.bg-golden .gx8-section-head>span,
+body.bg-golden .gx8-portal>span,
+body.bg-golden .gx8-briefing>strong,
+body.bg-golden .gx8-footnote span,
+body.bg-golden .header-status span{
+  color:var(--gx-gold-readable)!important;
+}
+body.bg-golden .gx8-portal b,
+body.bg-golden .gx8-topline h2,
+body.bg-golden .gx8-clock #gx8Clock,
+body.bg-golden .drawer-head h2,
+body.bg-golden .extra-head h2,
+body.bg-golden .section h3,
+body.bg-golden .welcome p{
+  color:var(--gx-gold-strong)!important;
+}
+body.bg-golden .tab,
+body.bg-golden .tab:not(.active),
+body.bg-golden .tab-close{
+  color:#e0d5bf!important;
+}
+body.bg-golden .header-button,
+body.bg-golden .small-button,
+body.bg-golden .close,
+body.bg-golden .test-signal,
+body.bg-golden .new-tab,
+body.bg-golden .gx8-section-head button,
+body.bg-golden .gx8-briefing button,
+body.bg-golden .gx8-recent button{
+  color:#fff0c5!important;
+}
+body.bg-golden .gx8-portal small,
+body.bg-golden .gx8-recent>span,
+body.bg-golden .gx8-footnote{
+  text-shadow:0 1px 2px #000!important;
+}
+body.bg-golden .gx8-portal,
+body.bg-golden .gx8-panel,
+body.bg-golden .gx8-clock,
+body.bg-golden .gx8-recent button{
+  text-shadow:none;
+}
