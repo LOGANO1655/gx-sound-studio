@@ -2521,6 +2521,7 @@ renderWelcomePage();
    if(error)throw error;
 
    currentProfile=data;
+   updateGXNotificationStatus();
 
 // LOAD PROFILE EDITOR
 $x("profileDisplayName").value=data.display_name||"";
