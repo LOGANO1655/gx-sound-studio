@@ -1627,10 +1627,11 @@ body.wallpaper{animation:gxWallpaperFloat 38s ease-in-out infinite}
 #notificationsButton span{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;margin-left:4px;border-radius:20px;background:#ff315b;color:#fff;font-size:10px;font-weight:900}
 .gx-notification-list{display:grid;gap:9px;margin-top:14px}.gx-notification-item{width:100%;text-align:left;padding:13px;border:1px solid rgba(255,255,255,.13);border-radius:12px;background:rgba(255,255,255,.055);color:#fff;cursor:pointer}.gx-notification-item:hover{border-color:var(--accent);background:rgba(255,255,255,.1)}.gx-notification-item strong{display:block;margin-bottom:4px}.gx-notification-item small{display:block;color:#bdb7cc;margin-top:5px}.gx-notification-item.unread{border-left:3px solid var(--accent)}
 </style>
+<link rel="stylesheet" href="gx-ui.css?v=12.1">
  <link rel="icon" type="image/png" sizes="192x192" href="./gx-icon-192.png">
 <link rel="apple-touch-icon" href="./gx-icon-512.png">
 <link rel="manifest" href="./manifest.json">
-<meta name="theme-color" content="#080812">
+<meta name="theme-color" content="#0b0a08">
 </head>
 
 <body class="bg-golden">
@@ -1891,12 +1892,7 @@ body.wallpaper{animation:gxWallpaperFloat 38s ease-in-out infinite}
  <div class="section">
   <h3>LOGAN GX COLORS</h3>
   <select id="accentChoice">
-   <option value="#ff315b">LOGAN RED</option>
-   <option value="#a855f7">PURPLE</option>
-   <option value="#168cff">CYBER BLUE</option>
-   <option value="#00d69b">MATRIX GREEN</option>
-   <option value="#ff9d00">ORANGE</option>
-   <option value="#00d9ff">ICE BLUE</option>
+   <option value="#e8b94f">GX GOLD</option>
   </select>
  </div>
 </div>
@@ -2245,7 +2241,7 @@ $("wallFile").onchange=e=>{
 /* ACCENT */
 
 $("accentChoice").onchange=e=>{
- document.documentElement.style.setProperty("--accent",e.target.value);
+ document.documentElement.style.setProperty("--accent","#e8b94f");
 };
 
 /* MUSIC ENGINE: ORIGINAL AMBIENT CHORDS */
@@ -3196,8 +3192,8 @@ $x("closeMembers").onclick=()=>{
    }
 
    if(s.accent){
-     document.documentElement.style.setProperty("--accent",s.accent);
-     $x("accentChoice").value=s.accent;
+     document.documentElement.style.setProperty("--accent","#e8b94f");
+     $x("accentChoice").value="#e8b94f";
    }
 
    if(Number.isFinite(s.volume))$x("musicVolume").value=s.volume;
@@ -4670,9 +4666,10 @@ async function loadAdminEmailDirectory(){
 </script>
   <!-- GX VERSION COUNTER -->
 <div id="gxVersion">
-  GX <span>v10.2</span>
+  GX <span>v12.1</span>
 </div>
-<script src="arcade.js?v=10.2"></script>
+<script src="arcade.js?v=12.1"></script>
+<script src="gx-secrets.js?v=12.1"></script>
 <script src="gx-expansion.js?v=10.0"></script>
 <script src="gx-live-shooters.js?v=1.2"></script>
 <script>
