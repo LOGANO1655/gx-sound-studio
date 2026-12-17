@@ -1424,6 +1424,149 @@ body:not(.bg-red):not(.bg-purple):not(.bg-blue):not(.bg-grid):not(.bg-neon):not(
 body:not(.bg-red):not(.bg-purple):not(.bg-blue):not(.bg-grid):not(.bg-neon):not(.bg-sunset):not(.bg-terminal):not(.bg-space):not(.bg-city):not(.wallpaper) .search-form{background:#120e08eF;border-color:#facc1555;box-shadow:0 0 0 1px #facc1510,0 14px 55px #000c,0 0 35px #facc1520}
 body:not(.bg-red):not(.bg-purple):not(.bg-blue):not(.bg-grid):not(.bg-neon):not(.bg-sunset):not(.bg-terminal):not(.bg-space):not(.bg-city):not(.wallpaper) .small-button{background:#201707;color:#ffe8a3;border-color:#facc1544}
 body:not(.bg-red):not(.bg-purple):not(.bg-blue):not(.bg-grid):not(.bg-neon):not(.bg-sunset):not(.bg-terminal):not(.bg-space):not(.bg-city):not(.wallpaper) #gxArcadeLaunch{background:linear-gradient(110deg,#facc15,#d97706)!important;color:#171006!important;border:1px solid #fff0a5!important;box-shadow:0 0 22px #facc1566}
+
+
+/* ==========================================
+   GX GOLDEN REALM — ASCENDED CELESTIAL PALACE
+   ========================================== */
+body.bg-golden{
+  background:
+    radial-gradient(ellipse at 50% 112%,#ffdf65 0%,#f5a90055 13%,transparent 43%),
+    radial-gradient(ellipse at 50% 45%,#d99018 0%,#6b3b0d66 25%,transparent 58%),
+    radial-gradient(ellipse at 0% 60%,#a45b0c55,transparent 35%),
+    radial-gradient(ellipse at 100% 60%,#a45b0c55,transparent 35%),
+    linear-gradient(180deg,#070609 0%,#171006 38%,#2a1806 72%,#080706 100%)!important;
+  background-attachment:fixed!important;
+}
+body.bg-golden .header{
+  background:linear-gradient(90deg,#090806f5,#211505f2 48%,#090806f5)!important;
+  border-bottom:1px solid #facc1577!important;
+  box-shadow:0 5px 35px #f5a90022,0 1px 0 #ffe8a455!important;
+}
+body.bg-golden .tabbar{
+  background:linear-gradient(90deg,#100b06f2,#241707ed,#100b06f2)!important;
+  border-bottom:1px solid #d99b304d!important;
+}
+body.bg-golden main{
+  background:
+    radial-gradient(ellipse at 50% 0%,#ffe16a20,transparent 46%),
+    linear-gradient(180deg,#100b06a8 0%,#090705b8 100%)!important;
+}
+body.bg-golden main:before{
+  content:""!important;position:fixed!important;inset:76px 0 0!important;
+  z-index:0!important;pointer-events:none!important;opacity:.95!important;
+  background-image:
+    radial-gradient(2px 2px at 7% 17%,#fff4bd 98%,transparent),
+    radial-gradient(1px 1px at 14% 42%,#ffe18a 98%,transparent),
+    radial-gradient(2px 2px at 24% 12%,#fff 98%,transparent),
+    radial-gradient(1px 1px at 36% 28%,#ffdb70 98%,transparent),
+    radial-gradient(2px 2px at 48% 9%,#fff2bf 98%,transparent),
+    radial-gradient(1px 1px at 62% 35%,#fff 98%,transparent),
+    radial-gradient(2px 2px at 73% 16%,#ffe18a 98%,transparent),
+    radial-gradient(1px 1px at 87% 39%,#fff 98%,transparent),
+    radial-gradient(2px 2px at 95% 13%,#ffdb70 98%,transparent),
+    radial-gradient(ellipse at 50% 37%,#fff0a833 0%,#ffbf3330 13%,transparent 42%),
+    radial-gradient(ellipse at 50% 100%,#ffbd28a8 0%,#e68b1838 18%,transparent 53%),
+    linear-gradient(180deg,transparent 0 45%,#facc150b 70%,#ffbd3525 100%),
+    repeating-linear-gradient(90deg,transparent 0 9.7%,#facc1510 9.85% 9.98%,transparent 10.1% 19.8%);
+  background-size:100% 100%,100% 100%,100% 100%,100% 100%,100% 100%,100% 100%,100% 100%,100% 100%,100% 100%,100% 100%,100% 100%,100% 100%,100% 100%;
+  animation:gxGoldenStarDrift 38s linear infinite,gxGoldenGlow 8s ease-in-out infinite alternate;
+}
+body.bg-golden main:after{
+  content:""!important;position:fixed!important;inset:76px 0 0!important;
+  z-index:0!important;pointer-events:none!important;opacity:.82!important;
+  background:
+    radial-gradient(ellipse at 50% 39%,transparent 0 17%,#ffdf7133 17.15% 17.35%,transparent 17.6% 23%,#facc1522 23.15% 23.35%,transparent 23.7% 30%,#facc1514 30.15% 30.3%,transparent 30.7%),
+    linear-gradient(90deg,transparent 0 8%,#facc1522 8.1% 8.28%,transparent 8.4% 91.6%,#facc1522 91.72% 91.9%,transparent 92%),
+    repeating-linear-gradient(90deg,transparent 0 4.8%,#facc1512 4.9% 5.02%,transparent 5.12% 9.8%),
+    linear-gradient(0deg,#facc1525 1px,transparent 1px);
+  background-size:100% 100%,100% 100%,100% 100%,100% 125px;
+  mask-image:linear-gradient(transparent 0%,#000 17%,#000 88%,transparent 100%);
+  animation:gxGoldenArchitecture 18s ease-in-out infinite alternate;
+}
+body.bg-golden .welcome{position:relative;z-index:2}
+body.bg-golden .welcome:before{
+  content:"";position:absolute;z-index:-1;left:50%;top:50%;
+  width:min(72vw,620px);height:min(72vw,620px);max-height:55vh;
+  transform:translate(-50%,-52%);
+  border:1px solid #ffdc6655;border-radius:50%;
+  box-shadow:0 0 28px #facc1522,inset 0 0 35px #facc1517;
+  background:repeating-conic-gradient(from 0deg,#facc1518 0deg 1deg,transparent 1deg 15deg);
+  mask-image:radial-gradient(circle,transparent 0 48%,#000 49% 50%,transparent 50.5% 58%,#000 58.5% 59%,transparent 59.5%);
+  animation:gxGoldenHalo 75s linear infinite;
+  pointer-events:none;
+}
+body.bg-golden .welcome:after{
+  content:"✦";position:absolute;left:50%;top:-38px;transform:translateX(-50%);
+  color:#fff0a8;font-size:19px;text-shadow:0 0 10px #fff1a8,0 0 28px #facc15;
+  animation:gxGoldenSpark 3.2s ease-in-out infinite;
+  pointer-events:none;
+}
+body.bg-golden .welcome h1{
+  color:#fff0ad!important;
+  letter-spacing:clamp(4px,.8vw,9px)!important;
+  text-shadow:0 0 8px #fff1a8,0 0 22px #facc15,0 0 48px #f59e0b,0 0 85px #d97706!important;
+  animation:gxGoldenTitle 5s ease-in-out infinite alternate;
+}
+body.bg-golden .welcome p{
+  color:#ffe4a0!important;text-shadow:0 0 12px #facc1588;
+}
+body.bg-golden .search-form{
+  position:relative;overflow:hidden;
+  background:linear-gradient(110deg,#100b06f5,#2b1b08f5,#100b06f5)!important;
+  border:1px solid #ffdf75a8!important;
+  box-shadow:0 0 0 1px #facc1522,0 14px 55px #000d,0 0 35px #facc1533!important;
+}
+body.bg-golden .search-form:before{
+  content:"";position:absolute;top:0;bottom:0;left:-45%;width:32%;
+  background:linear-gradient(90deg,transparent,#fff3bd55,transparent);
+  transform:skewX(-20deg);animation:gxGoldenSweep 7s ease-in-out infinite;
+  pointer-events:none;
+}
+body.bg-golden .search-form input{position:relative;z-index:1}
+body.bg-golden .search-form button{
+  background:linear-gradient(135deg,#fff0a6,#facc15 48%,#b87908)!important;
+  color:#211503!important;border:1px solid #fff1b8!important;
+  box-shadow:0 0 18px #facc1566,inset 0 1px #fff9!important;
+}
+body.bg-golden .small-button{
+  background:linear-gradient(135deg,#332309,#171006)!important;
+  color:#ffe8a3!important;border:1px solid #d9a63888!important;
+  box-shadow:inset 0 1px #fff2,0 5px 18px #0006;
+}
+body.bg-golden .small-button:hover{
+  border-color:#fff0a6!important;box-shadow:0 0 20px #facc1555;
+  transform:translateY(-2px);
+}
+body.bg-golden #gxArcadeLaunch{
+  background:linear-gradient(110deg,#fff0a6 0%,#facc15 35%,#d97706 100%)!important;
+  color:#171006!important;border:1px solid #fff3bb!important;
+  box-shadow:0 0 24px #facc1588,0 0 55px #d9770633!important;
+}
+body.bg-golden .result{
+  background:linear-gradient(120deg,#211605ed,#100d08ed)!important;
+  border-color:#d9a63855!important;box-shadow:0 8px 28px #0008;
+}
+body.bg-golden .status{color:#f5d991}
+@keyframes gxGoldenStarDrift{
+  0%{background-position:0 0,0 0,0 0,0 0,0 0,0 0,0 0,0 0,0 0,0 0,0 0,0 0,0 0}
+  100%{background-position:0 -80px,0 55px,0 -45px,0 70px,0 -35px,0 60px,0 -65px,0 40px,0 -50px,0 0,0 0,0 0,0 0}
+}
+@keyframes gxGoldenGlow{from{filter:brightness(.88)}to{filter:brightness(1.16)}}
+@keyframes gxGoldenArchitecture{from{transform:scale(1);opacity:.55}to{transform:scale(1.035);opacity:.95}}
+@keyframes gxGoldenHalo{to{rotate:360deg}}
+@keyframes gxGoldenSpark{0%,100%{opacity:.55;filter:drop-shadow(0 0 4px #facc15)}50%{opacity:1;filter:drop-shadow(0 0 16px #fff0a8)}}
+@keyframes gxGoldenTitle{from{filter:brightness(.94)}to{filter:brightness(1.2)}}
+@keyframes gxGoldenSweep{0%,55%{left:-45%}85%,100%{left:125%}}
+@media(prefers-reduced-motion:reduce){
+  body.bg-golden main:before,body.bg-golden main:after,
+  body.bg-golden .welcome:before,body.bg-golden .welcome:after,
+  body.bg-golden .welcome h1,body.bg-golden .search-form:before{animation:none!important}
+}
+@media(max-width:650px){
+  body.bg-golden .welcome:before{width:90vw;height:90vw}
+}
+
 </style>
  <link rel="icon" type="image/png" sizes="192x192" href="./gx-icon-192.png">
 <link rel="apple-touch-icon" href="./gx-icon-512.png">
@@ -1431,7 +1574,7 @@ body:not(.bg-red):not(.bg-purple):not(.bg-blue):not(.bg-grid):not(.bg-neon):not(
 <meta name="theme-color" content="#080812">
 </head>
 
-<body>
+<body class="bg-golden">
 
 <header class="header">
  <div class="brand">
@@ -4347,7 +4490,7 @@ async function loadAdminEmailDirectory(){
 </script>
   <!-- GX VERSION COUNTER -->
 <div id="gxVersion">
-  GX <span>v7.12</span>
+  GX <span>v7.13</span>
 </div>
 <script src="arcade.js?v=7.12"></script>
 <script src="gx-live-shooters.js?v=1.2"></script>
