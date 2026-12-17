@@ -4909,7 +4909,7 @@ async function loadAdminEmailDirectory(){
   bookmarkPanel.innerHTML='<div class="gxgb-head"><strong>GX BOOKMARKS</strong><button type="button" id="gxBookmarksClose">✕</button></div><p class="gxgb-note">Your saved pages stay on this device. Use Export for Chrome to create a bookmarks file that Chrome can import.</p><button type="button" class="gxgb-action" id="gxExportBookmarks">⇩ EXPORT FOR CHROME</button><div id="gxBookmarkList" style="margin-top:12px"></div>';
   document.body.append(bookmarkPanel);
 
-  function activeTabObject(){return Array.isArray(window.tabs)?window.tabs[window.activeTab]:null}
+  function activeTabObject(){return typeof tabs!=="undefined"&&Array.isArray(tabs)?tabs[activeTab]:null}
   function groupFor(tab){return groups.find(g=>g.id===tab?.groupId)}
   function renderGroupSelect(){
     const select=$("gxgbAssign"),tab=activeTabObject();
@@ -4923,16 +4923,16 @@ async function loadAdminEmailDirectory(){
     groups.forEach(g=>{
       const row=document.createElement("div");row.className="gxgb-row";
       const label=document.createElement("span");label.innerHTML='<span class="gxgb-group-dot"></span>';label.lastChild.style.background=g.color;label.append(document.createTextNode(g.name));
-      const count=Array.isArray(window.tabs)?window.tabs.filter(t=>t.groupId===g.id).length:0;
+      const count=typeof tabs!=="undefined"&&Array.isArray(tabs)?tabs.filter(t=>t.groupId===g.id).length:0;
       const small=document.createElement("small");small.textContent=count+" open GX tab"+(count===1?"":"s");label.append(small);
       const rename=document.createElement("button");rename.textContent="Rename";rename.addEventListener("click",()=>{const name=prompt("New group name:",g.name);if(name&&name.trim()){g.name=name.trim().slice(0,24);write("gx-tab-groups",groups);renderGroups();renderGroupSelect();decorateTabs()}});
-      const del=document.createElement("button");del.textContent="Delete";del.addEventListener("click",()=>{if(!confirm("Delete the group '"+g.name+"'? Your tabs will stay open, but become ungrouped."))return;if(Array.isArray(window.tabs))window.tabs.forEach(t=>{if(t.groupId===g.id)delete t.groupId});groups=groups.filter(x=>x.id!==g.id);write("gx-tab-groups",groups);renderGroups();renderGroupSelect();decorateTabs()});
+      const del=document.createElement("button");del.textContent="Delete";del.addEventListener("click",()=>{if(!confirm("Delete the group '"+g.name+"'? Your tabs will stay open, but become ungrouped."))return;if(typeof tabs!=="undefined"&&Array.isArray(tabs))tabs.forEach(t=>{if(t.groupId===g.id)delete t.groupId});groups=groups.filter(x=>x.id!==g.id);write("gx-tab-groups",groups);renderGroups();renderGroupSelect();decorateTabs()});
       row.append(label,rename,del);host.append(row);
     });
   }
   function decorateTabs(){
     const nodes=[...tabsHost.querySelectorAll(".tab")];
-    const all=Array.isArray(window.tabs)?window.tabs:[];
+    const all=typeof tabs!=="undefined"&&Array.isArray(tabs)?tabs:[];
     nodes.forEach((node,index)=>{
       const tab=all[index];if(!tab)return;
       const g=groupFor(tab);
