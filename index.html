@@ -1513,7 +1513,7 @@ letter-spacing: .35px;
   </div>
   <div class="section">
     <h3>NOTIFICATIONS</h3>
-    <p>Manage how GX notifies you.</p>
+    <p>Get device alerts when members send new chat messages. GX must remain open for these alerts.</p>
 
     <button class="extra-button" id="enableNotifications">
       ENABLE DEVICE NOTIFICATIONS
@@ -2332,6 +2332,7 @@ function showToast(message) {
  let isAdmin = false;
  let isModerator = false;
  let chatChannel = null;
+ let gxNotificationChannel = null;
  let saveTimer = null;
  let currentRoom = null;
  let availableRooms = [];
@@ -2387,6 +2388,7 @@ function showToast(message) {
    $x("welcomeTitle").textContent="WELCOME TO GX";
 
    if(chatChannel){sb.removeChannel(chatChannel);chatChannel=null;}
+   if(gxNotificationChannel){sb.removeChannel(gxNotificationChannel);gxNotificationChannel=null;}
  }
 // GX WELCOME TOUR SYSTEM
 const welcomePages=[
@@ -2832,29 +2834,33 @@ list.appendChild(card);
    try{await loadProfile();}
    catch(err){authMessage("Could not load your profile: "+err.message);}
  });
-// GX DEVICE NOTIFICATION PERMISSION
+// GX DEVICE NOTIFICATION CONTROLS
+updateGXNotificationStatus();
 $x("enableNotifications").onclick=async()=>{
-  if(!("Notification" in window)){
-    $x("notificationStatus").textContent=
-      "This browser does not support notifications.";
+  if(!("Notification" in window)){updateGXNotificationStatus();return;}
+  if(gxNotificationsEnabled()){
+    localStorage.removeItem("gx-device-notifications-"+currentUser.id);
+    updateGXNotificationStatus();
+    showToast("GX device notifications turned off.");
     return;
   }
-
-  const permission=await Notification.requestPermission();
-
-  if(permission==="granted"){
-    $x("notificationStatus").textContent=
-      "Device notifications enabled!";
-    showToast("GX notifications enabled!");
-    new Notification("LOGAN GX", {
-  body: "Device notifications are working!"
-});
-  }else if(permission==="denied"){
-    $x("notificationStatus").textContent=
-      "Notifications were blocked in browser settings.";
-  }else{
-    $x("notificationStatus").textContent=
-      "Notification permission was not granted.";
+  try{
+    const permission=Notification.permission==="default"
+      ? await Notification.requestPermission()
+      : Notification.permission;
+    if(permission==="granted"){
+      localStorage.setItem("gx-device-notifications-"+currentUser.id,"on");
+      updateGXNotificationStatus();
+      showToast("GX notifications enabled!");
+      const test=new Notification("GX notifications are on!",{
+        body:"You'll get alerts for new chat messages while GX is open.",
+        icon:"./gx-icon-192.png",
+        tag:"gx-notification-test"
+      });
+      setTimeout(()=>test.close(),5000);
+    }else{updateGXNotificationStatus();}
+  }catch(error){
+    $x("notificationStatus").textContent="Could not enable notifications: "+error.message;
   }
 };
   $x("saveProfileButton").onclick=async()=>{
@@ -3149,6 +3155,60 @@ async function updateUnreadNotifications(){
     badge.style.display = totalUnread ? "inline-flex" : "none";
   }
 }
+ function gxNotificationsEnabled(){
+   return !!currentUser && localStorage.getItem("gx-device-notifications-"+currentUser.id)==="on";
+ }
+ function updateGXNotificationStatus(){
+   const status=$x("notificationStatus");
+   const button=$x("enableNotifications");
+   if(!status||!button)return;
+   if(!("Notification" in window)){
+     status.textContent="This browser does not support device notifications.";
+     button.textContent="DEVICE NOTIFICATIONS UNAVAILABLE";
+     button.disabled=true;
+     return;
+   }
+   button.disabled=false;
+   if(Notification.permission==="denied"){
+     status.textContent="Notifications are blocked by your browser. Change site permissions in browser settings to enable them.";
+     button.textContent="NOTIFICATIONS BLOCKED";
+   }else if(gxNotificationsEnabled()&&Notification.permission==="granted"){
+     status.textContent="Device notifications are ON. You'll be notified about new chat messages while GX is open.";
+     button.textContent="TURN OFF DEVICE NOTIFICATIONS";
+   }else{
+     status.textContent="Device notifications are OFF.";
+     button.textContent="ENABLE DEVICE NOTIFICATIONS";
+   }
+ }
+ function setupGXNotificationListener(){
+   if(!sb||!currentUser)return;
+   if(gxNotificationChannel){sb.removeChannel(gxNotificationChannel);gxNotificationChannel=null;}
+   gxNotificationChannel=sb.channel("gx-device-notifications-"+currentUser.id)
+     .on("postgres_changes",{event:"INSERT",schema:"public",table:"chat_messages"},async(payload)=>{
+       const message=payload?.new;
+       if(!message||message.user_id===currentUser?.id)return;
+       const room=availableRooms.find(item=>item.id===message.room_id);
+       if(!room)return;
+       await updateUnreadNotifications();
+       const chatIsOpen=!!$x("chatDrawer")?.classList.contains("show");
+       if(!gxNotificationsEnabled()||!("Notification" in window)||Notification.permission!=="granted")return;
+       if(!document.hidden&&chatIsOpen)return;
+       const sender=String(message.username||"GX Member").slice(0,40);
+       const body=String(message.body||"New message").slice(0,140);
+       try{
+         const notice=new Notification("GX · "+room.name,{
+           body:sender+": "+body,
+           tag:"gx-chat-"+room.id,
+           icon:"./gx-icon-192.png"
+         });
+         notice.onclick=()=>{
+           window.focus();
+           if(!$x("chatDrawer")?.classList.contains("show"))$x("chatButton")?.click();
+           notice.close();
+         };
+       }catch(error){console.warn("GX device notification failed:",error);}
+     }).subscribe();
+ }
  async function loadChatRooms(){
    if(!currentUser)return;
 
@@ -3190,6 +3250,7 @@ async function updateUnreadNotifications(){
   saveLastChatRoom();
 }
 updateRoomControls();
+setupGXNotificationListener();
 await loadChatMessages();
 await updateUnreadNotifications();
  }
@@ -4264,9 +4325,9 @@ async function loadAdminEmailDirectory(){
 </script>
   <!-- GX VERSION COUNTER -->
 <div id="gxVersion">
-  GX <span>v7.28</span>
+  GX <span>v7.29</span>
 </div>
-<script src="arcade.js?v=7.27"></script>
+<script src="arcade.js?v=7.29"></script>
 <script src="gx-live-shooters.js?v=1.2"></script>
 <script>
 /* GX v5.5 launcher safety net: open the arcade even if its own click setup fails. */
