@@ -192,6 +192,22 @@ body.wallpaper {
  font-size:20px;
 }
 
+
+/* GX SEARCH FOCUS: keep the search bar and show results only */
+main.gx-search-mode .search-area {
+  margin: 18px auto 10px;
+}
+main.gx-search-mode .welcome,
+main.gx-search-mode .search-actions,
+main.gx-search-mode #gx8Dashboard,
+main.gx-search-mode #announcementBanner {
+  display: none !important;
+}
+main.gx-search-mode .results {
+  margin: 8px auto 24px;
+  padding-bottom: 30px;
+}
+
 /* MAIN */
 main {
  height:calc(100vh - 124px);
@@ -4605,6 +4621,7 @@ async function loadAdminEmailDirectory(){
    tab.query=query;
    tab.title=query.length>17?query.slice(0,17)+"…":query;
    tab.results=[];
+   document.querySelector("main")?.classList.add("gx-search-mode");
    renderTabs();
 
    $("results").innerHTML=
@@ -4809,7 +4826,7 @@ async function loadAdminEmailDirectory(){
   document.getElementById("gxBack").addEventListener("click",()=>{const h=state();if(h.index>0){h.index--;showCurrent();}});
   document.getElementById("gxForward").addEventListener("click",()=>{const h=state();if(h.index<h.items.length-1){h.index++;showCurrent();}});
   document.getElementById("gxReload").addEventListener("click",()=>{try{frame.contentWindow.location.reload();}catch(e){frame.src=frame.src;}});
-  document.getElementById("gxHome").addEventListener("click",()=>{view.classList.remove("open");document.querySelector("main").style.display="";address.value="";});
+  document.getElementById("gxHome").addEventListener("click",()=>{view.classList.remove("open");document.querySelector("main").style.display="";document.querySelector("main")?.classList.remove("gx-search-mode");address.value="";});
   document.getElementById("gxExternal").addEventListener("click",()=>{const h=state();if(h.index>=0)window.open(h.items[h.index].url,"_blank","noopener,noreferrer");});
   document.addEventListener("click",e=>{
     if(e.target.closest("#googleButton")){e.preventDefault();e.stopImmediatePropagation();const q=document.getElementById("searchInput").value.trim();if(q)navigate("https://www.google.com/search?q="+encodeURIComponent(q),false);return;}
