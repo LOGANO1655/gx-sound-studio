@@ -4720,5 +4720,89 @@ async function loadAdminEmailDirectory(){
   }, true);
 })();
 </script>
+
+<script>
+/* GX IN-APP WEB VIEWER + ADDRESS BAR */
+(function(){
+  if(document.getElementById("gxBrowserBar"))return;
+  const style=document.createElement("style");
+  style.textContent=`
+    #gxBrowserBar{height:58px;display:flex;align-items:center;gap:7px;padding:8px 14px;background:#11111bee;border-bottom:1px solid #ffffff20;position:relative;z-index:8}
+    #gxBrowserBar button{height:38px;min-width:38px;border:1px solid #ffffff20;border-radius:9px;background:#242230;color:#fff;padding:0 11px}
+    #gxBrowserBar button:disabled{opacity:.35;cursor:not-allowed}
+    #gxAddressForm{display:flex;align-items:center;gap:7px;flex:1;min-width:0}
+    #gxAddress{height:38px;flex:1;min-width:0;padding:0 13px;border:1px solid #ffffff25;border-radius:10px;background:#080810;color:#fff;outline:none}
+    #gxAddress:focus{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 20%,transparent)}
+    #gxBrowserView{display:none;position:fixed;z-index:7;top:182px;left:0;right:0;bottom:0;background:#fff}
+    #gxBrowserView.open{display:block}
+    #gxBrowserFrame{width:100%;height:100%;border:0;background:#fff}
+    @media(max-width:650px){#gxBrowserBar{padding:7px;gap:5px}#gxBrowserBar button{min-width:34px;padding:0 8px}#gxBrowserBar .gx-external-label{display:none}#gxBrowserView{top:182px}}
+  `;
+  document.head.append(style);
+  const bar=document.createElement("div");
+  bar.id="gxBrowserBar";
+  bar.innerHTML='<button type="button" id="gxBack" title="Back" aria-label="Back">←</button><button type="button" id="gxForward" title="Forward" aria-label="Forward">→</button><button type="button" id="gxReload" title="Reload" aria-label="Reload">↻</button><button type="button" id="gxHome" title="GX Home" aria-label="GX Home">⌂</button><form id="gxAddressForm"><input id="gxAddress" type="text" autocomplete="url" spellcheck="false" placeholder="Search or enter a website address..."><button type="submit" id="gxGo">GO</button></form><button type="button" id="gxExternal" title="Open this page in a new browser tab"><span class="gx-external-label">OPEN OUTSIDE </span>↗</button>';
+  const tabbar=document.querySelector(".tabbar");
+  if(!tabbar)return;
+  tabbar.insertAdjacentElement("afterend",bar);
+  const view=document.createElement("section");
+  view.id="gxBrowserView";
+  view.innerHTML='<iframe id="gxBrowserFrame" title="GX website viewer" referrerpolicy="strict-origin-when-cross-origin"></iframe>';
+  document.body.append(view);
+  const address=document.getElementById("gxAddress");
+  const frame=document.getElementById("gxBrowserFrame");
+  const histories=new Map();
+  const state=()=>{const id=window.gxActiveTabId??(typeof tabs!=="undefined"?tabs[activeTab]?.id:0);if(!histories.has(id))histories.set(id,{items:[],index:-1});return histories.get(id)};
+  const activeId=()=>typeof tabs!=="undefined"?tabs[activeTab]?.id:0;
+  function updateControls(){const h=state();document.getElementById("gxBack").disabled=h.index<=0;document.getElementById("gxForward").disabled=h.index>=h.items.length-1;document.getElementById("gxExternal").disabled=h.index<0;}
+  function showCurrent(){const h=state();if(h.index<0){view.classList.remove("open");document.querySelector("main").style.display="";address.value="";}else{const item=h.items[h.index];view.classList.add("open");document.querySelector("main").style.display="none";address.value=item.url;if(frame.src!==item.url)frame.src=item.url;}updateControls();}
+  function navigate(raw,replace){
+    let value=String(raw||"").trim();if(!value)return;
+    let url;
+    try{
+      if(!/^[a-z][a-z0-9+.-]*:\/\//i.test(value)&&!value.includes(" ")&&/^(localhost|([\w-]+\.)+[a-z]{2,})(:\d+)?(\/.*)?$/i.test(value))value="https://"+value;
+      if(!/^[a-z][a-z0-9+.-]*:\/\//i.test(value)){
+        const searchBox=document.getElementById("searchInput");
+        searchBox.value=value;
+        document.getElementById("searchForm").requestSubmit();
+        return;
+      }
+      url=new URL(value);
+      if(url.protocol!=="http:"&&url.protocol!=="https:")throw new Error("Only web addresses are supported.");
+    }catch(e){alert(e.message||"Enter a valid website address.");return;}
+    const h=state();
+    if(replace&&h.index>=0)h.items[h.index]={url:url.href};
+    else{h.items=h.items.slice(0,h.index+1);h.items.push({url:url.href});h.index++;}
+    showCurrent();
+  }
+  document.getElementById("gxAddressForm").addEventListener("submit",e=>{e.preventDefault();navigate(address.value,false);});
+  document.getElementById("gxBack").addEventListener("click",()=>{const h=state();if(h.index>0){h.index--;showCurrent();}});
+  document.getElementById("gxForward").addEventListener("click",()=>{const h=state();if(h.index<h.items.length-1){h.index++;showCurrent();}});
+  document.getElementById("gxReload").addEventListener("click",()=>{try{frame.contentWindow.location.reload();}catch(e){frame.src=frame.src;}});
+  document.getElementById("gxHome").addEventListener("click",()=>{view.classList.remove("open");document.querySelector("main").style.display="";address.value="";});
+  document.getElementById("gxExternal").addEventListener("click",()=>{const h=state();if(h.index>=0)window.open(h.items[h.index].url,"_blank","noopener,noreferrer");});
+  document.addEventListener("click",e=>{
+    const link=e.target.closest("a[href]");
+    if(!link||e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+    const href=link.href;
+    if(!/^https?:\/\//i.test(href))return;
+    if(link.closest("#gxBrowserBar")||link.closest("#gxBrowserView"))return;
+    if(link.target==="_blank"||link.closest("#results")||link.closest("#gx8Portals")){
+      e.preventDefault();navigate(href,false);
+    }
+  },true);
+  if(typeof showTab==="function"){
+    const oldShowTab=showTab;
+    showTab=function(){oldShowTab();showCurrent();};
+  }
+  if(typeof newTab==="function"){
+    const oldNewTab=newTab;
+    newTab=function(){oldNewTab();showCurrent();};
+  }
+  // Existing tab controls call showTab; keep the URL bar synchronized.
+  setTimeout(showCurrent,0);
+})();
+</script>
+
 </body>
 </html>
