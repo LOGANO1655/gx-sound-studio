@@ -465,8 +465,7 @@ function rush(g){
  }
  function update(dt,now){
   distance+=dt*speed/9;score=Math.floor(distance);speed=Math.min(455,300+distance*.22);
-  const wasGrounded=grounded;
-  if(grounded)coyote=.11;else coyote=Math.max(0,coyote-dt);
+   if(grounded)coyote=.11;else coyote=Math.max(0,coyote-dt);
   jumpBuffer=Math.max(0,jumpBuffer-dt);
   if(jumpBuffer>0&&(grounded||coyote>0||jumpsLeft>0)){
    if(grounded||coyote>0){jumpsLeft=1}else{jumpsLeft=0}
@@ -483,7 +482,7 @@ function rush(g){
   const spawnGap=Math.max(1.08,1.62-distance/5200);
   if(spawn>spawnGap){
    const r=Math.random(),type=r<.27?"vent":r<.52?"barrier":r<.79?"drone":"laser";
-   const o=type==="vent"?{w:39,h:31,y:ground-31}:type==="barrier"?{w:42,h:45,y:ground-45}:type==="drone"?{w:46,h:36,y:ground-100-Math.random()*25}:{w:74,h:13,y:ground-93};
+   const o=type==="vent"?{w:39,h:31,y:ground-31}:type==="barrier"?{w:42,h:45,y:ground-45}:type==="drone"?{w:46,h:42,y:ground-78-Math.random()*8}:{w:74,h:24,y:ground-65};
    obstacles.push({x:W+35,y:o.y,w:o.w,h:o.h,type});spawn=0;
   }
   if(coinClock>1.2){
