@@ -4881,6 +4881,17 @@ async function loadAdminEmailDirectory(){
       url=new URL(value);
       if(url.protocol!=="http:"&&url.protocol!=="https:")throw new Error("Only web addresses are supported.");
     }catch(e){alert(e.message||"Enter a valid website address.");return;}
+    // Some major sites explicitly block iframe embedding. Open these in a real browser tab.
+    const host=url.hostname.toLowerCase().replace(/^www\\./,"");
+    const externalHosts=["youtube.com","youtu.be","google.com","accounts.google.com","instagram.com","facebook.com","tiktok.com","x.com","twitter.com","reddit.com","discord.com","netflix.com","spotify.com","amazon.com"];
+    const mustOpenOutside=externalHosts.some(domain=>host===domain||host.endsWith("."+domain));
+    if(mustOpenOutside){
+      const opened=window.open(url.href,"_blank","noopener,noreferrer");
+      if(!opened){
+        alert("Your browser blocked the new tab. Allow pop-ups for GX, then try again.");
+      }
+      return;
+    }
     const h=state();
     if(replace&&h.index>=0)h.items[h.index]={url:url.href};
     else{h.items=h.items.slice(0,h.index+1);h.items.push({url:url.href});h.index++;}
@@ -4900,7 +4911,15 @@ async function loadAdminEmailDirectory(){
     if(!/^https?:\/\//i.test(href))return;
     if(link.closest("#gxBrowserBar")||link.closest("#gxBrowserView"))return;
     if(link.target==="_blank"||link.closest("#results")||link.closest("#gx8Portals")){
-      e.preventDefault();navigate(href,false);
+      e.preventDefault();
+      // Search results are real destinations, not guaranteed-to-embed pages.
+      // Open result links in a normal browser tab so sites like YouTube work.
+      if(link.closest("#results")){
+        const opened=window.open(href,"_blank","noopener,noreferrer");
+        if(!opened)alert("Your browser blocked the new tab. Allow pop-ups for GX, then try again.");
+      }else{
+        navigate(href,false);
+      }
     }
   },true);
   if(typeof showTab==="function"){
