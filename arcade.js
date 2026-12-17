@@ -362,38 +362,189 @@ function snake(g){
  window.addEventListener("keydown",key);$("sstart").onclick=start;$("onlineRooms").onclick=()=>{clearInterval(timer);window.removeEventListener("keydown",key);onlineLobby()};$("gxaBack").onclick=()=>{clearInterval(timer);window.removeEventListener("keydown",key);home()};draw();
 }
 function rush(g){
- open(g,'<div class="gx-mode-hero"><span>🌆 ROOFTOP RUSH · NEON DISTRICT</span><p class="gxamut">Dash across a glowing skyline, dodge security drones, and collect energy orbs. The city speeds up as your run continues. Press SPACE / ↑ or tap JUMP.</p></div><div class="gx-mode-hud"><span id="rushDistance">DISTANCE 0</span><span id="rushOrbs">ORBS 0</span><span id="rushSpeed">SPEED 1×</span></div><canvas class="gxacanvas" id="rc" width="640" height="300" style="width:min(100%,720px);touch-action:manipulation"></canvas><div class="gxascore" id="rs">READY TO RUN?</div><div class="gxa-actions" style="justify-content:center"><button class="gxabtn gxaprimary" id="rstart">START RUN</button><button class="gxabtn" id="rjump">JUMP ✦</button></div>');
- const c=$("rc"),x=c.getContext("2d"),W=c.width,H=c.height,ground=238;
- let distance=0,orbs=0,y=ground-48,vy=0,obstacles=[],coins=[],particles=[],running=false,last=0,spawn=0,coinClock=0,raf=0,speed=245,score=0,shieldCharges=0,extraLives=0,magnetUntil=0,jumpsLeft=2;
- const jump=()=>{if(running&&jumpsLeft>0){vy=jumpsLeft===2?-650:-610;jumpsLeft--;gxAudio.fx("jump");for(let j=0;j<5;j++)particles.push({x:108,y:y+38,vx:(Math.random()-.5)*65,vy:35+Math.random()*35,life:15,r:2+Math.random()*2,color:"#67e8f9"})}};
+ open(g,'<div class="gx-mode-hero"><span>🌆 ROOFTOP RUSH · THE GOLDEN DISTRICT</span><p class="gxamut">A smoother rooftop sprint. Tap JUMP or press SPACE / ↑. Hold to jump higher, tap again in the air for a double jump. You can also use W.</p></div><div class="gx-mode-hud"><span id="rushDistance">DISTANCE 0</span><span id="rushOrbs">ORBS 0</span><span id="rushSpeed">SPEED 1×</span></div><canvas class="gxacanvas" id="rc" width="960" height="420" style="width:min(100%,900px);touch-action:pan-y"></canvas><div class="gxascore" id="rs">READY WHEN YOU ARE</div><div class="gxa-actions" style="justify-content:center"><button class="gxabtn gxaprimary" id="rstart">START RUN</button><button class="gxabtn" id="rjump">JUMP ✦</button></div><div class="gxamut" style="text-align:center">TIP: Short taps make small jumps. Holding JUMP gives you more height.</div>');
+ const c=$("rc"),x=c.getContext("2d"),W=c.width,H=c.height,ground=326,playerX=142,playerH=58;
+ if(!x)return;
+ let distance=0,orbs=0,y=ground-playerH,vy=0,obstacles=[],coins=[],particles=[],running=false,last=0,spawn=0,coinClock=0,raf=0,speed=300,score=0,shieldCharges=0,extraLives=0,magnetUntil=0,jumpsLeft=2,grounded=true,coyote=0,jumpBuffer=0,jumpHeld=false,jumpHoldTime=0,skyline=[],skylineWidth=0;
+ const buildingNames=["LOGANO PLAZA","404 HEIGHTS","THE SNACK DEPOT","PIGEON FINANCIAL","SUSPICIOUSLY TALL LLC","NO HOMEWORK HQ","THE GOLDEN TOASTER","MAYOR'S NAP LAB","ORION OBSERVATORY","BIG WIG TOWER","WIFI & BEYOND","THE MISSING SOCK","TINY HAT HOLDINGS","CTRL ALT DELI","THE VIBE CHECK","STRASSNER SPIRE","GOLDEN BANANA BANK","THE LATE AGAIN"];
+ const makeSkyline=()=>{
+  skyline=[];let bx=0;
+  for(let i=0;i<13;i++){
+   const w=72+Math.random()*76,h=72+Math.random()*128;
+   let name=buildingNames[Math.floor(Math.random()*buildingNames.length)];
+   if(i===Math.floor(Math.random()*13)&&Math.random()<.3)name="LOGANO'S SECRET ROOFTOP";
+   skyline.push({x:bx,w,h,name,seed:Math.random()*100,lit:Math.random()});
+   bx+=w+12+Math.random()*18;
+  }
+  skylineWidth=bx;
+ };
+ makeSkyline();
+ const jump=()=>{
+  if(!running)return;
+  jumpBuffer=.14;
+  jumpHeld=true;
+  jumpHoldTime=0;
+ };
+ const stopJump=()=>{jumpHeld=false};
+ const addBurst=(px,py,color,count)=>{
+  for(let j=0;j<count;j++)particles.push({x:px,y:py,vx:(Math.random()-.5)*190,vy:(Math.random()-.5)*170-25,life:24+Math.random()*12,r:2+Math.random()*3,color});
+ };
  function draw(now){
-  const sky=x.createLinearGradient(0,0,0,H);sky.addColorStop(0,"#10112c");sky.addColorStop(.7,"#202044");sky.addColorStop(1,"#10101b");x.fillStyle=sky;x.fillRect(0,0,W,H);
-  x.fillStyle="#e0e7ff";x.globalAlpha=.75;x.beginPath();x.arc(520,54,19,0,Math.PI*2);x.fill();x.globalAlpha=1;x.fillStyle="#10112c";x.beginPath();x.arc(528,48,18,0,Math.PI*2);x.fill();
-  for(let i=0;i<42;i++){const sx=(i*83-(distance*1.3)%W+W)%W,sy=12+(i*47%135);x.fillStyle=i%3?"#ffffff99":"#67e8f9aa";x.fillRect(sx,sy,i%5===0?3:2,i%5===0?3:2)}
-  for(let i=0;i<5;i++){const cx=(i*170-distance*.08)%850-80,cy=35+(i*29%75);x.fillStyle="#a5b4fc12";x.beginPath();x.ellipse(cx,cy,38,9,0,0,Math.PI*2);x.ellipse(cx+22,cy-5,24,12,0,0,Math.PI*2);x.fill()}
-  for(let layer=0;layer<2;layer++){const block=layer?82:118,off=(distance*(layer?.24:.12))%block;x.fillStyle=layer?"#25234a":"#171a35";for(let i=-1;i<10;i++){const bx=i*block-off,bh=55+(i*37%90);x.fillRect(bx,ground-bh,block-7,bh);x.fillStyle=layer?"#a855f733":"#22d3ee22";for(let wy=ground-bh+12;wy<ground-8;wy+=17)for(let wx=bx+10;wx<bx+block-15;wx+=18)x.fillRect(wx,wy,5,7);x.fillStyle=layer?"#25234a":"#171a35"}}
-  x.fillStyle="#0a0b16";x.fillRect(0,ground,W,H-ground);x.fillStyle="#22d3ee";x.fillRect(0,ground,W,3);x.fillStyle="#ffffff22";for(let i=0;i<14;i++)x.fillRect((i*65-distance*1.1)%W,ground+28,34,3);
-  x.fillStyle="#334155";x.fillRect(0,ground-5,W,5);x.fillStyle="#67e8f955";for(let i=0;i<10;i++){const px=(i*91-distance*.7)%W;x.fillRect(px,ground-4,34,2)}
-  x.save();x.globalAlpha=.78;for(let i=0;i<4;i++){const bx=(i*190-distance*.18)%850-90;x.fillStyle=i%2?"#312e81":"#164e63";x.fillRect(bx,ground-105-(i%2)*28,58,46);x.strokeStyle=i%2?"#c084fc":"#67e8f9";x.lineWidth=2;x.strokeRect(bx+4,ground-100-(i%2)*28,50,36);x.fillStyle="#fff";x.font="bold 8px sans-serif";x.fillText(i%2?"NIGHT CITY":"GX NEON",bx+8,ground-79-(i%2)*28)}x.restore();
-  coins.forEach(o=>{x.save();x.translate(o.x,o.y+Math.sin(now/110+o.x)*4);const ico=o.type==="magnet"?"🧲":o.type==="shield"?"🛡️":o.type==="life"?"❤️":"🪙";x.shadowColor=o.type==="life"?"#fb7185":o.type==="shield"?"#22d3ee":"#facc15";x.shadowBlur=18;x.font="22px sans-serif";x.textAlign="center";x.textBaseline="middle";x.fillText(ico,0,0);x.restore()});
-  obstacles.forEach(o=>{x.save();x.shadowColor=o.type==="drone"?"#fb7185":o.type==="laser"?"#fb7185":"#a855f7";x.shadowBlur=18;if(o.type==="drone"){x.fillStyle="#fb315b";x.beginPath();x.roundRect(o.x,o.y,o.w,o.h,9);x.fill();x.fillStyle="#fff";x.fillRect(o.x+8,o.y+8,6,4);x.fillRect(o.x+o.w-14,o.y+8,6,4);x.strokeStyle="#fb7185";x.beginPath();x.moveTo(o.x+4,o.y-4);x.lineTo(o.x-8,o.y-11);x.moveTo(o.x+o.w-4,o.y-4);x.lineTo(o.x+o.w+8,o.y-11);x.stroke()}else if(o.type==="vent"){x.fillStyle="#64748b";x.beginPath();x.roundRect(o.x,o.y,o.w,o.h,4);x.fill();x.fillStyle="#cbd5e1";for(let k=0;k<3;k++)x.fillRect(o.x+5+k*8,o.y+7,3,o.h-12);x.fillStyle="#94a3b8";x.fillRect(o.x-3,o.y,o.w+6,5)}else if(o.type==="laser"){x.fillStyle="#fb7185";x.fillRect(o.x,o.y,o.w,o.h);x.fillStyle="#fecdd3";x.fillRect(o.x,o.y+3,o.w,o.h-6);x.shadowBlur=0;x.fillStyle="#64748b";x.fillRect(o.x-4,o.y-8,6,o.h+16);x.fillRect(o.x+o.w-2,o.y-8,6,o.h+16)}else{x.fillStyle="#8b5cf6";x.beginPath();x.roundRect(o.x,o.y,o.w,o.h,5);x.fill();x.fillStyle="#d8b4fe";x.fillRect(o.x+7,o.y+6,o.w-14,4);x.fillStyle="#c4b5fd";x.fillRect(o.x+4,o.y+o.h-5,o.w-8,3)}x.restore()});
-  particles.forEach(p=>{x.globalAlpha=Math.max(0,p.life/22);x.fillStyle=p.color;x.beginPath();x.arc(p.x,p.y,p.r,0,Math.PI*2);x.fill()});x.globalAlpha=1;
-  x.save();drawGXAvatar(x,95,y+24,.92);x.restore();
-  x.fillStyle="#ffffffaa";x.font="bold 11px sans-serif";x.fillText("GX ROOFTOP RUN",18,22);
+  const sky=x.createLinearGradient(0,0,0,H);sky.addColorStop(0,"#090d22");sky.addColorStop(.46,"#28213c");sky.addColorStop(.78,"#5b3c38");sky.addColorStop(1,"#17110d");x.fillStyle=sky;x.fillRect(0,0,W,H);
+  const glow=x.createRadialGradient(760,115,8,760,115,280);glow.addColorStop(0,"rgba(255,204,105,.28)");glow.addColorStop(1,"rgba(255,204,105,0)");x.fillStyle=glow;x.fillRect(450,0,510,330);
+  x.fillStyle="#ffe3a0";x.globalAlpha=.82;x.beginPath();x.arc(760,105,30,0,Math.PI*2);x.fill();x.globalAlpha=1;
+  for(let i=0;i<56;i++){const sx=(i*97-distance*1.15%W+W)%W,sy=14+(i*53%190);x.fillStyle=i%4?"#fff3d477":"#ffe1a0aa";x.fillRect(sx,sy,i%7===0?3:2,i%7===0?3:2)}
+  for(let i=0;i<5;i++){const cx=(i*230-distance*.045)%1120-100,cy=54+(i*31%95);x.fillStyle="#ffe8c010";x.beginPath();x.ellipse(cx,cy,48,10,0,0,Math.PI*2);x.ellipse(cx+25,cy-6,29,14,0,0,Math.PI*2);x.fill()}
+  const offset=(distance*.16)%skylineWidth;
+  skyline.forEach(b=>{
+   let bx=b.x-offset;
+   while(bx<-b.w-10)bx+=skylineWidth;
+   while(bx>W+20)bx-=skylineWidth;
+   const top=ground-82-b.h;
+   x.fillStyle="#171827";x.fillRect(bx,top,b.w,b.h+82);
+   x.fillStyle="#dcae4b";x.globalAlpha=.16;x.fillRect(bx,top,b.w,3);x.globalAlpha=1;
+   x.fillStyle="#f6c96a";x.globalAlpha=.34;
+   for(let wy=top+15;wy<ground-90;wy+=17)for(let wx=bx+9;wx<bx+b.w-7;wx+=15){if(((Math.floor(wx+wy+b.seed))%4)!==0)x.fillRect(wx,wy,5,7)}
+   x.globalAlpha=1;
+   x.fillStyle="#ffe6a0";x.font="bold 8px sans-serif";x.textAlign="center";x.fillText(b.name,bx+b.w/2,top+11,b.w-8);
+  });
+  x.textAlign="left";
+  for(let layer=0;layer<2;layer++){
+   const block=layer?104:142,off=(distance*(layer?.34:.23))%block;
+   x.fillStyle=layer?"#282237":"#211b29";
+   for(let i=-1;i<10;i++){
+    const bx=i*block-off,bh=75+((i*47+700)%125);
+    x.fillRect(bx,ground-bh,block-9,bh);
+    x.fillStyle=layer?"#e8b94f35":"#f2c66a25";
+    for(let wy=ground-bh+14;wy<ground-14;wy+=20)for(let wx=bx+12;wx<bx+block-19;wx+=21)x.fillRect(wx,wy,7,9);
+    x.fillStyle=layer?"#282237":"#211b29";
+   }
+  }
+  x.fillStyle="#100e0b";x.fillRect(0,ground,W,H-ground);
+  x.fillStyle="#e8b94f";x.globalAlpha=.9;x.fillRect(0,ground,W,3);x.globalAlpha=1;
+  x.fillStyle="#ffe6a022";for(let i=0;i<18;i++)x.fillRect((i*73-distance*1.25)%W,ground+36,38,3);
+  x.fillStyle="#4a3b22";x.fillRect(0,ground-7,W,7);
+  x.fillStyle="#f3c86b55";for(let i=0;i<12;i++){const px=(i*91-distance*.82)%W;x.fillRect(px,ground-5,44,2)}
+  // Rooftop billboards: randomized names are generated once per run.
+  x.save();x.globalAlpha=.86;
+  for(let i=0;i<4;i++){
+   const bx=(i*255-distance*.22)%1120-100,by=ground-132-(i%2)*32;
+   x.fillStyle=i%2?"#322344":"#2b2114";x.fillRect(bx,by,104,47);
+   x.strokeStyle="#e8b94f";x.lineWidth=2;x.strokeRect(bx+2,by+2,100,43);
+   x.fillStyle="#ffe6a0";x.font="bold 9px sans-serif";x.textAlign="center";
+   x.fillText(["GX GOLDEN REALTY","LOGANO APPROVED","ORION'S NOODLES","404: VIEW NOT FOUND"][i],bx+52,by+26);
+  }
+  x.restore();
+  coins.forEach(o=>{
+   x.save();x.translate(o.x,o.y+Math.sin(now/125+o.x)*5);
+   const ico=o.type==="magnet"?"🧲":o.type==="shield"?"🛡️":o.type==="life"?"❤️":o.type==="secret"?"⭐":"🪙";
+   x.shadowColor=o.type==="life"?"#fb7185":o.type==="shield"?"#e8b94f":o.type==="secret"?"#fff0a8":"#facc15";x.shadowBlur=18;
+   x.font="25px sans-serif";x.textAlign="center";x.textBaseline="middle";x.fillText(ico,0,0);x.restore();
+  });
+  obstacles.forEach(o=>{
+   x.save();x.shadowColor=o.type==="drone"?"#fb7185":"#e8b94f";x.shadowBlur=14;
+   if(o.type==="drone"){
+    x.fillStyle="#b84d62";x.beginPath();x.roundRect(o.x,o.y,o.w,o.h,11);x.fill();
+    x.fillStyle="#fff1cf";x.fillRect(o.x+9,o.y+8,7,5);x.fillRect(o.x+o.w-16,o.y+8,7,5);
+    x.strokeStyle="#f6bd6b";x.beginPath();x.moveTo(o.x+5,o.y-4);x.lineTo(o.x-8,o.y-12);x.moveTo(o.x+o.w-5,o.y-4);x.lineTo(o.x+o.w+8,o.y-12);x.stroke();
+   }else if(o.type==="vent"){
+    x.fillStyle="#71614b";x.beginPath();x.roundRect(o.x,o.y,o.w,o.h,5);x.fill();x.fillStyle="#e7c98c";for(let k=0;k<3;k++)x.fillRect(o.x+6+k*9,o.y+7,4,o.h-12);
+   }else if(o.type==="laser"){
+    x.fillStyle="#e36b6b";x.fillRect(o.x,o.y,o.w,o.h);x.fillStyle="#ffe4d5";x.fillRect(o.x,o.y+4,o.w,o.h-8);
+    x.shadowBlur=0;x.fillStyle="#75624a";x.fillRect(o.x-4,o.y-7,7,o.h+14);x.fillRect(o.x+o.w-3,o.y-7,7,o.h+14);
+   }else{
+    x.fillStyle="#8a6a37";x.beginPath();x.roundRect(o.x,o.y,o.w,o.h,6);x.fill();x.fillStyle="#f3d18b";x.fillRect(o.x+7,o.y+7,o.w-14,5);x.fillStyle="#c29a53";x.fillRect(o.x+5,o.y+o.h-6,o.w-10,3);
+   }
+   x.restore();
+  });
+  particles.forEach(p=>{x.globalAlpha=Math.max(0,p.life/36);x.fillStyle=p.color;x.beginPath();x.arc(p.x,p.y,p.r,0,Math.PI*2);x.fill()});x.globalAlpha=1;
+  x.save();drawGXAvatar(x,playerX+23,y+playerH/2,.98);x.restore();
+  if(shieldCharges>0){x.strokeStyle="#ffe6a0aa";x.lineWidth=3;x.beginPath();x.ellipse(playerX+23,y+playerH/2,32,36,0,0,Math.PI*2);x.stroke()}
+  x.fillStyle="#fff0c5";x.font="bold 13px sans-serif";x.fillText("GX ROOFTOP RUSH",20,25);
+  x.fillStyle="#e8b94f";x.font="bold 10px sans-serif";x.fillText("GOLDEN DISTRICT",20,42);
  }
- function frame(now){if(!running)return;const dt=Math.min(40,now-(last||now))/1000;last=now;distance+=dt*speed/8;score=Math.floor(distance);speed=Math.min(410,245+distance*.28);vy+=1700*dt;y=Math.min(ground-48,y+vy*dt);if(y>=ground-48){vy=0;jumpsLeft=2;}
-  spawn+=dt*1000;coinClock+=dt*1000;if(spawn>Math.max(760,1320-distance*.12)){const r=Math.random(),type=r<.24?"drone":r<.49?"vent":r<.73?"laser":"barrier";const h=type==="drone"?34:type==="laser"?12:type==="vent"?24:30+Math.random()*13;const w=type==="drone"?42:type==="laser"?58:type==="vent"?34:28+Math.random()*18;const oy=type==="drone"?ground-59:type==="laser"?ground-62:type==="vent"?ground-24:ground-h;obstacles.push({x:W+20,y:oy,w,h,type});spawn=0}
-  if(coinClock>1050){const r=Math.random(),type=r<.09?"magnet":r<.17?"shield":r<.21?"life":"coin",baseY=ground-82-Math.random()*70,count=2+Math.floor(Math.random()*3);for(let k=0;k<count;k++)coins.push({x:W+20+k*31,y:baseY+Math.sin(k/Math.max(1,count-1)*Math.PI)*-24,type});coinClock=0}
-  obstacles.forEach(o=>o.x-=speed*dt);coins.forEach(o=>o.x-=speed*dt);obstacles=obstacles.filter(o=>o.x+o.w>-10);coins=coins.filter(o=>o.x>-20);
-  for(let i=obstacles.length-1;i>=0;i--){const o=obstacles[i];if(95+11>o.x+8&&95-11<o.x+o.w-8&&y+34>o.y+7&&y+19<o.y+o.h-5){if(gxArcadeInvincible()){obstacles.splice(i,1);continue}if(shieldCharges>0){shieldCharges--;obstacles.splice(i,1);$("rs").textContent="🛡️ SHIELD BLOCKED A HIT";continue}if(extraLives>0){extraLives--;obstacles.splice(i,1);$("rs").textContent="❤️ EXTRA LIFE USED";continue}running=false;cancelAnimationFrame(raf);award("rush",score+orbs*25);$("rs").textContent="RUN ENDED · "+score+" DISTANCE · "+orbs+" ORBS";$("rstart").textContent="RUN AGAIN";return}}
-  for(let i=coins.length-1;i>=0;i--){const o=coins[i];if(magnetUntil>Date.now())o.x-=Math.min(520,Math.abs(o.x-95))*dt*2;if(Math.hypot(95-o.x,y+22-o.y)<(magnetUntil>Date.now()?110:29)){coins.splice(i,1);if(o.type==="magnet")magnetUntil=Date.now()+9000;else if(o.type==="shield")shieldCharges=Math.min(5,shieldCharges+1);else if(o.type==="life")extraLives++;else orbs++;gxAudio.fx("collect");for(let j=0;j<8;j++)particles.push({x:o.x,y:o.y,vx:(Math.random()-.5)*100,vy:(Math.random()-.5)*100,life:22,r:2+Math.random()*2,color:"#facc15"})}}
+ function update(dt,now){
+  distance+=dt*speed/9;score=Math.floor(distance);speed=Math.min(455,300+distance*.22);
+   if(grounded)coyote=.11;else coyote=Math.max(0,coyote-dt);
+  jumpBuffer=Math.max(0,jumpBuffer-dt);
+  if(jumpBuffer>0&&(grounded||coyote>0||jumpsLeft>0)){
+   if(grounded||coyote>0){jumpsLeft=1}else{jumpsLeft=0}
+   vy=-690;jumpBuffer=0;jumpHoldTime=0;grounded=false;coyote=0;
+   gxAudio.fx("jump");addBurst(playerX+23,y+playerH-5,"#f5ce78",7);
+  }
+  jumpHoldTime+=dt;
+  let gravity=1840;
+  if(jumpHeld&&vy<0&&jumpHoldTime<.17)gravity*=.64;
+  vy=Math.min(920,vy+gravity*dt);y+=vy*dt;
+  if(y>=ground-playerH){y=ground-playerH;vy=0;grounded=true;jumpsLeft=2}
+  else grounded=false;
+  spawn+=dt;coinClock+=dt;
+  const spawnGap=Math.max(1.08,1.62-distance/5200);
+  if(spawn>spawnGap){
+   const r=Math.random(),type=r<.27?"vent":r<.52?"barrier":r<.79?"drone":"laser";
+   const o=type==="vent"?{w:39,h:31,y:ground-31}:type==="barrier"?{w:42,h:45,y:ground-45}:type==="drone"?{w:46,h:42,y:ground-78-Math.random()*8}:{w:74,h:24,y:ground-65};
+   obstacles.push({x:W+35,y:o.y,w:o.w,h:o.h,type});spawn=0;
+  }
+  if(coinClock>1.2){
+   const r=Math.random(),type=r<.09?"magnet":r<.17?"shield":r<.21?"life":r<.225?"secret":"coin";
+   const baseY=ground-104-Math.random()*108,count=2+Math.floor(Math.random()*3);
+   for(let k=0;k<count;k++)coins.push({x:W+30+k*37,y:baseY+Math.sin(k/Math.max(1,count-1)*Math.PI)*-22,type});
+   coinClock=0;
+  }
+  obstacles.forEach(o=>o.x-=speed*dt);coins.forEach(o=>o.x-=speed*dt);
+  obstacles=obstacles.filter(o=>o.x+o.w>-20);coins=coins.filter(o=>o.x>-30);
+  for(let i=obstacles.length-1;i>=0;i--){
+   const o=obstacles[i],px=playerX+8,py=y+9,pw=30,ph=playerH-14;
+   if(px+pw>o.x+5&&px<o.x+o.w-5&&py+ph>o.y+5&&py<o.y+o.h-5){
+    if(gxArcadeInvincible()){obstacles.splice(i,1);continue}
+    if(shieldCharges>0){shieldCharges--;obstacles.splice(i,1);$("rs").textContent="SHIELD SAVED YOU";continue}
+    if(extraLives>0){extraLives--;obstacles.splice(i,1);$("rs").textContent="EXTRA LIFE USED";continue}
+    running=false;cancelAnimationFrame(raf);award("rush",score+orbs*25);
+    $("rs").textContent="RUN OVER · "+score+" M · "+orbs+" ORBS";$("rstart").textContent="RUN AGAIN";return false;
+   }
+  }
+  for(let i=coins.length-1;i>=0;i--){
+   const o=coins[i];if(magnetUntil>now)o.x-=Math.min(560,Math.abs(o.x-playerX))*dt*2;
+   if(Math.hypot(playerX+23-o.x,y+playerH/2-o.y)<(magnetUntil>now?125:35)){
+    coins.splice(i,1);
+    if(o.type==="magnet")magnetUntil=now+9000;
+    else if(o.type==="shield")shieldCharges=Math.min(5,shieldCharges+1);
+    else if(o.type==="life")extraLives++;
+    else if(o.type==="secret"){orbs+=5;$("rs").textContent="SECRET STAR FOUND · +5 ORBS";addBurst(o.x,o.y,"#fff0a8",18)}
+    else orbs++;
+    gxAudio.fx("collect");addBurst(o.x,o.y,"#f5ce78",8);
+   }
+  }
   particles.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.life--});particles=particles.filter(p=>p.life>0);
-  $("rushDistance").textContent="DISTANCE "+score;$("rushOrbs").textContent="ORBS "+orbs;$("rushSpeed").textContent="SPEED "+(speed/260).toFixed(1)+"×";$("rs").textContent="KEEP MOVING · "+score+" M · 🛡 "+shieldCharges+" · ❤️ "+extraLives+" · ✦ "+(jumpsLeft===2?"DOUBLE JUMP READY":jumpsLeft===1?"JUMP READY":"AIRBORNE")+(magnetUntil>Date.now()?" · 🧲 MAGNET":"");
-  draw(now);raf=requestAnimationFrame(frame)}
- const key=e=>{if((e.code==="Space"||e.key==="ArrowUp")&&!$("gxaGame").hidden){e.preventDefault();jump()}};
- $("rjump").onclick=jump;$("rstart").onclick=()=>{cancelAnimationFrame(raf);distance=0;orbs=0;y=ground-48;vy=0;jumpsLeft=2;obstacles=[];coins=[];particles=[];spawn=0;coinClock=0;last=0;speed=245;score=0;shieldCharges=0;extraLives=0;magnetUntil=0;running=true;$("rstart").textContent="RUNNING…";frame(performance.now())};
- window.addEventListener("keydown",key);$("gxaBack").onclick=()=>{running=false;cancelAnimationFrame(raf);window.removeEventListener("keydown",key);home()};draw(0);
+  $("rushDistance").textContent="DISTANCE "+score;$("rushOrbs").textContent="ORBS "+orbs;$("rushSpeed").textContent="SPEED "+(speed/300).toFixed(1)+"×";
+  $("rs").textContent="RUNNING · "+score+" M · 🛡 "+shieldCharges+" · ❤️ "+extraLives+" · "+(jumpsLeft===2?"DOUBLE JUMP READY":jumpsLeft===1?"AIR JUMP READY":"AIRBORNE")+(magnetUntil>now?" · 🧲 MAGNET":"");
+  return true;
+ }
+ function frame(now){
+  if(!running)return;
+  const dt=Math.min(.032,Math.max(.001,(now-(last||now))/1000));last=now;
+  if(!update(dt,now)){draw(now);return}
+  draw(now);raf=requestAnimationFrame(frame);
+ }
+ const key=e=>{
+  if($("gxaGame").hidden)return;
+  if(e.code==="Space"||e.key==="ArrowUp"||e.key.toLowerCase()==="w"){
+   if(e.repeat)return;e.preventDefault();jump();
+  }
+ };
+ const keyup=e=>{if(e.code==="Space"||e.key==="ArrowUp"||e.key.toLowerCase()==="w")stopJump()};
+ $("rjump").addEventListener("pointerdown",e=>{e.preventDefault();jump()});
+ $("rjump").addEventListener("pointerup",stopJump);$("rjump").addEventListener("pointercancel",stopJump);$("rjump").addEventListener("pointerleave",stopJump);
+ $("rstart").onclick=()=>{
+  cancelAnimationFrame(raf);distance=0;orbs=0;y=ground-playerH;vy=0;jumpsLeft=2;grounded=true;coyote=0;jumpBuffer=0;jumpHeld=false;jumpHoldTime=0;
+  obstacles=[];coins=[];particles=[];spawn=0;coinClock=0;last=0;speed=300;score=0;shieldCharges=0;extraLives=0;magnetUntil=0;
+  makeSkyline();running=true;$("rstart").textContent="RUNNING…";$("rs").textContent="GO GO GO";raf=requestAnimationFrame(frame);
+ };
+ window.addEventListener("keydown",key);window.addEventListener("keyup",keyup);
+ $("gxaBack").onclick=()=>{running=false;cancelAnimationFrame(raf);window.removeEventListener("keydown",key);window.removeEventListener("keyup",keyup);home()};
+ draw(0);
 }
+
 function dungeon(g){
  open(g,'<div class="gx-mode-hero"><span>🗝️ RIFT RUNNER · THE SHATTERED REALM</span><p class="gxamut">Explore five shifting dungeon floors, collect three relics on each floor, defeat Rift Wraiths, and escape through the golden portal. Use WASD / arrow keys or the on-screen controls.</p></div><div class="gx-mode-hud"><span id="riftFloor">FLOOR 1 / 5</span><span id="riftRelics">RELICS 0 / 3</span><span id="riftHearts">♥ ♥ ♥</span><span id="riftMoves">MOVES 0</span></div><canvas id="riftCanvas" class="gxacanvas" width="720" height="480" aria-label="Rift Runner dungeon map" style="width:min(100%,900px);height:auto;aspect-ratio:3/2;touch-action:manipulation"></canvas><div class="gxascore" id="riftStatus">COLLECT THE THREE GLOWING RELICS</div><div class="gxa-actions" style="justify-content:center"><button class="gxabtn" id="riftUp">↑</button><button class="gxabtn" id="riftLeft">←</button><button class="gxabtn" id="riftDown">↓</button><button class="gxabtn" id="riftRight">→</button><button class="gxabtn" id="riftAttack">⚔ ATTACK WRAITH</button><button class="gxabtn gxaprimary" id="riftRestart">NEW RUN</button></div>');
  const cv=$("riftCanvas"),hud=$("riftStatus");if(!cv||!hud)return;
