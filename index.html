@@ -4852,5 +4852,144 @@ async function loadAdminEmailDirectory(){
 })();
 </script>
 
+
+<script>
+/* GX TAB GROUPS + BOOKMARKS — local-first, no new backend. */
+(function(){
+  if(window.__gxGroupsBookmarksLoaded)return;
+  window.__gxGroupsBookmarksLoaded=true;
+  const $=id=>document.getElementById(id);
+  const read=(key,fallback)=>{try{const v=JSON.parse(localStorage.getItem(key));return v??fallback}catch(e){return fallback}};
+  const write=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value));return true}catch(e){return false}};
+  let groups=read("gx-tab-groups",[]);
+  let bookmarks=read("gx-bookmarks",[]);
+  if(!Array.isArray(groups))groups=[];
+  if(!Array.isArray(bookmarks))bookmarks=[];
+  const colors=["#e8b94f","#55c7ff","#b58aff","#ff7195","#65d69b","#ff9c52"];
+  const tabbar=document.querySelector(".tabbar");
+  const tabsHost=$("tabs");
+  if(!tabbar||!tabsHost)return;
+
+  const style=document.createElement("style");
+  style.textContent=`
+    #gxTabTools{display:flex;align-items:center;gap:6px;flex-shrink:0}
+    #gxTabTools button{min-height:32px;padding:6px 10px;border:1px solid rgba(232,185,79,.35);border-radius:9px;background:#211b10;color:#ffe6a0;font-size:10px;font-weight:800;letter-spacing:.5px;white-space:nowrap}
+    #gxTabTools button:hover{background:#453313;border-color:#ffe6a0}
+    #gxTabGroupsPanel,#gxBookmarksPanel{display:none;position:fixed;z-index:100020;top:132px;right:14px;width:min(390px,calc(100vw - 28px));max-height:min(70vh,620px);overflow:auto;padding:17px;border:1px solid rgba(232,185,79,.45);border-radius:17px;background:linear-gradient(145deg,#211a0e,#0c0b08);color:#fff8e8;box-shadow:0 22px 70px #000d}
+    #gxTabGroupsPanel.show,#gxBookmarksPanel.show{display:block}
+    .gxgb-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+    .gxgb-head strong{color:#ffe6a0;letter-spacing:1.2px;font-size:13px}
+    .gxgb-head button,.gxgb-action{border:1px solid #8d6a2b;border-radius:9px;background:#30240f;color:#ffedbf;padding:8px 11px;font-weight:750}
+    .gxgb-note{font-size:11px;line-height:1.5;color:#c9bea5;margin:8px 0 12px}
+    .gxgb-row{display:flex;align-items:center;gap:8px;margin:8px 0;padding:10px;border:1px solid #ffffff19;border-radius:10px;background:#ffffff08}
+    .gxgb-row span{flex:1;min-width:0;overflow-wrap:anywhere;font-size:12px}
+    .gxgb-row small{display:block;color:#bdb19a;font-size:10px;margin-top:3px}
+    .gxgb-row button{border:1px solid #ffffff24;border-radius:8px;background:#211b10;color:#ffe6a0;padding:7px 9px}
+    #gxgbAssign{width:100%;padding:10px;border-radius:9px;background:#100e09;color:#fff1c9;border:1px solid #8d6a2b;margin:7px 0 12px}
+    .gxgb-group-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:middle}
+    .tab.gxgb-grouped{border-top:3px solid var(--gxgb-tab-color)!important}
+    .tab.gxgb-grouped .tab-name:before{content:attr(data-gx-group);display:block;color:var(--gxgb-tab-color);font-size:8px;line-height:1.1;letter-spacing:.8px;font-weight:900;margin-bottom:3px}
+    @media(max-width:650px){#gxTabTools button{font-size:9px;padding:5px 7px}#gxTabGroupsPanel,#gxBookmarksPanel{top:155px;right:8px}}
+  `;
+  document.head.append(style);
+
+  const tools=document.createElement("div");
+  tools.id="gxTabTools";
+  tools.innerHTML='<button type="button" id="gxGroupsButton" title="Organize your GX tabs into groups">▦ GROUPS</button><button type="button" id="gxBookmarkButton" title="Bookmark the page currently open in GX">☆ SAVE</button><button type="button" id="gxBookmarksButton" title="Open your saved GX bookmarks">★ BOOKMARKS</button>';
+  const newTabButton=$("newTab");
+  tabbar.insertBefore(tools,newTabButton);
+
+  const groupPanel=document.createElement("section");
+  groupPanel.id="gxTabGroupsPanel";
+  groupPanel.innerHTML='<div class="gxgb-head"><strong>GX TAB GROUPS</strong><button type="button" id="gxGroupsClose">✕</button></div><p class="gxgb-note">Create groups for school, projects, research, games, or anything else. Select a group for the tab you are currently viewing.</p><label for="gxgbAssign" class="gxgb-note">GROUP FOR ACTIVE TAB</label><select id="gxgbAssign"><option value="">No group</option></select><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="gxgb-action" id="gxCreateGroup">＋ CREATE GROUP</button><button type="button" class="gxgb-action" id="gxClearGroup">CLEAR TAB GROUP</button></div><div id="gxGroupList" style="margin-top:12px"></div>';
+  document.body.append(groupPanel);
+
+  const bookmarkPanel=document.createElement("section");
+  bookmarkPanel.id="gxBookmarksPanel";
+  bookmarkPanel.innerHTML='<div class="gxgb-head"><strong>GX BOOKMARKS</strong><button type="button" id="gxBookmarksClose">✕</button></div><p class="gxgb-note">Your saved pages stay on this device. Use Export for Chrome to create a bookmarks file that Chrome can import.</p><button type="button" class="gxgb-action" id="gxExportBookmarks">⇩ EXPORT FOR CHROME</button><div id="gxBookmarkList" style="margin-top:12px"></div>';
+  document.body.append(bookmarkPanel);
+
+  function activeTabObject(){return Array.isArray(window.tabs)?window.tabs[window.activeTab]:null}
+  function groupFor(tab){return groups.find(g=>g.id===tab?.groupId)}
+  function renderGroupSelect(){
+    const select=$("gxgbAssign"),tab=activeTabObject();
+    select.innerHTML='<option value="">No group</option>';
+    groups.forEach(g=>{const o=document.createElement("option");o.value=g.id;o.textContent=g.name;select.append(o)});
+    select.value=tab?.groupId||"";
+  }
+  function renderGroups(){
+    const host=$("gxGroupList");host.innerHTML="";
+    if(!groups.length){const p=document.createElement("p");p.className="gxgb-note";p.textContent="No groups yet. Create your first group above.";host.append(p);return}
+    groups.forEach(g=>{
+      const row=document.createElement("div");row.className="gxgb-row";
+      const label=document.createElement("span");label.innerHTML='<span class="gxgb-group-dot"></span>';label.lastChild.style.background=g.color;label.append(document.createTextNode(g.name));
+      const count=Array.isArray(window.tabs)?window.tabs.filter(t=>t.groupId===g.id).length:0;
+      const small=document.createElement("small");small.textContent=count+" open GX tab"+(count===1?"":"s");label.append(small);
+      const rename=document.createElement("button");rename.textContent="Rename";rename.addEventListener("click",()=>{const name=prompt("New group name:",g.name);if(name&&name.trim()){g.name=name.trim().slice(0,24);write("gx-tab-groups",groups);renderGroups();renderGroupSelect();decorateTabs()}});
+      const del=document.createElement("button");del.textContent="Delete";del.addEventListener("click",()=>{if(!confirm("Delete the group '"+g.name+"'? Your tabs will stay open, but become ungrouped."))return;if(Array.isArray(window.tabs))window.tabs.forEach(t=>{if(t.groupId===g.id)delete t.groupId});groups=groups.filter(x=>x.id!==g.id);write("gx-tab-groups",groups);renderGroups();renderGroupSelect();decorateTabs()});
+      row.append(label,rename,del);host.append(row);
+    });
+  }
+  function decorateTabs(){
+    const nodes=[...tabsHost.querySelectorAll(".tab")];
+    const all=Array.isArray(window.tabs)?window.tabs:[];
+    nodes.forEach((node,index)=>{
+      const tab=all[index];if(!tab)return;
+      const g=groupFor(tab);
+      node.classList.toggle("gxgb-grouped",!!g);
+      if(g){node.style.setProperty("--gxgb-tab-color",g.color);const name=node.querySelector(".tab-name");if(name){name.dataset.gxGroup=g.name.toUpperCase();name.title=g.name+" — "+tab.title}}
+      else{node.style.removeProperty("--gxgb-tab-color");const name=node.querySelector(".tab-name");if(name){delete name.dataset.gxGroup;name.title=tab.title}}
+    });
+    renderGroupSelect();
+  }
+  const observer=new MutationObserver(decorateTabs);observer.observe(tabsHost,{childList:true,subtree:true});
+  if(typeof window.renderTabs==="function"){const original=window.renderTabs;window.renderTabs=function(){original();decorateTabs()}}
+  function closePanels(){groupPanel.classList.remove("show");bookmarkPanel.classList.remove("show")}
+  $("gxGroupsButton").addEventListener("click",()=>{bookmarkPanel.classList.remove("show");renderGroups();renderGroupSelect();groupPanel.classList.toggle("show")});
+  $("gxBookmarksButton").addEventListener("click",()=>{groupPanel.classList.remove("show");renderBookmarks();bookmarkPanel.classList.toggle("show")});
+  $("gxGroupsClose").addEventListener("click",closePanels);
+  $("gxBookmarksClose").addEventListener("click",closePanels);
+  $("gxCreateGroup").addEventListener("click",()=>{const name=prompt("Name this tab group:");if(!name||!name.trim())return;const g={id:"group-"+Date.now().toString(36),name:name.trim().slice(0,24),color:colors[groups.length%colors.length]};groups.push(g);write("gx-tab-groups",groups);renderGroups();renderGroupSelect()});
+  $("gxgbAssign").addEventListener("change",e=>{const tab=activeTabObject();if(!tab)return;if(e.target.value)tab.groupId=e.target.value;else delete tab.groupId;decorateTabs();renderGroups();});
+  $("gxClearGroup").addEventListener("click",()=>{const tab=activeTabObject();if(tab)delete tab.groupId;decorateTabs();renderGroups()});
+
+  function currentPage(){
+    const address=$("gxAddress")?.value?.trim();
+    if(address&&/^https?:\/\//i.test(address)){let title=activeTabObject()?.title||"";try{title=title&&!/^LOGAN TAB$/i.test(title)?title:new URL(address).hostname}catch(e){}return {url:address,title:title||address}}
+    return null;
+  }
+  $("gxBookmarkButton").addEventListener("click",()=>{
+    const page=currentPage();
+    if(!page){alert("Open a website in the GX web viewer first, then press ☆ SAVE.");return}
+    if(bookmarks.some(b=>b.url===page.url)){alert("That page is already in your GX bookmarks.");return}
+    const title=prompt("Save bookmark as:",page.title);
+    if(title===null)return;
+    bookmarks.unshift({id:"bookmark-"+Date.now().toString(36),title:(title.trim()||page.title).slice(0,80),url:page.url,createdAt:Date.now()});
+    if(!write("gx-bookmarks",bookmarks)){bookmarks.shift();alert("GX couldn't save this bookmark. Check your browser storage settings.");return}
+    const button=$("gxBookmarkButton");button.textContent="✓ SAVED";setTimeout(()=>button.textContent="☆ SAVE",1400);
+  });
+  function renderBookmarks(){
+    const host=$("gxBookmarkList");host.innerHTML="";
+    if(!bookmarks.length){const p=document.createElement("p");p.className="gxgb-note";p.textContent="No bookmarks saved yet. Open a page and press ☆ SAVE.";host.append(p);return}
+    bookmarks.forEach(b=>{
+      const row=document.createElement("div");row.className="gxgb-row";
+      const label=document.createElement("span");label.textContent=b.title;const small=document.createElement("small");small.textContent=b.url;label.append(small);
+      const open=document.createElement("button");open.textContent="Open";open.addEventListener("click",()=>{const a=$("gxAddress"),f=$("gxAddressForm");if(a&&f){a.value=b.url;f.requestSubmit();closePanels()}else window.open(b.url,"_blank","noopener")});
+      const remove=document.createElement("button");remove.textContent="×";remove.title="Remove bookmark";remove.addEventListener("click",()=>{bookmarks=bookmarks.filter(x=>x.id!==b.id);write("gx-bookmarks",bookmarks);renderBookmarks()});
+      row.append(label,open,remove);host.append(row);
+    });
+  }
+  $("gxExportBookmarks").addEventListener("click",()=>{
+    const escapeHtml=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+    const entries=bookmarks.map(b=>'<DT><A HREF="'+escapeHtml(b.url)+'">'+escapeHtml(b.title)+'</A>');
+    const html='<!DOCTYPE NETSCAPE-Bookmark-file-1>\n<META HTTP-EQUIV="Content-Type" CONTENT="text/html; charset=UTF-8">\n<TITLE>GX Bookmarks</TITLE>\n<H1>GX Bookmarks</H1>\n<DL><p>\n'+entries.join("\n")+'\n</DL><p>';
+    const blob=new Blob([html],{type:"text/html;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");
+    a.href=url;a.download="GX-Bookmarks.html";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+  });
+  document.addEventListener("click",e=>{if(!e.target.closest("#gxTabGroupsPanel,#gxBookmarksPanel,#gxTabTools"))closePanels()});
+  decorateTabs();
+})();
+</script>
+
 </body>
 </html>
