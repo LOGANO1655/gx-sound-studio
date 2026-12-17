@@ -1313,6 +1313,13 @@ letter-spacing: .35px;
 .welcome-controls button {
   min-width: 110px;
 }
+.welcome-controls #welcomeSkip {
+  min-width: 95px;
+  margin-left: auto;
+}
+.welcome-controls {
+  flex-wrap: wrap;
+}
 
 .welcome-controls button:disabled {
   opacity: .35;
@@ -1687,6 +1694,7 @@ body.wallpaper{animation:gxWallpaperFloat 38s ease-in-out infinite}
       <button class="extra-button" id="welcomeNext">
         NEXT
       </button>
+      <button class="close" id="welcomeSkip" type="button">SKIP TOUR</button>
     </div>
 
   </div>
@@ -2620,111 +2628,113 @@ function showToast(message) {
    if(chatChannel){sb.removeChannel(chatChannel);chatChannel=null;}
    if(gxNotificationChannel){sb.removeChannel(gxNotificationChannel);gxNotificationChannel=null;}
  }
-// GX WELCOME TOUR SYSTEM
+// GX FIRST-TIME WELCOME TOUR
 const welcomePages=[
   {
     title:"WELCOME TO GX.",
     text:"Your space. Your identity. Your community.",
-    detail:"GX is your own place to connect with other members, customize your identity, and explore everything the platform offers.",
+    detail:"This quick tour will show you around GX. You can skip it at any time and explore on your own.",
     target:null
   },
   {
-    title:"YOUR PROFILE",
-    text:"Make GX yours.",
-    detail:"Customize your display name, custom status, bio, interests, and profile picture. Other members can view your profile and learn more about you.",
-    target:"accountButton"
+    title:"SEARCH THE WEB",
+    text:"Find things without leaving GX.",
+    detail:"Type what you are looking for in the search bar. Results appear right here on your GX homepage.",
+    target:"searchForm"
+  },
+  {
+    title:"YOUR HOMEPORTAL",
+    text:"Your favorite sites, all in one place.",
+    detail:"Use the Quick Access Portals to open popular websites. You can add your own portals and rearrange or remove them.",
+    target:"gx8Portals"
+  },
+  {
+    title:"GX ARCADE & UNIVERSE",
+    text:"Take a break and explore.",
+    detail:"Open GX Arcade to play the games, or jump into GX Universe for more experiences. Your games are part of GX, not a separate website you need to find.",
+    target:["gxArcadeLaunch","gxUniverseLaunch"]
   },
   {
     title:"COMMUNITY CHAT",
-    text:"Connect with other members.",
-    detail:"Open chat to send messages and take part in conversations with other members.",
+    text:"Meet and talk with other GX members.",
+    detail:"Open Chat to join rooms, send messages, and use mentions. Keep conversations friendly and follow the community rules.",
     target:"chatButton"
   },
   {
-    title:"CHATROOMS",
-    text:"Find your community.",
-    detail:"Explore chatrooms and create your own where available. Each room gives members a place to have conversations around shared interests.",
-    target:"chatButton"
+    title:"MEMBERS & NOTIFICATIONS",
+    text:"Stay connected.",
+    detail:"Browse the Members directory to discover people on GX. Notifications help you catch up on activity and new chat messages.",
+    target:["membersButton","notificationsButton"]
   },
   {
-    title:"SETTINGS & NOTIFICATIONS",
-    text:"Control your GX experience.",
-    detail:"Visit Account Settings to customize your profile and manage notification preferences.",
-    target:"accountButton"
+    title:"MAKE GX YOURS",
+    text:"Customize your experience.",
+    detail:"Open Account to edit your profile and notification preferences. Use the menu and settings to personalize GX with backgrounds, sounds, and other options.",
+    target:["accountButton","menuButton"]
   },
   {
     title:"YOU'RE READY!",
     text:"Welcome to the GX community.",
-    detail:"That's the tour! Explore the platform, meet other members, and make GX your own.",
+    detail:"That's the tour! You can explore everything at your own pace. You can replay this tour any time from Account Settings.",
     target:null
   }
 ];
 let welcomePageIndex=0;
+let welcomePreviewMode=false;
 
 function renderWelcomePage(){
   const page=welcomePages[welcomePageIndex];
-
   $x("welcomePageContent").innerHTML=`
     <h1>${page.title}</h1>
     <h2>${page.text}</h2>
     <p>${page.detail}</p>
   `;
-
-  $x("welcomePageCount").textContent=
-    `${welcomePageIndex+1} / ${welcomePages.length}`;
-
-  $x("welcomeProgressBar").style.width=
-    `${((welcomePageIndex+1)/welcomePages.length)*100}%`;
-
+  $x("welcomePageCount").textContent=`${welcomePageIndex+1} / ${welcomePages.length}`;
+  $x("welcomeProgressBar").style.width=`${((welcomePageIndex+1)/welcomePages.length)*100}%`;
   $x("welcomeBack").disabled=welcomePageIndex===0;
+  $x("welcomeNext").textContent=welcomePageIndex===welcomePages.length-1?"FINISH TOUR":"NEXT";
 
-  $x("welcomeNext").textContent=
-    welcomePageIndex===welcomePages.length-1
-      ?"FINISH TOUR"
-      :"NEXT";
-
-  document.querySelectorAll(".welcome-spotlight")
-    .forEach(el=>el.classList.remove("welcome-spotlight"));
-
-  const spotlight=$x("welcomeSpotlightOverlay");
-
-  if(page.target){
-    const target=$x(page.target);
-
-    if(target){
-      spotlight.classList.add("active");
-      target.classList.add("welcome-spotlight");
-    }else{
-      spotlight.classList.remove("active");
-    }
-  }else{
-    spotlight.classList.remove("active");
-  }
+  document.querySelectorAll(".welcome-spotlight").forEach(el=>el.classList.remove("welcome-spotlight"));
+  const targets=page.target?(Array.isArray(page.target)?page.target:[page.target]):[];
+  const found=targets.map(id=>$x(id)).filter(Boolean);
+  $x("welcomeSpotlightOverlay").classList.toggle("active",found.length>0);
+  found.forEach(el=>el.classList.add("welcome-spotlight"));
 }
+
+function closeWelcomeTour(){
+  $x("welcomeSpotlightOverlay").classList.remove("active");
+  document.querySelectorAll(".welcome-spotlight").forEach(el=>el.classList.remove("welcome-spotlight"));
+  $x("welcomeOverlay").classList.remove("show");
+  welcomePageIndex=0;
+  welcomePreviewMode=false;
+  renderWelcomePage();
+}
+
+async function finishWelcomeTour(){
+  if(!welcomePreviewMode){
+    if(!sb||!currentUser){
+      showToast("Please sign in to save your tour progress.");
+      return;
+    }
+    const {error}=await sb.from("profiles")
+      .update({onboarding_completed:true})
+      .eq("id",currentUser.id);
+    if(error){
+      showToast("Could not save tour completion: "+error.message);
+      return;
+    }
+    if(currentProfile)currentProfile.onboarding_completed=true;
+  }
+  closeWelcomeTour();
+  showToast(welcomePreviewMode?"Tour preview closed.":"Welcome to GX!");
+}
+
 $x("welcomeNext").onclick=async()=>{
   if(welcomePageIndex<welcomePages.length-1){
     welcomePageIndex++;
     renderWelcomePage();
   }else{
-    const {error}=await sb
-      .from("profiles")
-      .update({onboarding_completed:true})
-      .eq("id",currentUser.id);
-
-    if(error){
-      showToast("Could not save tour completion: "+error.message);
-      return;
-    }
-$x("welcomeSpotlightOverlay").classList.remove("active");
-
-document.querySelectorAll(".welcome-spotlight")
-  .forEach(el=>el.classList.remove("welcome-spotlight"));
-    
-    currentProfile.onboarding_completed=true;
-    $x("welcomeOverlay").classList.remove("show");
-    welcomePageIndex=0;
-    renderWelcomePage();
-    showToast("Welcome to GX!");
+    await finishWelcomeTour();
   }
 };
 
@@ -2735,8 +2745,11 @@ $x("welcomeBack").onclick=()=>{
   }
 };
 
+$x("welcomeSkip").onclick=finishWelcomeTour;
+
 renderWelcomePage();
-  $x("testWelcomeButton").onclick=()=>{
+$x("testWelcomeButton").onclick=()=>{
+  welcomePreviewMode=true;
   welcomePageIndex=0;
   renderWelcomePage();
   $x("welcomeOverlay").classList.add("show");
