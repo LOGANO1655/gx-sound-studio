@@ -157,3 +157,174 @@ main{padding:clamp(16px,3vw,34px) clamp(14px,5vw,5%) 42px}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+
+/* GX 11.0 — unified controls across the browser, account, chat, admin and arcade. */
+:root{
+  --gx-control-bg:rgba(31,29,43,.92);
+  --gx-control-bg-hover:color-mix(in srgb,var(--accent) 16%,#211f2d);
+  --gx-control-border:rgba(255,255,255,.14);
+  --gx-control-muted:#b9b6c5;
+  --gx-control-radius:12px;
+  --gx-control-height:42px;
+}
+button:not(.gxs-touch){
+  font-family:inherit;
+  -webkit-appearance:none;
+  appearance:none;
+}
+button:disabled,
+button[aria-disabled="true"]{
+  opacity:.48!important;
+  cursor:not-allowed!important;
+  transform:none!important;
+  filter:saturate(.55);
+  box-shadow:none!important;
+}
+.header-button,.small-button,.close,.extra-button,.auth-primary,
+.auth-tabs button,.test-signal,.new-tab,.gx8-section-head button,
+.gx8-briefing button,.gx8-recent button,.gxabtn,.gxexp-tile,
+.gxs-touch{
+  font-weight:750;
+  letter-spacing:.2px;
+  border-radius:var(--gx-control-radius);
+  transition:background .16s ease,border-color .16s ease,
+    box-shadow .16s ease,transform .16s ease,color .16s ease,filter .16s ease;
+}
+.header-button,.small-button,.close,.test-signal,.new-tab,
+.auth-tabs button,.gx8-section-head button,.gx8-briefing button,
+.gx8-recent button,.gxabtn{
+  min-height:var(--gx-control-height);
+  border:1px solid var(--gx-control-border);
+  background:var(--gx-control-bg);
+  color:#f8f6ff;
+  box-shadow:inset 0 1px rgba(255,255,255,.045);
+}
+.header-button:hover,.small-button:hover,.close:hover,.test-signal:hover,
+.new-tab:hover,.auth-tabs button:hover,.gx8-section-head button:hover,
+.gx8-briefing button:hover,.gx8-recent button:hover,.gxabtn:hover{
+  background:var(--gx-control-bg-hover);
+  border-color:color-mix(in srgb,var(--accent) 68%,white 8%);
+  box-shadow:0 5px 18px color-mix(in srgb,var(--accent) 13%,transparent),
+    inset 0 1px rgba(255,255,255,.07);
+  transform:translateY(-1px);
+  filter:none;
+}
+.header-button:active,.small-button:active,.close:active,.extra-button:active,
+.auth-primary:active,.auth-tabs button:active,.test-signal:active,
+.new-tab:active,.gxabtn:active,.gxexp-tile:active{
+  transform:translateY(0) scale(.985);
+}
+.auth-primary,.extra-button,.search-form button,.gxabtn.gxaprimary,
+.gxexp-tile[aria-pressed="true"]{
+  color:white;
+  border:1px solid color-mix(in srgb,var(--accent) 75%,white 12%);
+  background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 68%,#7138d7));
+  box-shadow:0 7px 20px color-mix(in srgb,var(--accent) 22%,transparent),
+    inset 0 1px rgba(255,255,255,.2);
+}
+.auth-primary:hover,.extra-button:hover,.search-form button:hover,
+.gxabtn.gxaprimary:hover{
+  filter:brightness(1.1);
+  box-shadow:0 9px 24px color-mix(in srgb,var(--accent) 28%,transparent);
+}
+.auth-tabs button.active{
+  background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 65%,#7138d7));
+  color:#fff;
+  border-color:transparent;
+  box-shadow:0 5px 18px color-mix(in srgb,var(--accent) 20%,transparent);
+}
+.tab{
+  min-height:42px;
+  border-radius:11px 11px 5px 5px;
+  border-color:transparent;
+  transition:background .16s ease,border-color .16s ease,color .16s ease;
+}
+.tab:hover{background:#282433;color:#fff}
+.tab.active{
+  background:color-mix(in srgb,var(--accent) 18%,#211d2b);
+  border-color:color-mix(in srgb,var(--accent) 58%,transparent);
+  box-shadow:inset 0 -2px var(--accent);
+}
+.tab-close{min-width:25px;min-height:25px;border-radius:7px}
+.tab-close:hover{background:#ffffff16;color:white}
+.switch .slider{
+  background:#454251;
+  border:1px solid #ffffff22;
+  transition:background .18s ease,box-shadow .18s ease;
+}
+.switch input:checked + .slider{
+  background:var(--accent);
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 15%,transparent);
+}
+.switch input:focus-visible + .slider{
+  outline:3px solid color-mix(in srgb,var(--accent) 78%,white);
+  outline-offset:3px;
+}
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+select,textarea{
+  border-radius:11px;
+  border:1px solid rgba(255,255,255,.16);
+  background:rgba(10,10,17,.82);
+  color:#fff;
+  transition:border-color .16s ease,box-shadow .16s ease,background .16s ease;
+}
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):focus,
+select:focus,textarea:focus{
+  border-color:var(--accent);
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 16%,transparent);
+  outline:0;
+}
+input::placeholder,textarea::placeholder{color:#9692a4}
+select{min-height:42px}
+textarea{line-height:1.5}
+.drawer,.extra-drawer,.auth-card{
+  border-color:color-mix(in srgb,var(--accent) 22%,rgba(255,255,255,.16));
+  box-shadow:0 24px 80px rgba(0,0,0,.62),inset 0 1px rgba(255,255,255,.055);
+}
+.drawer-head,.extra-head{gap:12px}
+.drawer-head h2,.extra-head h2{letter-spacing:1.1px}
+.section{border-top-color:rgba(255,255,255,.1)}
+.result,.admin-card,.chat-messages,.gx8-panel{
+  border-color:rgba(255,255,255,.12);
+  box-shadow:inset 0 1px rgba(255,255,255,.035);
+}
+.gx8-portal:focus-visible,.gxexp-tile:focus-visible{
+  outline:3px solid color-mix(in srgb,var(--accent) 78%,white);
+  outline-offset:3px;
+}
+.gxabtn{padding:10px 14px;line-height:1.2}
+.gxabtn.gxaprimary{border-color:transparent}
+.gxexp-tile{
+  border:1px solid rgba(255,255,255,.14);
+  background:linear-gradient(145deg,rgba(35,31,48,.96),rgba(15,15,24,.98));
+  color:#fff;
+}
+.gxexp-tile:hover{
+  border-color:var(--accent);
+  background:linear-gradient(145deg,color-mix(in srgb,var(--accent) 14%,#282235),#11111b);
+  transform:translateY(-2px);
+}
+.gxs-touch{
+  border:1px solid rgba(255,255,255,.18);
+  background:rgba(28,27,41,.94);
+  color:#fff;
+  min-height:46px;
+}
+.gxs-touch:active{background:var(--accent);transform:scale(.96)}
+#gxArcade button:focus-visible,#gxExpansion button:focus-visible,
+#gxArcade input:focus-visible,#gxExpansion input:focus-visible,
+#gxArcade select:focus-visible,#gxExpansion select:focus-visible{
+  outline:3px solid color-mix(in srgb,var(--accent) 78%,white);
+  outline-offset:2px;
+}
+@media(max-width:600px){
+  :root{--gx-control-height:40px;--gx-control-radius:10px}
+  .header-button,.small-button,.close,.extra-button,.auth-primary,
+  .auth-tabs button,.gxabtn{font-size:12px}
+  .drawer,.extra-drawer{padding:15px}
+  .gxabtn{padding:9px 11px}
+}
+@media(prefers-reduced-motion:reduce){
+  button,a,input,select,textarea{transition:none!important}
+}
