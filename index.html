@@ -1609,6 +1609,7 @@ body:not(.bg-red):not(.bg-purple):not(.bg-blue):not(.bg-grid):not(.bg-neon):not(
  <div class="section">
   <h3>DISPLAY & BACKGROUNDS</h3>
   <select id="backgroundChoice">
+   <option value="bg-golden">GX GOLDEN REALM</option>
    <option value="bg-red">LOGAN RED</option>
    <option value="bg-purple">PURPLE NEON</option>
    <option value="bg-blue">CYBER BLUE</option>
@@ -2002,7 +2003,7 @@ $("closeDrawer").onclick=()=>$("drawer").classList.remove("show");
 $("backgroundChoice").onchange=e=>{
  document.body.classList.remove(
  "bg-red","bg-purple","bg-blue","bg-grid","bg-neon",
- "bg-sunset","bg-terminal","bg-space","bg-city","wallpaper"
+ "bg-sunset","bg-terminal","bg-space","bg-city","bg-golden","wallpaper"
  );
  document.body.style.backgroundImage="";
  document.body.classList.add(e.target.value);
@@ -2963,7 +2964,7 @@ $x("closeMembers").onclick=()=>{
    if(s.background&&!document.body.classList.contains(s.background)){
      document.body.classList.remove(
        "bg-red","bg-purple","bg-blue","bg-grid","bg-neon",
-       "bg-sunset","bg-terminal","bg-space","bg-city","wallpaper"
+       "bg-sunset","bg-terminal","bg-space","bg-city","bg-golden","wallpaper"
      );
      document.body.classList.add(s.background);
      $x("backgroundChoice").value=s.background;
@@ -4346,9 +4347,9 @@ async function loadAdminEmailDirectory(){
 </script>
   <!-- GX VERSION COUNTER -->
 <div id="gxVersion">
-  GX <span>v7.11</span>
+  GX <span>v7.12</span>
 </div>
-<script src="arcade.js?v=7.11"></script>
+<script src="arcade.js?v=7.12"></script>
 <script src="gx-live-shooters.js?v=1.2"></script>
 <script>
 /* GX v5.5 launcher safety net: open the arcade even if its own click setup fails. */
