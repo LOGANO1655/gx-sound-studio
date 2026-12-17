@@ -2695,12 +2695,21 @@ async function loadMemberArcadeStats(member,container){
     avatarDetails.textContent="Companion: "+companion.replaceAll("_"," ")+" · Outfit: "+(equipped.skins||appearance.outfit||"starter").replaceAll("_"," ");
     avatarInfo.append(avatarTitle,avatarDetails);avatarRow.append(avatarBadge,avatarInfo);
     const bestHeading=document.createElement("h4");bestHeading.textContent="GAME PERSONAL BESTS";
-    const best=data.best_scores||{};
+    const best=data.best_scores||{},meta=best._gx_meta||{},earned=meta.achievements||{},favorites=(meta.favoriteBadges||[]).filter(id=>earned[id]).slice(0,3);
+    const trophyCatalog=[["admin_founder","GX FOUNDER","👑"],["first_run","FIRST RUN","🎮"],["arcade_regular","ARCADE REGULAR","🕹️"],["game_explorer","GAME EXPLORER","🧭"],["game_collector","GAME COLLECTOR","🎯"],["high_scorer","HIGH SCORER","⚡"],["legend_score","LEGEND STATUS","👑"],["ultra_score","GOLDEN LEGEND","🌟"],["marathon_25","ARCADE MARATHON","🏃"],["marathon_50","ARCADE CENTURION","💯"],["quest_starter","QUEST STARTER","📜"],["quest_hunter","QUEST HUNTER","🗺️"],["quest_master","QUEST MASTER","🏆"],["score_spread","ALL-ROUNDER","🎲"],["daily_perfect","PERFECT DAY","☀️"],["century_club","CENTURY CLUB","💎"]];
+    const trophySection=document.createElement("section");trophySection.style.cssText="margin:14px 0;padding:13px;border:1px solid #facc1544;border-radius:12px;background:linear-gradient(135deg,#29200d,#171321)";
+    const trophyTitle=document.createElement("h4");trophyTitle.textContent="🏆 GX TROPHY ROOM · "+trophyCatalog.filter(x=>earned[x[0]]).length+"/"+trophyCatalog.length;trophyTitle.style.margin="0 0 9px";
+    const featured=document.createElement("div");featured.style.cssText="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px";
+    (favorites.length?favorites:trophyCatalog.filter(x=>earned[x[0]]).slice(0,3).map(x=>x[0])).forEach(id=>{const item=trophyCatalog.find(x=>x[0]===id);if(!item)return;const chip=document.createElement("span");chip.textContent=item[2]+" "+item[1];chip.style.cssText="padding:5px 8px;border-radius:20px;background:"+(id==="admin_founder"?"#59400b":"#ffffff16")+";border:1px solid "+(id==="admin_founder"?"#facc15":"#ffffff30")+";font-size:10px";featured.appendChild(chip)});
+    if(!featured.childElementCount){const empty=document.createElement("small");empty.textContent="No badges earned yet. Play games and complete quests to unlock trophies.";empty.style.color="#aaa";featured.appendChild(empty)}
+    const trophyGrid=document.createElement("div");trophyGrid.style.cssText="display:flex;flex-wrap:wrap;gap:5px";
+    trophyCatalog.forEach(item=>{const unlocked=!!earned[item[0]],chip=document.createElement("span");chip.textContent=(unlocked?item[2]:"🔒")+" "+item[1];chip.title=unlocked?"Earned badge":"Locked badge";chip.style.cssText="padding:5px 7px;border-radius:8px;background:"+(unlocked?"#ffffff12":"#00000022")+";border:1px solid "+(unlocked?(item[0]==="admin_founder"?"#facc15":"#ffffff35"):"#ffffff12")+";font-size:10px;opacity:"+(unlocked?"1":".48");trophyGrid.appendChild(chip)});
+    trophySection.append(trophyTitle,featured,trophyGrid);
     const bestRows=[["rush","Rooftop Rush"],["snake","Snake Evolution"],["grid","Grid Wars"],["survival","Pulse Survival"],["dungeon","Rift Runner"],["mind","Rune Rush"],["arena","GX Arena"],["drift","Neon Drift"],["beat","Beat Blitz"],["forge","Pixel Forge"]]
       .filter(([id])=>Number(best[id])>0);
     const bestList=document.createElement("div");bestList.style.cssText="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px";
     bestRows.forEach(([id,label])=>{const row=document.createElement("div");row.style.cssText="padding:7px 9px;background:#ffffff0b;border-radius:8px;font-size:12px;display:flex;justify-content:space-between;gap:8px";const l=document.createElement("span");l.textContent=label;const v=document.createElement("b");v.textContent=Number(best[id]).toLocaleString();row.append(l,v);bestList.appendChild(row)});
-    container.replaceChildren(arcadeHeading,stats,avatarRow,bestHeading,bestList);
+    container.replaceChildren(arcadeHeading,stats,avatarRow,trophySection,bestHeading,bestList);
   }catch(err){
     showMessage(err?.message||"Could not load arcade stats. Please try again.");
   }
@@ -4340,7 +4349,7 @@ async function loadAdminEmailDirectory(){
 </script>
   <!-- GX VERSION COUNTER -->
 <div id="gxVersion">
-  GX <span>v7.2</span>
+  GX <span>v7.3</span>
 </div>
 <script src="arcade.js?v=7.2"></script>
 <script src="gx-live-shooters.js?v=1.2"></script>
