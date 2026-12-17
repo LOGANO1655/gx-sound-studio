@@ -3141,6 +3141,8 @@ $x("accountButton").onclick=()=>{
   $x("accountDrawer").classList.toggle("show");
   $x("chatDrawer").classList.remove("show");
   $x("adminDrawer").classList.remove("show");
+  $x("notificationsDrawer").classList.remove("show");
+  $x("membersDrawer").classList.remove("show");
 };
 
 $x("closeAccount").onclick=()=>{
@@ -3151,6 +3153,7 @@ $x("closeAccount").onclick=()=>{
   $x("accountDrawer").classList.remove("show");
   $x("chatDrawer").classList.remove("show");
   $x("adminDrawer").classList.remove("show");
+  $x("notificationsDrawer").classList.remove("show");
 
   loadMembers();
 };
@@ -3315,6 +3318,7 @@ function getLastChatRoom(){
  $x("chatButton").onclick=()=>{
    $x("chatDrawer").classList.toggle("show");
    $x("adminDrawer").classList.remove("show");
+   $x("notificationsDrawer").classList.remove("show");
 
    if($x("chatDrawer").classList.contains("show")){
      openChat();
@@ -3867,7 +3871,7 @@ async function loadGXNotificationCenter(){
 }
 $x("notificationsButton").onclick=async()=>{
   const drawer=$x("notificationsDrawer");drawer.classList.toggle("show");
-  $x("chatDrawer").classList.remove("show");$x("accountDrawer").classList.remove("show");
+  $x("chatDrawer").classList.remove("show");$x("accountDrawer").classList.remove("show");$x("membersDrawer").classList.remove("show");$x("adminDrawer").classList.remove("show");
   if(drawer.classList.contains("show")){await loadGXNotificationCenter();await updateUnreadNotifications()}
 };
 $x("closeNotifications").onclick=()=>$x("notificationsDrawer").classList.remove("show");
