@@ -2669,8 +2669,9 @@ async function loadMemberArcadeStats(member,container){
     avatarRow.style.cssText="display:flex;align-items:center;gap:12px;margin:12px 0;padding:10px;background:#ffffff0c;border-radius:12px";
     const avatarBadge=document.createElement("div");
     const outfitColor=/^#[0-9a-f]{6}$/i.test(appearance.outfitColor||"")?appearance.outfitColor:"#7164a8";
-    avatarBadge.style.cssText="width:58px;height:58px;flex:0 0 58px;border-radius:50%;display:grid;place-items:center;font-size:30px;background:radial-gradient(circle at 35% 30%,#ffffff88,"+outfitColor+")";
-    avatarBadge.textContent=companionIcons[companion]||"🎮";
+    avatarBadge.style.cssText="width:104px;height:122px;flex:0 0 104px;display:flex;align-items:center;justify-content:center;overflow:visible;background:transparent";
+    if(typeof window.gxArcadeAvatarHTMLForMember==="function")avatarBadge.innerHTML=window.gxArcadeAvatarHTMLForMember(data.avatar,member.display_name||member.username);
+    else{avatarBadge.style.cssText="width:58px;height:58px;flex:0 0 58px;border-radius:50%;display:grid;place-items:center;font-size:30px;background:radial-gradient(circle at 35% 30%,#ffffff88,"+outfitColor+")";avatarBadge.textContent=companionIcons[companion]||"🎮";}
     const avatarInfo=document.createElement("div");
     const avatarTitle=document.createElement("strong");avatarTitle.textContent="ARCADE AVATAR";
     const avatarDetails=document.createElement("small");avatarDetails.style.display="block";
@@ -4263,9 +4264,9 @@ async function loadAdminEmailDirectory(){
 </script>
   <!-- GX VERSION COUNTER -->
 <div id="gxVersion">
-  GX <span>v7.23</span>
+  GX <span>v7.24</span>
 </div>
-<script src="arcade.js?v=7.23"></script>
+<script src="arcade.js?v=7.24"></script>
 <script src="gx-live-shooters.js?v=1.2"></script>
 <script>
 /* GX v5.5 launcher safety net: open the arcade even if its own click setup fails. */
