@@ -1580,6 +1580,29 @@ body.gx-gold-accents .header-button,body.gx-gold-accents .small-button,body.gx-g
 body.gx-gold-accents .header-button:hover,body.gx-gold-accents .small-button:hover,body.gx-gold-accents .extra-button:hover{background:#6b5018;color:#fff3c2}
 .gx8-portals.gx8-reordering .gx8-portal{cursor:grab;outline:1px dashed #facc15}.gx8-portal.gx8-dragging{opacity:.35}
 @media(max-width:850px){.gx8-portals{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:560px){.gx8-dashboard{padding:16px 12px;margin:18px auto}.gx8-topline{align-items:flex-start}.gx8-clock{min-width:112px;padding:9px}.gx8-clock #gx8Date{font-size:7px}.gx8-portals{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.gx8-portal{min-height:92px;padding:10px}.gx8-lower{grid-template-columns:1fr}.gx8-topline p{font-size:8px;letter-spacing:1px}}
+
+/* GX v8.2 — LIVING BACKGROUNDS */
+@keyframes gxRedFlow{0%{background-position:0% 50%,100% 50%}50%{background-position:100% 30%,0% 70%}100%{background-position:0% 50%,100% 50%}}
+@keyframes gxPurpleFlow{0%{background-position:0% 0%,100% 100%}50%{background-position:100% 80%,0% 20%}100%{background-position:0% 0%,100% 100%}}
+@keyframes gxBlueFlow{0%{background-position:10% 20%,90% 80%}50%{background-position:90% 80%,10% 20%}100%{background-position:10% 20%,90% 80%}}
+@keyframes gxGridFlow{0%{background-position:0 0,0 0}100%{background-position:32px 32px,-32px -32px}}
+@keyframes gxNeonFlow{0%{background-position:0% 0%,100% 100%}50%{background-position:100% 100%,0% 0%}100%{background-position:0% 0%,100% 100%}}
+@keyframes gxSunsetFlow{0%{background-position:50% 0%}50%{background-position:50% 100%}100%{background-position:50% 0%}}
+@keyframes gxTerminalPulse{0%{background-position:50% 50%;filter:brightness(.88)}50%{background-position:65% 35%;filter:brightness(1.18)}100%{background-position:50% 50%;filter:brightness(.88)}}
+@keyframes gxSpaceDrift{0%{background-position:20% 30%,70% 65%,40% 80%,0% 50%}50%{background-position:80% 70%,20% 25%,75% 20%,100% 50%}100%{background-position:20% 30%,70% 65%,40% 80%,0% 50%}}
+@keyframes gxCityGlow{0%{background-position:50% 0%;filter:hue-rotate(0deg)}50%{background-position:50% 100%;filter:hue-rotate(18deg)}100%{background-position:50% 0%;filter:hue-rotate(0deg)}}
+@keyframes gxWallpaperFloat{0%{background-position:48% 48%;background-size:100% 100%}50%{background-position:52% 52%;background-size:106% 106%}100%{background-position:48% 48%;background-size:100% 100%}}
+body.bg-red{background-size:180% 180%,180% 180%;animation:gxRedFlow 24s ease-in-out infinite}
+body.bg-purple{background-size:190% 190%,190% 190%;animation:gxPurpleFlow 28s ease-in-out infinite}
+body.bg-blue{background-size:190% 190%,190% 190%;animation:gxBlueFlow 26s ease-in-out infinite}
+body.bg-grid{animation:gxGridFlow 18s linear infinite}
+body.bg-neon{background-size:190% 190%,190% 190%,auto;animation:gxNeonFlow 20s ease-in-out infinite}
+body.bg-sunset{background-size:100% 220%;animation:gxSunsetFlow 32s ease-in-out infinite}
+body.bg-terminal{background-size:180% 180%;animation:gxTerminalPulse 14s ease-in-out infinite}
+body.bg-space{animation:gxSpaceDrift 90s linear infinite}
+body.bg-city{background-size:100% 220%;animation:gxCityGlow 30s ease-in-out infinite}
+body.wallpaper{animation:gxWallpaperFloat 38s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){body.bg-red,body.bg-purple,body.bg-blue,body.bg-grid,body.bg-neon,body.bg-sunset,body.bg-terminal,body.bg-space,body.bg-city,body.wallpaper{animation:none!important}body.bg-red,body.bg-purple,body.bg-blue,body.bg-neon,body.bg-sunset,body.bg-terminal,body.bg-city,body.wallpaper{background-size:cover!important}}
 </style>
  <link rel="icon" type="image/png" sizes="192x192" href="./gx-icon-192.png">
 <link rel="apple-touch-icon" href="./gx-icon-512.png">
@@ -4536,9 +4559,9 @@ async function loadAdminEmailDirectory(){
 </script>
   <!-- GX VERSION COUNTER -->
 <div id="gxVersion">
-  GX <span>v8.1</span>
+  GX <span>v8.2</span>
 </div>
-<script src="arcade.js?v=8.1"></script>
+<script src="arcade.js?v=8.2"></script>
 <script src="gx-live-shooters.js?v=1.2"></script>
 <script>
 /* GX v5.5 launcher safety net: open the arcade even if its own click setup fails. */
