@@ -1622,6 +1622,7 @@ body.bg-space{animation:gxSpaceDrift 90s linear infinite}
 body.bg-city{background-size:100% 220%;animation:gxCityGlow 30s ease-in-out infinite}
 body.wallpaper{animation:gxWallpaperFloat 38s ease-in-out infinite}
 @media(prefers-reduced-motion:reduce){body.bg-red,body.bg-purple,body.bg-blue,body.bg-grid,body.bg-neon,body.bg-sunset,body.bg-terminal,body.bg-space,body.bg-city,body.wallpaper{animation:none!important}body.bg-red,body.bg-purple,body.bg-blue,body.bg-neon,body.bg-sunset,body.bg-terminal,body.bg-city,body.wallpaper{background-size:cover!important}}
+.search-actions #gxUniverseLaunch{background:linear-gradient(110deg,#35245d,#171126)!important;border-color:#a78bfa!important;color:#eee5ff!important;box-shadow:0 0 18px #8b5cf644!important}.search-actions #gxUniverseLaunch:hover{filter:brightness(1.2);transform:translateY(-2px)}
 </style>
  <link rel="icon" type="image/png" sizes="192x192" href="./gx-icon-192.png">
 <link rel="apple-touch-icon" href="./gx-icon-512.png">
@@ -1789,6 +1790,7 @@ body.wallpaper{animation:gxWallpaperFloat 38s ease-in-out infinite}
   <div class="search-actions">
    <button class="small-button" id="googleButton">GOOGLE SEARCH ↗</button>
    <button class="small-button" id="gxArcadeLaunch">🎮 GX ARCADE</button>
+   <button class="small-button" id="gxUniverseLaunch">🌌 GX UNIVERSE</button>
   </div>
  </div>
  <section class="gx8-dashboard" id="gx8Dashboard">
@@ -4578,12 +4580,25 @@ async function loadAdminEmailDirectory(){
 </script>
   <!-- GX VERSION COUNTER -->
 <div id="gxVersion">
-  GX <span>v9.0</span>
+  GX <span>v9.1</span>
 </div>
-<script src="arcade.js?v=9.0"></script>
-<script src="gx-expansion.js?v=9.0"></script>
+<script src="arcade.js?v=9.1"></script>
+<script src="gx-expansion.js?v=9.1"></script>
 <script src="gx-live-shooters.js?v=1.2"></script>
 <script>
+/* Main GX homepage shortcut to the Expansion Universe. */
+(function(){
+ const button=document.getElementById("gxUniverseLaunch");
+ if(!button)return;
+ button.addEventListener("click",function(){
+  const arcade=document.getElementById("gxArcade");
+  if(!arcade){alert("GX Arcade is still loading. Please refresh and try again.");return}
+  arcade.classList.add("open","gx-focus-mode");
+  arcade.style.zIndex="2147483000";
+  const launch=()=>{if(typeof window.gxOpenExpansionHub==="function")window.gxOpenExpansionHub();else setTimeout(launch,120)};
+  launch();
+ });
+})();
 /* GX v5.5 launcher safety net: open the arcade even if its own click setup fails. */
 (function () {
   const button = document.getElementById("gxArcadeLaunch");
