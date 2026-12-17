@@ -2711,7 +2711,8 @@ function closeWelcomeTour(){
 }
 
 async function finishWelcomeTour(){
-  if(!welcomePreviewMode){
+  const wasPreview=welcomePreviewMode;
+  if(!wasPreview){
     if(!sb||!currentUser){
       showToast("Please sign in to save your tour progress.");
       return;
@@ -2726,7 +2727,7 @@ async function finishWelcomeTour(){
     if(currentProfile)currentProfile.onboarding_completed=true;
   }
   closeWelcomeTour();
-  showToast(welcomePreviewMode?"Tour preview closed.":"Welcome to GX!");
+  showToast(wasPreview?"Tour preview closed.":"Welcome to GX!");
 }
 
 $x("welcomeNext").onclick=async()=>{
