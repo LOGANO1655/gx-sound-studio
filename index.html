@@ -1578,6 +1578,25 @@ body.bg-golden .status{color:#f5d991}
 body.gx-gold-accents{--accent:#e5b93f;--accent2:#ffd978}
 body.gx-gold-accents .header-button,body.gx-gold-accents .small-button,body.gx-gold-accents .extra-button{border-color:#d6ad45;color:#ffe7a0}
 body.gx-gold-accents .header-button:hover,body.gx-gold-accents .small-button:hover,body.gx-gold-accents .extra-button:hover{background:#6b5018;color:#fff3c2}
+/* GX HOMEPORTAL — FOLLOW THE SELECTED INTERFACE ACCENT */
+.gx8-dashboard{border-color:color-mix(in srgb,var(--accent) 52%,transparent);box-shadow:0 22px 70px #0009,0 0 42px color-mix(in srgb,var(--accent) 18%,transparent),inset 0 1px #fff3}
+.gx8-dashboard:before{background:radial-gradient(ellipse at 12% 0%,color-mix(in srgb,var(--accent) 15%,transparent),transparent 38%),radial-gradient(ellipse at 90% 100%,color-mix(in srgb,var(--accent2) 14%,transparent),transparent 40%),repeating-linear-gradient(135deg,transparent 0 38px,color-mix(in srgb,var(--accent) 5%,transparent) 39px 40px)}
+.gx8-topline{border-bottom-color:color-mix(in srgb,var(--accent) 30%,transparent)}
+.gx8-kicker,.gx8-section-head>span,.gx8-footnote span{color:var(--accent)}
+.gx8-topline h2{ text-shadow:0 0 22px color-mix(in srgb,var(--accent) 38%,transparent)}
+.gx8-clock{border-color:color-mix(in srgb,var(--accent) 40%,transparent)}
+.gx8-clock #gx8Clock{color:color-mix(in srgb,var(--accent) 35%,white);text-shadow:0 0 16px color-mix(in srgb,var(--accent) 48%,transparent)}
+.gx8-section-head button,.gx8-briefing button{border-color:color-mix(in srgb,var(--accent) 58%,transparent);background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 26%,#17121b),color-mix(in srgb,var(--accent2) 15%,#100e14));color:color-mix(in srgb,var(--accent) 35%,white)}
+.gx8-portal{color:color-mix(in srgb,var(--accent) 25%,white);border-color:color-mix(in srgb,var(--accent) 42%,transparent);background:linear-gradient(145deg,color-mix(in srgb,var(--accent) 22%,#17121b),color-mix(in srgb,var(--accent2) 12%,#100e14))}
+.gx8-portal:hover{border-color:var(--accent);box-shadow:0 12px 28px #0008,0 0 20px color-mix(in srgb,var(--accent) 28%,transparent)}
+.gx8-portal>span{border-color:color-mix(in srgb,var(--accent) 58%,transparent);background:color-mix(in srgb,var(--accent) 13%,transparent);color:color-mix(in srgb,var(--accent) 25%,white)}
+.gx8-portal small{color:color-mix(in srgb,var(--accent) 20%,#b6a77f)}
+.gx8-panel{border-color:color-mix(in srgb,var(--accent) 26%,transparent)}
+.gx8-recent button{border-color:color-mix(in srgb,var(--accent) 38%,transparent);background:color-mix(in srgb,var(--accent) 12%,#17121b);color:color-mix(in srgb,var(--accent) 25%,white)}
+.gx8-briefing>strong{color:color-mix(in srgb,var(--accent) 30%,white)}
+.gx8-footnote{color:color-mix(in srgb,var(--accent) 35%,#555)}
+.gx8-portals.gx8-reordering .gx8-portal{outline-color:var(--accent)}
+body.gx-gold-accents .gx8-dashboard{background:linear-gradient(145deg,rgba(31,23,11,.94),rgba(12,11,12,.96) 48%,rgba(36,25,9,.94))}
 .gx8-portals.gx8-reordering .gx8-portal{cursor:grab;outline:1px dashed #facc15}.gx8-portal.gx8-dragging{opacity:.35}
 @media(max-width:850px){.gx8-portals{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:560px){.gx8-dashboard{padding:16px 12px;margin:18px auto}.gx8-topline{align-items:flex-start}.gx8-clock{min-width:112px;padding:9px}.gx8-clock #gx8Date{font-size:7px}.gx8-portals{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.gx8-portal{min-height:92px;padding:10px}.gx8-lower{grid-template-columns:1fr}.gx8-topline p{font-size:8px;letter-spacing:1px}}
 
